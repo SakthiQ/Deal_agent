@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "GoldRule": {
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "needs_human_review"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "AGENT_FAILURE",
+              "HIGH_RISK",
+              "CONFLICT",
+              "MISSING_REQUIRED",
+              "CITATION_MISMATCH",
+              "ABSENCE_UNCONFIRMED",
+              "UNVERIFIED_EVIDENCE",
+              "LOW_CONFIDENCE"
+            ],
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "absence": {
+          "default": false,
+          "title": "Absence",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "title": "GoldRule",
+      "type": "object"
+    },
+    "GoldTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "found",
+            "missing",
+            "ambiguous",
+            "conflicting"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Values"
+        },
+        "chunks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Chunks",
+          "type": "array"
+        },
+        "value_text_alternatives": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Value Text Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "GoldTerm",
+      "type": "object"
+    },
+    "PlantedIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "expect": {
+          "additionalProperties": true,
+          "title": "Expect",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "expect"
+      ],
+      "title": "PlantedIssue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The contract of samples/<case>/expected.json, written by hand before the first run.",
+  "properties": {
+    "case": {
+      "title": "Case",
+      "type": "string"
+    },
+    "match_level": {
+      "default": "chunk",
+      "enum": [
+        "chunk",
+        "page"
+      ],
+      "title": "Match Level",
+      "type": "string"
+    },
+    "terms": {
+      "additionalProperties": {
+        "$ref": "#/$defs/GoldTerm"
+      },
+      "title": "Terms",
+      "type": "object"
+    },
+    "rules": {
+      "additionalProperties": {
+        "$ref": "#/$defs/GoldRule"
+      },
+      "default": {},
+      "title": "Rules",
+      "type": "object"
+    },
+    "planted_issues": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PlantedIssue"
+      },
+      "title": "Planted Issues",
+      "type": "array"
+    },
+    "recommendation": {
+      "anyOf": [
+        {
+          "enum": [
+            "approve",
+            "approve_with_conditions",
+            "decline",
+            "insufficient_information"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommendation"
+    },
+    "clear_items": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Clear Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case",
+    "terms"
+  ],
+  "title": "GoldCase",
+  "type": "object"
+}
