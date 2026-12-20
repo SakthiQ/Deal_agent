@@ -67,10 +67,13 @@ Each run writes `runs/<run_id>/`: `report.json` (schema in `schemas/report.schem
 ## Web app (backend + frontend)
 
 ```powershell
-uv run uvicorn backend.main:app --port 8000     # then open http://127.0.0.1:8000
+cd frontend; npm install; npm run build; cd ..   # once, and after any frontend change
+uv run uvicorn backend.main:app --port 8000      # then open http://127.0.0.1:8000
 ```
 
-`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/index.html` is a single page with no build step: open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the rule table, risks, review queue and agent messages. The agents live in `agents/`.
+For frontend work, run the API as above and `npm run dev` in `frontend/` (http://localhost:5173, proxies `/api`). Checks: `npm run typecheck`, `npm test`. After changing the report schema run `npm run types`.
+
+`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/` is a React + TypeScript app (Vite). Open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the policy rules with their quotes, risks, review queue, agent messages and extracted terms. Report types are generated from `schemas/report.schema.json`, so the UI and the API share one contract. The agents live in `agents/`.
 
 ## Sample inputs and outputs
 
@@ -112,7 +115,7 @@ backend/     main.py      FastAPI service (upload, run in background, poll, repo
              domain/      models, term list, policy loader, shared state
              infrastructure/  model gateway (Gemini, Claude, Groq, OpenRouter), parsers, clause splitter
              cli.py, config.py, evaluation.py
-frontend/    index.html   single page: open a sample or upload a deal, read the report
+frontend/    React + TypeScript app (src/, tests, Vite build to dist/)
 policies/    the rule set (YAML)      samples/  deals, gold labels, saved outputs
 schemas/  scripts/  tests/  docs/
 ```

@@ -17,3 +17,8 @@ runs/
 .cache/
 samples/*/_last_run_*.json
 *.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
