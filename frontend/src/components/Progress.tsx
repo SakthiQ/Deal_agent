@@ -2,7 +2,17 @@ import type { AuditLine } from "../api/client";
 import { NODES, NODE_LABELS, formatSeconds } from "../lib/format";
 
 export function Progress({ runId, progress }: { runId: string; progress: AuditLine[] }) {
-  const done = new Map(progress.map((p) => [p.node, p]));
+  // A node can run several times (extraction retries), so add its passes up.
+  const done = new Map<string, AuditLine>();
+  for (const p of progress) {
+    const prev = done.get(p.node);
+    done.set(p.node, {
+      ...p,
+      status: prev?.status === "error" || p.status === "error" ? "error" : "ok",
+      seconds: (prev?.seconds ?? 0) + p.seconds,
+      llm_calls: (prev?.llm_calls ?? 0) + p.llm_calls,
+    });
+  }
   const next = NODES.find((n) => !done.has(n));
   return (
     <section className="sheet" aria-live="polite" aria-label="Review in progress">

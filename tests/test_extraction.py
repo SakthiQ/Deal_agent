@@ -501,3 +501,14 @@ def test_a_term_cited_with_bracketed_ids_keeps_its_evidence(nw) -> None:
     t = _build(nw, ModelTerm(key="cross_default", status="found", value_text="Cross-Default",
                              evidence=[ModelEvidence(chunk_id=f"[[{real.chunk_id}]]", quote=real.text[:80])]))  # fmt: skip
     assert t.evidence[0].chunk_id == real.chunk_id and t.evidence[0].page == real.page
+
+
+def test_a_very_long_model_quote_is_trimmed_not_rejected() -> None:
+    from agents.extraction import _trim_quote
+    from backend.domain.models import MAX_QUOTE_CHARS
+
+    long = "Section 7.3 Negative Covenants " + "word " * 400  # well over 600 characters
+    ev = ModelEvidence(chunk_id="p01", quote=long)  # used to raise a validation error
+    assert len(ev.quote) > MAX_QUOTE_CHARS * 2
+    assert len(_trim_quote(ev.quote)) <= MAX_QUOTE_CHARS
+    assert ModelEvidence(chunk_id="p01", quote="x" * 20000).quote == "x" * 5000
