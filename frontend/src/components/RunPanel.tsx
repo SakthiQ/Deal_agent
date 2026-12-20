@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { api, type Health, type SampleInfo } from "../api/client";
+import { NODES, NODE_LABELS } from "../lib/format";
+
+interface Props {
+  busy: boolean;
+  onSample: (name: string) => void;
+  onRun: (runId: string) => void;
+  onUpload: (file: File, failInject: string) => void;
+}
+
+const SAMPLE_TITLES: Record<string, string> = {
+  normal_northwind: "Northwind term loan",
+  edge_harborpoint: "Harbor Point bridge loan",
+};
+
+export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
+  const [health, setHealth] = useState<Health | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [samples, setSamples] = useState<SampleInfo[]>([]);
+  const [runs, setRuns] = useState<string[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [failInject, setFailInject] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    api.health().then(setHealth, () => setOffline(true));
+    api.samples().then(setSamples, () => undefined);
+    api.listRuns().then((r) => setRuns(r.map((x) => x.run_id)), () => undefined);
+  }, []);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (file) onUpload(file, failInject);
+  };
+
+  return (
+    <aside className="rail" aria-label="Choose a deal">
+      <h1 className="brand">Deal review desk</h1>
+      <p className="status" role="status">
+        {offline ? (
+          <span className="status-bad">API offline</span>
+        ) : health ? (
+          <>
+            Model: <strong>{health.model}</strong> ({health.provider})
+          </>
+        ) : (
+          "Connecting to the API…"
+        )}
+      </p>
+
+      <section aria-labelledby="samples-h">
+        <h2 id="samples-h">Saved samples</h2>
+        <ul className="plain">
+          {samples.map((s) => (
+            <li key={s.name}>
+              <button type="button" className="rail-item" disabled={busy || !s.has_report} onClick={() => onSample(s.name)}>
+                {SAMPLE_TITLES[s.name] ?? s.name}
+                <span className="hint">{s.has_report ? "Open the saved report" : "No saved report"}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="upload-h">
+        <h2 id="upload-h">Review a new deal</h2>
+        <form onSubmit={submit} className="stack">
+          <label className="field">
+            <span>Deal document (PDF, Word or Markdown)</span>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".pdf,.docx,.md"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <label className="field">
+            <span>Break one agent on purpose</span>
+            <select value={failInject} onChange={(e) => setFailInject(e.target.value)}>
+              <option value="">None</option>
+              {NODES.map((n) => (
+                <option key={n} value={n}>
+                  {NODE_LABELS[n]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="primary" disabled={!file || busy}>
+            Start review
+          </button>
+          <p className="hint">Use synthetic or public documents only. A run makes about 20 free-tier model calls.</p>
+        </form>
+      </section>
+
+      {runs.length > 0 && (
+        <section aria-labelledby="runs-h">
+          <h2 id="runs-h">Recent runs</h2>
+          <ul className="plain">
+            {runs.slice(0, 6).map((id) => (
+              <li key={id}>
+                <button type="button" className="rail-item mono" disabled={busy} onClick={() => onRun(id)}>
+                  {id}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  );
+}

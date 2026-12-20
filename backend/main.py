@@ -17,14 +17,15 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.config import PROJECT_DIR, get_settings
+from backend.config import DEFAULT_POLICY, PROJECT_DIR, get_settings
+from backend.domain.policy import load_policy
 from backend.orchestration.graph import NODES
 from backend.orchestration.service import prepare_run, review_file
 
 ALLOWED = {".pdf", ".docx", ".md"}
 MAX_BYTES = 20 * 1024 * 1024
 SAMPLES = PROJECT_DIR / "samples"
-FRONTEND = PROJECT_DIR / "frontend"
+FRONTEND = PROJECT_DIR / "frontend" / "dist"  # built by: cd frontend && npm run build
 
 app = FastAPI(title="Deal review pipeline")
 _running: dict[str, dict[str, Any]] = {}  # run_id -> {"state": running|done|error, "error": str|None}
@@ -74,6 +75,16 @@ def sample_report(name: str) -> Any:
     if not re.fullmatch(r"[a-z_]+", name) or not path.exists():
         raise HTTPException(404, "no saved report for that sample")
     return _read_json(path)
+
+
+@app.get("/api/policy")
+def policy() -> list[dict[str, Any]]:
+    """Rule titles, so the UI can show a name next to each rule id."""
+    loaded = load_policy(DEFAULT_POLICY)
+    return [
+        {"id": r.id, "title": r.title, "category": r.category, "severity_if_fail": r.severity_if_fail}
+        for r in loaded.rules
+    ]
 
 
 def _work(doc: Path, folder: Path, run_id: str, fail_inject: str | None) -> None:
@@ -137,10 +148,15 @@ def list_runs() -> list[dict[str, str]]:
     return [{"run_id": i} for i in ids[:30]]
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(FRONTEND / "index.html")
+if (FRONTEND / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
 
+    @app.get("/")
+    def index() -> FileResponse:
+        return FileResponse(FRONTEND / "index.html")
 
-if FRONTEND.exists():
-    app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
+else:
+
+    @app.get("/")
+    def index_missing() -> dict[str, str]:
+        return {"message": "Frontend not built. Run: cd frontend && npm install && npm run build"}

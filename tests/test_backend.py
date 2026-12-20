@@ -26,9 +26,16 @@ def test_health_and_samples(client) -> None:
     assert client.get("/api/samples/nope/report").status_code == 404
 
 
-def test_frontend_is_served(client) -> None:
+def test_frontend_is_served_or_explains_the_build_step(client) -> None:
     r = client.get("/")
-    assert r.status_code == 200 and "Deal Review Pipeline" in r.text
+    assert r.status_code == 200
+    built = (be.FRONTEND / "index.html").exists()
+    assert ('id="root"' in r.text) if built else ("npm run build" in r.text)
+
+
+def test_policy_lists_rule_titles(client) -> None:
+    rules = client.get("/api/policy").json()
+    assert len(rules) == 12 and rules[0]["id"] == "CR-01" and rules[0]["title"]
 
 
 def test_rejects_wrong_file_type_and_unknown_node_and_unknown_run(client) -> None:
