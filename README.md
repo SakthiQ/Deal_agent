@@ -22,7 +22,7 @@ flowchart LR
 | Agent | Job | Decides with |
 |---|---|---|
 | A1 Ingestion | PDF/DOCX/MD to clauses with stable IDs like `p06-s3.1-c(a)`; fails fast on a scanned file | code |
-| A2 Extraction | 34 terms in 6 groups; also searches for evidence when asked | model |
+| A2 Extraction | 34 terms in 6 groups; a second look at any term a rule needs that came back missing (one extra call, kept only if its quote verifies); also searches for evidence when asked | model |
 | A3 Verification | Quote must appear in the cited clause and contain the value; bad terms go back to A2 (max 2 times) | code |
 | A4 Compliance | Pass / fail / needs human review per rule | code for thresholds; model judge for clauses, accepted only if its quotes check out and a second read agrees |
 | A5 Risk and Summary | Risk register (likelihood x severity), executive summary | code builds risks from failed rules; model adds up to 5 more, dropped if its quote is not in the deal; recommendation capped by a rule table |
@@ -45,7 +45,7 @@ Needs Python 3.14 and [uv](https://docs.astral.sh/uv/).
 uv sync
 copy .env.example .env      # then add one key, see below
 uv run deal-review validate # checks policy, term list and prompts agree
-uv run pytest -q            # 90 tests, offline, no key needed
+uv run pytest -q            # 104 tests, offline, no key needed (frontend: cd frontend; npm test, 14 tests)
 ```
 
 **Free option (used for every result below):** a Google AI Studio key in `GOOGLE_API_KEY`, `DEAL_PROVIDER=gemini`. Default model `gemini-3.5-flash-lite`. The free tier allows 15 requests per minute, so calls are spaced 4.5 s apart (`DEAL_MIN_CALL_INTERVAL_S`). Free-tier prompts may be used by Google, which is another reason to use synthetic or public documents only.
@@ -73,7 +73,7 @@ uv run uvicorn backend.main:app --port 8000      # then open http://127.0.0.1:80
 
 For frontend work, run the API as above and `npm run dev` in `frontend/` (http://localhost:5173, proxies `/api`). Checks: `npm run typecheck`, `npm test`. After changing the report schema run `npm run types`.
 
-`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/` is a React + TypeScript app (Vite). Open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the policy rules with their quotes, risks, review queue, agent messages and extracted terms. Report types are generated from `schemas/report.schema.json`, so the UI and the API share one contract. The agents live in `agents/`.
+`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/` is a React + TypeScript app (Vite), checked end to end with live runs: upload a deal and watch the agent steps finish. Open a saved sample (no model calls) or upload a file, then read the policy rules with their quotes, risks, review queue, agent messages and extracted terms. Report types are generated from `schemas/report.schema.json`, so the UI and the API share one contract. The agents live in `agents/`.
 
 ## Sample inputs and outputs
 
@@ -88,21 +88,30 @@ Hand-written gold labels are in each `expected.json`, written before the first r
 
 ## Results (measured, `gemini-3.5-flash-lite`, free tier)
 
-| Run | Rules matching gold | Recommendation | Escalations on rules the gold calls clear |
-|---|---|---|---|
-| Harbor Point (best / latest) | 11 / 12 and 10 / 12 | `decline`, correct both times | 1 (target: at most 3 on the normal case) |
-| Northwind (latest / worst) | 9 / 12 and 8 / 12 | `approve_with_conditions` latest; wrong (`insufficient_information`) in the worst run | 6 (above the target of 3) |
+The free model gives different answers on the same deal from run to run, so a single run is not a score. These are the Northwind runs made through the web app and CLI after the API was added, in order:
 
-What worked: all three planted absences (cross-default, governing law, guarantor) failed *with* evidence of absence; the margin conflict and the missing collateral value went to review; the 9-year tenor failed; the Critical guarantor risk forced `decline`.
+| Run | Rules matching gold | Recommendation | Term recall | Status |
+|---|---|---|---|---|
+| First API run | 7 / 12 | not recorded | 66% | complete |
+| After fixing mangled chunk IDs | 7 / 12 | `insufficient_information` (wrong) | 78% | complete |
+| After also fixing off-topic evidence for presence rules | 10 / 12 | `insufficient_information` (wrong) | 91% | complete |
+| UI run 1 | 12 / 12 | `approve_with_conditions` | 100% | partial (a retry hit the over-long-quote bug, since fixed) |
+| UI run 2 | 10 / 12 | `insufficient_information` (wrong) | 78% | complete |
+| With the recovery pass | 12 / 12 | `approve_with_conditions` | 94% | complete |
 
-What did not: results vary from run to run on the same deal (8 to 11 of 12 rules), because the small free model sometimes misquotes a clause or skips a term. The code refuses to pass anything unverified, so these show up as extra review items (false escalations) rather than wrong passes. Term recall was 72-94% across runs, with no wrong values after verification. A stronger model should help; one stronger free model (`gemini-3.8-flash`) was tried and was slow, and its full run was stopped to save quota, so there is no number for it.
+Gold is `approve_with_conditions`, with CR-08 (quarterly reporting in 60 days, policy says 45) as the one real fail. In the later wrong runs the model missed a term a rule needs (for example `reporting_days_quarterly`, `borrower_type`, or margin), the rule went to a person, and the recommendation was capped. That is the intended failure: nothing was passed silently and no wrong term value survived verification. (The earlier 7 / 12 run also had a wrong fail on CR-10 from a mis-cited clause; that was fixed.) The recovery pass was added for exactly this. It has one live run so far, so it is evidence that it helps, not proof that the variance is gone.
+
+Harbor Point (measured earlier, before the fixes above, not rerun since): 10 to 11 of 12 rules, `decline` both times, with all three planted absences (cross-default, governing law, guarantor) failing with evidence of absence, the margin conflict and the missing collateral value going to review, the 9-year tenor failing, and the Critical guarantor risk forcing `decline`.
+
+Still missed in the latest run: fees and negative covenants. No rule needs them, so the recovery pass does not look for them. A stronger model should help; one stronger free model (`gemini-3.8-flash`) was tried and was slow, and its full run was stopped to save quota, so there is no number for it.
 
 ## Limits and honest caveats
 
 - Scanned PDFs are not supported (no OCR); the run stops with a clear message before any model call.
 - Only one policy (`policies/credit_policy_v1.yaml`, 12 rules) and one document per run.
 - A3 checks quotes, not meaning: a real quote cited for the wrong point can still pass verification.
-- The EDGAR case and three repeat runs with the cache off are not done; the table above is from single runs.
+- The EDGAR case is not run, and there are no repeated runs per version (three with the cache off would give a real spread); the table above is single runs.
+- Harbor Point has not been rerun through the web app or with the recovery pass.
 - Not legal or credit advice. All figures and parties in the samples are invented.
 
 ## Layout
