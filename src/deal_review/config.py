@@ -17,9 +17,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     anthropic_api_key: SecretStr | None = Field(default=None, alias="ANTHROPIC_API_KEY")
-    provider: str = Field(default="anthropic", alias="DEAL_PROVIDER")  # "anthropic" or "gemini"
+    provider: str = Field(
+        default="anthropic", alias="DEAL_PROVIDER"
+    )  # anthropic | gemini | groq | openrouter
     google_api_key: SecretStr | None = Field(default=None, alias="GOOGLE_API_KEY")
     gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="DEAL_GEMINI_MODEL")
+    groq_api_key: SecretStr | None = Field(default=None, alias="GROQ_API_KEY")
+    groq_model: str = Field(default="llama-3.3-70b-versatile", alias="DEAL_GROQ_MODEL")
+    openrouter_api_key: SecretStr | None = Field(default=None, alias="OPENROUTER_API_KEY")
+    openrouter_model: str = Field(
+        default="meta-llama/llama-3.3-70b-instruct:free", alias="DEAL_OPENROUTER_MODEL"
+    )
     main_model: str = Field(default="claude-sonnet-5-5", alias="DEAL_MAIN_MODEL")
     repair_model: str = Field(default="claude-haiku-5-5", alias="DEAL_REPAIR_MODEL")
     temperature: float | None = None  # the current models reject non-default values, so it is not sent

@@ -49,6 +49,7 @@ uv run pytest -q            # 90 tests, offline, no key needed
 ```
 
 **Free option (used for every result below):** a Google AI Studio key in `GOOGLE_API_KEY`, `DEAL_PROVIDER=gemini`. Default model `gemini-3.5-flash-lite`. The free tier allows 15 requests per minute, so calls are spaced 4.5 s apart (`DEAL_MIN_CALL_INTERVAL_S`). Free-tier prompts may be used by Google, which is another reason to use synthetic or public documents only.
+Other free options: Groq (`DEAL_PROVIDER=groq`, `GROQ_API_KEY`) or OpenRouter (`DEAL_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, use a model id ending in `:free`). Both use the OpenAI-compatible API with tool calling for structured output; set the model with `DEAL_GROQ_MODEL` / `DEAL_OPENROUTER_MODEL`. Not yet measured here.
 Paid option: `ANTHROPIC_API_KEY` with `DEAL_PROVIDER=anthropic`. LangSmith tracing is off by default.
 
 ## Run

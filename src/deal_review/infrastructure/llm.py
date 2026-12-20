@@ -11,7 +11,7 @@ import re
 import time
 from typing import Any, Protocol, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from deal_review.config import Settings
@@ -73,6 +73,7 @@ class _ChatLLM:
 
     model: str
     meter: UsageMeter
+    structured_method: str | None = None  # passed to with_structured_output when set
     min_interval_s: float = 0.0  # spacing between calls, for providers with a requests-per-minute cap
     _last_call: float = 0.0
 
@@ -95,7 +96,8 @@ class _ChatLLM:
         def _call() -> T:
             self._throttle()
             start = time.perf_counter()
-            out = self._client().with_structured_output(schema, include_raw=True).invoke(prompt)
+            kw: dict[str, Any] = {"method": self.structured_method} if self.structured_method else {}
+            out = self._client().with_structured_output(schema, include_raw=True, **kw).invoke(prompt)
             seconds = time.perf_counter() - start
             usage = getattr(out["raw"], "usage_metadata", None) or {}
             self.meter.add(purpose, usage.get("input_tokens", 0), usage.get("output_tokens", 0), seconds)
@@ -159,10 +161,48 @@ class GeminiLLM(_ChatLLM):
         )
 
 
+class OpenAICompatLLM(_ChatLLM):
+    """Any OpenAI-compatible endpoint (Groq, OpenRouter) through langchain-openai.
+
+    Tool calling is used for structured output because not every hosted open model supports strict
+    JSON-schema mode; the reply is still checked against the same Pydantic schema.
+    """
+
+    structured_method = "function_calling"
+
+    def __init__(
+        self, settings: Settings, meter: UsageMeter | None, *, name: str, base_url: str,
+        key: SecretStr | None, key_name: str, model: str,
+    ) -> None:  # fmt: skip
+        if key is None:
+            raise LLMError(f"{key_name} is not set. Add your {name} key to .env.")
+        self.settings, self.model, self.base_url, self.key = settings, model, base_url, key
+        self.min_interval_s = settings.min_call_interval_s
+        self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
+
+    def _client(self) -> Any:
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model=self.model, api_key=self.key, base_url=self.base_url,
+            timeout=self.settings.request_timeout_s, max_retries=0, max_completion_tokens=8192,
+        )  # fmt: skip
+
+
 def make_llm(settings: Settings, meter: UsageMeter | None = None) -> StructuredLLM:
     """The model backend chosen by DEAL_PROVIDER."""
     if settings.provider == "gemini":
         return GeminiLLM(settings, meter)
     if settings.provider == "anthropic":
         return AnthropicLLM(settings, meter)
-    raise LLMError(f"unknown DEAL_PROVIDER {settings.provider!r}: use 'anthropic' or 'gemini'")
+    if settings.provider == "groq":
+        return OpenAICompatLLM(
+            settings, meter, name="Groq", base_url="https://api.groq.com/openai/v1",
+            key=settings.groq_api_key, key_name="GROQ_API_KEY", model=settings.groq_model,
+        )  # fmt: skip
+    if settings.provider == "openrouter":
+        return OpenAICompatLLM(
+            settings, meter, name="OpenRouter", base_url="https://openrouter.ai/api/v1",
+            key=settings.openrouter_api_key, key_name="OPENROUTER_API_KEY", model=settings.openrouter_model,
+        )  # fmt: skip
+    raise LLMError(f"unknown DEAL_PROVIDER {settings.provider!r}: use anthropic, gemini, groq or openrouter")

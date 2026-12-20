@@ -465,3 +465,16 @@ def test_a_json_answer_in_a_code_fence_is_recovered_but_junk_is_not() -> None:
     assert _recover(good, EvidenceOutput).result == "absent"
     assert _recover(SimpleNamespace(content="not json at all"), EvidenceOutput) is None
     assert _recover(SimpleNamespace(content='{"result": "maybe"}'), EvidenceOutput) is None
+
+
+def test_provider_selection_and_missing_keys() -> None:
+    from deal_review.config import Settings
+    from deal_review.infrastructure.llm import LLMError, OpenAICompatLLM, make_llm
+
+    for provider, key_env in (("groq", "GROQ_API_KEY"), ("openrouter", "OPENROUTER_API_KEY")):
+        with pytest.raises(LLMError, match=key_env):
+            make_llm(Settings(_env_file=None, DEAL_PROVIDER=provider))
+        llm = make_llm(Settings(_env_file=None, DEAL_PROVIDER=provider, **{key_env: "k"}))
+        assert isinstance(llm, OpenAICompatLLM) and llm.structured_method == "function_calling"
+    with pytest.raises(LLMError, match="unknown"):
+        make_llm(Settings(_env_file=None, DEAL_PROVIDER="nope"))
