@@ -82,7 +82,7 @@ For frontend work, run the API as above and `npm run dev` in `frontend/` (http:/
 | Normal: Northwind term loan | `samples/normal_northwind/deal.pdf` | one real fail (reporting in 60 days, policy says 45) | `samples/normal_northwind/sample_output/` |
 | Edge: Harbor Point SPV bridge | `samples/edge_harborpoint/deal.pdf` | margin conflict, collateral value "to be determined", no cross-default, no guarantor for an SPV, no governing law, 9-year tenor, vague liquidity covenant | `samples/edge_harborpoint/sample_output/` |
 | Edge with a failure injected | same, `--fail-inject extraction` | extraction fails | `samples/edge_harborpoint/sample_output_failure_injected/` (`status: partial`, 1 model call) |
-| Public: SEC EDGAR term loan | `samples/public_edgar/SOURCE.md` | none (not tuned for) | not run yet |
+| Public: SEC EDGAR term loan (Halston IP / Israel Discount Bank) | `samples/public_edgar/deal.pdf`, source in `SOURCE.md` | none (not tuned for); gold labels written before the run | `samples/public_edgar/sample_output/` (`status: partial`) |
 
 Hand-written gold labels are in each `expected.json`, written before the first run.
 
@@ -110,6 +110,8 @@ Harbor Point, two measurements:
 
 In the web-app run all four planted fails came back as fails with evidence (9-year tenor, no cross-default, no governing law, no guarantor for an SPV), and the Critical guarantor risk forced `decline`. The three mismatches all went to a person, not to a wrong pass: CR-05 was sent to review because the model missed the margin, not because it saw the 3.25% / 3.75% conflict (same outcome, wrong reason); CR-08 and CR-10 were sent to review on a clear-pass rule. Two escalations landed on rules the gold calls clear, under the target of three. The recovery pass ran but did not find the reporting-days term here, so it reduces the missing-term problem and does not remove it.
 
+SEC EDGAR (a real 34-page term loan the pipeline was not written for; gold labels and their judgment calls are in `samples/public_edgar/SOURCE.md`, written before the run): **4 / 12 rules matching gold, term recall 29%, status partial**, recommendation `insufficient_information` (matches gold). Treat it as a stress test, not a score. Half the terms came back missing, including borrower and margin, and the evidence step hit the free tier's quota. Most misses went to a person, as intended, but there was **one wrong fail**: CR-07 (cross-default) failed although extraction had found the clause (Section 7.1(f)). The judge had been shown clauses that contain the policy's keywords instead of the clause extraction cited, because the cited clause words it differently. That is a bug in the compliance agent's evidence selection (it should add the keyword clauses to the cited one, not replace it); it is not fixed yet.
+
 Still missed in the latest Northwind run: fees and negative covenants (and in the Harbor Point run: facility type, currency, fees, interest period). No rule needs them, so the recovery pass does not look for them. A stronger model should help; one stronger free model (`gemini-3.8-flash`) was tried and was slow, and its full run was stopped to save quota, so there is no number for it.
 
 ## Limits and honest caveats
@@ -117,7 +119,8 @@ Still missed in the latest Northwind run: fees and negative covenants (and in th
 - Scanned PDFs are not supported (no OCR); the run stops with a clear message before any model call.
 - Only one policy (`policies/credit_policy_v1.yaml`, 12 rules) and one document per run.
 - A3 checks quotes, not meaning: a real quote cited for the wrong point can still pass verification.
-- The EDGAR case is not run, and there are no repeated runs per version (three with the cache off would give a real spread); the table above is single runs.
+- The EDGAR case was run once and went badly (see Results); there are no repeated runs per version (three would give a real spread), so every table above is single runs.
+- A real agreement is about 26k tokens, and every call carries all of it, so one run is about 460k input tokens. The free Gemini tier's per-minute quota stopped one step of the EDGAR run; a paid key or a smaller context per call would be needed to measure it cleanly.
 - Not legal or credit advice. All figures and parties in the samples are invented.
 
 ## Layout

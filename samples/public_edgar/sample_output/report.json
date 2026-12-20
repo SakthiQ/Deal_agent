@@ -1,0 +1,2018 @@
+{
+  "run": {
+    "run_id": "20261220-103330-dd2d1e",
+    "status": "partial",
+    "document": {
+      "file": "input.pdf",
+      "sha256": "dd2d1e5a65845159d41d43b6d98f4264810156dd051f598304e27bf616d6522e",
+      "pages": 34,
+      "chunks": 460,
+      "splitter_coverage": 0.9952
+    },
+    "rule_set": {
+      "name": "Synthetic Commercial Credit Policy",
+      "version": "1.0"
+    },
+    "models": {
+      "main": "gemini-3.5-flash-lite"
+    },
+    "usage": {
+      "llm_calls": 23,
+      "input_tokens": 464702,
+      "output_tokens": 13953,
+      "cost_usd": 0.0,
+      "seconds": 86.377
+    }
+  },
+  "deal_snapshot": {
+    "guarantor": "Any Person that has guaranteed all or any part of the Obligations, including pursuant to the Guarantee.",
+    "loan_amount": "5000000",
+    "signing_date": "2023-10-19",
+    "effective_date": "October 19, 2023",
+    "maturity_date": "2028-10-19",
+    "tenor_months": "60",
+    "min_liquidity": "$250,000",
+    "reporting_days_quarterly": "ninety (90)",
+    "collateral_description": "all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the Security Agreement.",
+    "conditions_precedent": "CONDITIONS OF INITIAL EXTENSION OF CREDIT. In addition to the discretion of Bank, the obligation of Bank to make the Term Loan under this Agreement is subject to the fulfillment to Bank’s satisfaction of each of the following conditions precedent:",
+    "kyc_aml_condition": "KYC Requirements. Bank shall have received, at least five (5) days prior to the Closing Date, all documentation and other information required by bank regulatory authorities or reasonably requested by Bank under or in respect of applicable “know your customer” and anti-money laundering legal requirements including the Patriot Act and, if Borrower qualifies as a “legal entity customer” under the Beneficial Ownership Regulation, a Beneficial Ownership Certification in relation to Borrower;",
+    "events_of_default": "EVENTS OF DEFAULT. The occurrence of any of the following will constitute an “Event of Default” under this Agreement:",
+    "cross_default": "Borrower shall default beyond any grace period in the payment of principal, premium or interest of any Indebtedness of Borrower (other than the Obligations), when and as the same shall become due and payable (whether at scheduled maturity, required prepayment, acceleration, demand or otherwise); or if Borrower otherwise defaults under the terms of any such Indebtedness if the effect of such default is to enable the holder of such Indebtedness to accelerate the payment of Borrower’s obligations, which are the subject thereof, prior to the maturity date or prior to the regularly scheduled date of payment;",
+    "change_of_control": "“Change in Control” means the occurrence of any transaction by which the holders of the Equity Interests of Borrower as of the Closing Date shall cease to own, free and clear of all Liens or other encumbrances, at least a majority of the outstanding voting equity interests of Borrower on a fully diluted basis.",
+    "governing_law": "laws of the State of New York",
+    "jurisdiction": "any New York court or the courts of the United States District Court for the Southern District of New York sitting in the Borough of Manhattan",
+    "exclusions": "revenue derived from the $5,000,000 upfront payment by Licensee pursuant to the License Agreement shall be excluded from the calculation of Net Income."
+  },
+  "extracted_terms": [
+    {
+      "term_id": "G1.borrower",
+      "name": "borrower",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.borrower_type",
+      "name": "borrower_type",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.lender",
+      "name": "lender",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.agent",
+      "name": "agent",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.guarantor",
+      "name": "guarantor",
+      "group": "G1",
+      "value_text": "Any Person that has guaranteed all or any part of the Obligations, including pursuant to the Guarantee.",
+      "normalized_value": "Any Person that has guaranteed all or any part of the Obligations, including pursuant to the Guarantee.",
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p05-art1-p44",
+          "page": 5,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Guarantor” means any Person that has guaranteed all or any part of the Obligations, including pursuant to the Guarantee.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G1.facility_type",
+      "name": "facility_type",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.loan_amount",
+      "name": "loan_amount",
+      "group": "G1",
+      "value_text": "5000000",
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "ambiguous",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G1.currency",
+      "name": "currency",
+      "group": "G1",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G2.signing_date",
+      "name": "signing_date",
+      "group": "G2",
+      "value_text": "2023-10-19",
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "ambiguous",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G2.effective_date",
+      "name": "effective_date",
+      "group": "G2",
+      "value_text": "October 19, 2023",
+      "normalized_value": "2023-10-19",
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p01-para04",
+          "page": 1,
+          "section": null,
+          "clause": null,
+          "quote": "THIS TERM LOAN AGREEMENT (including all riders, annexes, exhibits and schedules hereto, this “Agreement”) is entered into as of October 19, 2023 (the “Closing Date”), by and between H HALSTON IP, LLC, a Delaware limited liability company (“Borrower”), and ISRAEL DISCOUNT BANK OF NEW YORK (“Bank”).",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G2.maturity_date",
+      "name": "maturity_date",
+      "group": "G2",
+      "value_text": "2028-10-19",
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "ambiguous",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G2.tenor_months",
+      "name": "tenor_months",
+      "group": "G2",
+      "value_text": "60",
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "ambiguous",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G2.availability_period",
+      "name": "availability_period",
+      "group": "G2",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p01-para04",
+          "page": 1,
+          "section": null,
+          "clause": null,
+          "quote": "THIS TERM LOAN AGREEMENT (including all riders, annexes, exhibits and schedules hereto, this “Agreement”) is entered into as of October 19, 2023 (the “Closing Date”), by and between H HALSTON IP, LLC, a Delaware limited liability company (“Borrower”), and ISRAEL DISCOUNT BANK OF NEW YORK (“Bank”).",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p07-art1-p63",
+          "page": 7,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Maturity Date” means October 19, 2028.",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G3.benchmark",
+      "name": "benchmark",
+      "group": "G3",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G3.margin",
+      "name": "margin",
+      "group": "G3",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G3.default_rate",
+      "name": "default_rate",
+      "group": "G3",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G3.fees",
+      "name": "fees",
+      "group": "G3",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G3.interest_period",
+      "name": "interest_period",
+      "group": "G3",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G4.max_leverage_ratio",
+      "name": "max_leverage_ratio",
+      "group": "G4",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G4.min_dscr",
+      "name": "min_dscr",
+      "group": "G4",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G4.min_liquidity",
+      "name": "min_liquidity",
+      "group": "G4",
+      "value_text": "$250,000",
+      "normalized_value": {
+        "amount": 250000.0,
+        "currency": "USD"
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p21-art5-p30",
+          "page": 21,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Borrower shall maintain at all times in its primary operating account at Bank a cash balance of not less than $250,000, as evidenced by the account statements provided by Bank.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G4.reporting_days_quarterly",
+      "name": "reporting_days_quarterly",
+      "group": "G4",
+      "value_text": "ninety (90)",
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "ambiguous",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p20-art5-p08",
+          "page": 20,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Within ninety (90) days after the end of each of its fiscal quarters, a quarterly income statement and balance sheet as at the end of such quarter and the related statements of income and retained earnings and cash flows, and internal management reports of Borrower, Holdco and Parent for such",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G4.negative_covenants",
+      "name": "negative_covenants",
+      "group": "G4",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G5.collateral_description",
+      "name": "collateral_description",
+      "group": "G5",
+      "value_text": "all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the Security Agreement.",
+      "normalized_value": {
+        "present": true,
+        "summary": "Defines collateral as all real and personal property securing the loan pursuant to the Security Agreement or other Loan Documents."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p25",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Collateral” means all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G5.collateral_perfection",
+      "name": "collateral_perfection",
+      "group": "G5",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G5.collateral_value",
+      "name": "collateral_value",
+      "group": "G5",
+      "value_text": null,
+      "normalized_value": null,
+      "schedule": null,
+      "unit": null,
+      "status": "missing",
+      "derived": false,
+      "evidence": []
+    },
+    {
+      "term_id": "G6.conditions_precedent",
+      "name": "conditions_precedent",
+      "group": "G6",
+      "value_text": "CONDITIONS OF INITIAL EXTENSION OF CREDIT. In addition to the discretion of Bank, the obligation of Bank to make the Term Loan under this Agreement is subject to the fulfillment to Bank’s satisfaction of each of the following conditions precedent:",
+      "normalized_value": {
+        "present": true,
+        "summary": "Sets forth conditions that must be fulfilled before the bank is obligated to make the initial term loan."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p18-art4-p03",
+          "page": 18,
+          "section": "art4 None",
+          "clause": null,
+          "quote": "CONDITIONS OF INITIAL EXTENSION OF CREDIT. In addition to the discretion of Bank, the obligation of Bank to make the Term Loan under this Agreement is subject to the fulfillment to Bank’s satisfaction of each of the following conditions precedent:",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.kyc_aml_condition",
+      "name": "kyc_aml_condition",
+      "group": "G6",
+      "value_text": "KYC Requirements. Bank shall have received, at least five (5) days prior to the Closing Date, all documentation and other information required by bank regulatory authorities or reasonably requested by Bank under or in respect of applicable “know your customer” and anti-money laundering legal requirements including the Patriot Act and, if Borrower qualifies as a “legal entity customer” under the Beneficial Ownership Regulation, a Beneficial Ownership Certification in relation to Borrower;",
+      "normalized_value": {
+        "present": true,
+        "summary": "Requires the borrower to provide KYC, anti-money laundering, and beneficial ownership documentation prior to the loan."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p19-art4-p19",
+          "page": 19,
+          "section": "art4 None",
+          "clause": null,
+          "quote": "KYC Requirements. Bank shall have received, at least five (5) days prior to the Closing Date, all documentation and other information required by bank regulatory authorities or reasonably requested by Bank under or in respect of applicable “know your customer” and anti-money laundering legal",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.events_of_default",
+      "name": "events_of_default",
+      "group": "G6",
+      "value_text": "EVENTS OF DEFAULT. The occurrence of any of the following will constitute an “Event of Default” under this Agreement:",
+      "normalized_value": {
+        "present": true,
+        "summary": "Specifies the events and breaches that constitute an Event of Default under the agreement."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p25-art7-p03",
+          "page": 25,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "EVENTS OF DEFAULT. The occurrence of any of the following will constitute an “Event of Default” under this Agreement:",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.cross_default",
+      "name": "cross_default",
+      "group": "G6",
+      "value_text": "Borrower shall default beyond any grace period in the payment of principal, premium or interest of any Indebtedness of Borrower (other than the Obligations), when and as the same shall become due and payable (whether at scheduled maturity, required prepayment, acceleration, demand or otherwise); or if Borrower otherwise defaults under the terms of any such Indebtedness if the effect of such default is to enable the holder of such Indebtedness to accelerate the payment of Borrower’s obligations, which are the subject thereof, prior to the maturity date or prior to the regularly scheduled date of payment;",
+      "normalized_value": {
+        "present": true,
+        "summary": "Triggers a default if the borrower defaults on other indebtedness or allows acceleration of such debt."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p25-art7-p15",
+          "page": 25,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "Borrower shall default beyond any grace period in the payment of principal, premium or interest of any Indebtedness of Borrower (other than the Obligations), when and as the same shall become due and payable (whether at scheduled maturity, required prepayment, acceleration, demand or otherwise); or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.change_of_control",
+      "name": "change_of_control",
+      "group": "G6",
+      "value_text": "“Change in Control” means the occurrence of any transaction by which the holders of the Equity Interests of Borrower as of the Closing Date shall cease to own, free and clear of all Liens or other encumbrances, at least a majority of the outstanding voting equity interests of Borrower on a fully diluted basis.",
+      "normalized_value": {
+        "present": true,
+        "summary": "Defines a Change in Control event and establishes it as an Event of Default."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p23",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Change in Control” means the occurrence of any transaction by which the holders of the Equity Interests of Borrower as of the Closing Date shall cease to own, free and clear of all Liens or other encumbrances, at least a majority of the outstanding voting equity interests of Borrower on a fully",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p27-art7-p37",
+          "page": 27,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "a Change in Control shall occur; or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.governing_law",
+      "name": "governing_law",
+      "group": "G6",
+      "value_text": "laws of the State of New York",
+      "normalized_value": "laws of the State of New York",
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p29-art8-p15",
+          "page": 29,
+          "section": "art8 None",
+          "clause": null,
+          "quote": "This Agreement shall be governed by, construed and interpreted in accordance with the laws of the State of New York (excluding the choice of law rules thereof).",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.jurisdiction",
+      "name": "jurisdiction",
+      "group": "G6",
+      "value_text": "any New York court or the courts of the United States District Court for the Southern District of New York sitting in the Borough of Manhattan",
+      "normalized_value": "any New York court or the courts of the United States District Court for the Southern District of New York sitting in the Borough of Manhattan",
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p29-art8-p15",
+          "page": 29,
+          "section": "art8 None",
+          "clause": null,
+          "quote": "Borrower hereby irrevocably submits to the jurisdiction of any New York court or the courts of the United States District Court for the Southern District of New York sitting in the Borough of Manhattan in any action or proceeding arising out of or relating to this Agreement, and hereby irrevocably",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "term_id": "G6.exclusions",
+      "name": "exclusions",
+      "group": "G6",
+      "value_text": "revenue derived from the $5,000,000 upfront payment by Licensee pursuant to the License Agreement shall be excluded from the calculation of Net Income.",
+      "normalized_value": {
+        "present": true,
+        "summary": "Excludes certain upfront payment revenues from Net Income calculations."
+      },
+      "schedule": null,
+      "unit": null,
+      "status": "found",
+      "derived": false,
+      "evidence": [
+        {
+          "chunk_id": "p07-art1-p65",
+          "page": 7,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Net Income” means the net income of Borrower, determined in accordance with GAAP; provided, that revenue derived from the $5,000,000 upfront payment by Licensee pursuant to the License Agreement shall be excluded from the calculation of Net Income.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    }
+  ],
+  "compliance_matrix": [
+    {
+      "rule_id": "CR-01",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['collateral_value', 'loan_amount'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "loan_amount",
+        "collateral_value"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-02",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['max_leverage_ratio'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "max_leverage_ratio"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-03",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['min_dscr'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "min_dscr"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-04",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['tenor_months'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "tenor_months"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-05",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['benchmark', 'margin'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "benchmark",
+        "margin"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-06",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "['collateral_perfection'] not found and no evidence round was run.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "collateral_description",
+        "collateral_perfection"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p25",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Collateral” means all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-07",
+      "rule_type": "presence",
+      "verdict": "fail",
+      "method": "llm",
+      "rationale": "The provided clause restricts the incurrence of other indebtedness rather than defining an event of default triggered by a default on other indebtedness (cross-default). Therefore, Rule CR-07 is not met by the evidence.",
+      "reason_codes": [],
+      "gates_failed": [],
+      "required_terms": [
+        "cross_default"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p25-art7-p15",
+          "page": 25,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "Borrower shall default beyond any grace period in the payment of principal, premium or interest of any Indebtedness of Borrower (other than the Obligations), when and as the same shall become due and payable (whether at scheduled maturity, required prepayment, acceleration, demand or otherwise); or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-08",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "No usable value for ['reporting_days_quarterly'] after the evidence request.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "reporting_days_quarterly"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p20-art5-p08",
+          "page": 20,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Within ninety (90) days after the end of each of its fiscal quarters, a quarterly income statement and balance sheet as at the end of such quarter and the related statements of income and retained earnings and cash flows, and internal management reports of Borrower, Holdco and Parent for such",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-09",
+      "rule_type": "presence",
+      "verdict": "pass",
+      "method": "deterministic",
+      "rationale": "Present, with a verified quote.",
+      "reason_codes": [],
+      "gates_failed": [],
+      "required_terms": [
+        "governing_law"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p29-art8-p15",
+          "page": 29,
+          "section": "art8 None",
+          "clause": null,
+          "quote": "This Agreement shall be governed by, construed and interpreted in accordance with the laws of the State of New York (excluding the choice of law rules thereof).",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-10",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "Model verdict not accepted (second_read_disagreed).",
+      "reason_codes": [
+        "LOW_CONFIDENCE"
+      ],
+      "gates_failed": [
+        "second_read_disagreed"
+      ],
+      "required_terms": [
+        "change_of_control"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p23",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Change in Control” means the occurrence of any transaction by which the holders of the Equity Interests of Borrower as of the Closing Date shall cease to own, free and clear of all Liens or other encumbrances, at least a majority of the outstanding voting equity interests of Borrower on a fully",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p27-art7-p37",
+          "page": 27,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "a Change in Control shall occur; or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-11",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "Cannot tell whether the rule applies: ['borrower_type'] not established.",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "guarantor"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-12",
+      "rule_type": "presence",
+      "verdict": "pass",
+      "method": "llm",
+      "rationale": "The agreement explicitly establishes KYC and AML documentation received prior to the closing date as conditions precedent to the initial extension of credit. This fully satisfies the requirement of Rule CR-12.",
+      "reason_codes": [],
+      "gates_failed": [],
+      "required_terms": [
+        "conditions_precedent",
+        "kyc_aml_condition"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p18-art4-p03",
+          "page": 18,
+          "section": "art4 None",
+          "clause": null,
+          "quote": "CONDITIONS OF INITIAL EXTENSION OF CREDIT. In addition to the discretion of Bank, the obligation of Bank to make the Term Loan under this Agreement is subject to the fulfillment to Bank’s satisfaction of each of the following conditions precedent:",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p19-art4-p19",
+          "page": 19,
+          "section": "art4 None",
+          "clause": null,
+          "quote": "KYC Requirements. Bank shall have received, at least five (5) days prior to the Closing Date, all documentation and other information required by bank regulatory authorities or reasonably requested by Bank under or in respect of applicable “know your customer” and anti-money laundering legal",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "absence": null
+    }
+  ],
+  "risk_register": [
+    {
+      "risk_id": "R-01",
+      "title": "CR-01: information missing for Loan-to-value at most 75%",
+      "category": "financial",
+      "description": "No usable value for ['collateral_value', 'loan_amount'] after the evidence request.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-01"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-02",
+      "title": "CR-02: information missing for Maximum leverage covenant no looser than 4.00x",
+      "category": "financial",
+      "description": "No usable value for ['max_leverage_ratio'] after the evidence request.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-02"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-03",
+      "title": "CR-03: information missing for Minimum DSCR covenant no looser than 1.25x",
+      "category": "financial",
+      "description": "No usable value for ['min_dscr'] after the evidence request.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-03"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-04",
+      "title": "CR-04: information missing for Tenor at most 7 years",
+      "category": "financial",
+      "description": "No usable value for ['tenor_months'] after the evidence request.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-04"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-05",
+      "title": "CR-05: information missing for Interest rate has a defined benchmark and margin",
+      "category": "financial",
+      "description": "No usable value for ['benchmark', 'margin'] after the evidence request.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-05"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-06",
+      "title": "CR-06: information missing for Collateral clearly described and perfected",
+      "category": "financial",
+      "description": "['collateral_perfection'] not found and no evidence round was run.",
+      "severity": 4,
+      "likelihood": 3,
+      "score": 12,
+      "priority": "High",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-06"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p25",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Collateral” means all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-07",
+      "title": "CR-07: Events of default include cross-default",
+      "category": "legal",
+      "description": "The provided clause restricts the incurrence of other indebtedness rather than defining an event of default triggered by a default on other indebtedness (cross-default). Therefore, Rule CR-07 is not met by the evidence.",
+      "severity": 3,
+      "likelihood": 4,
+      "score": 12,
+      "priority": "High",
+      "source": "rule_fail",
+      "related_rules": [
+        "CR-07"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p25-art7-p15",
+          "page": 25,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "Borrower shall default beyond any grace period in the payment of principal, premium or interest of any Indebtedness of Borrower (other than the Obligations), when and as the same shall become due and payable (whether at scheduled maturity, required prepayment, acceleration, demand or otherwise); or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "mitigation": "Renegotiate or obtain the protection.",
+      "owner_role": "Credit officer"
+    },
+    {
+      "risk_id": "R-08",
+      "title": "CR-08: information missing for Quarterly financials delivered within 45 days",
+      "category": "operational",
+      "description": "No usable value for ['reporting_days_quarterly'] after the evidence request.",
+      "severity": 2,
+      "likelihood": 3,
+      "score": 6,
+      "priority": "Medium",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-08"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "p20-art5-p08",
+          "page": 20,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Within ninety (90) days after the end of each of its fiscal quarters, a quarterly income statement and balance sheet as at the end of such quarter and the related statements of income and retained earnings and cash flows, and internal management reports of Borrower, Holdco and Parent for such",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-09",
+      "title": "CR-11: information missing for Guarantor named where the borrower is an SPV",
+      "category": "compliance",
+      "description": "Cannot tell whether the rule applies: ['borrower_type'] not established.",
+      "severity": 5,
+      "likelihood": 3,
+      "score": 15,
+      "priority": "Critical",
+      "source": "information_gap",
+      "related_rules": [
+        "CR-11"
+      ],
+      "evidence": [],
+      "mitigation": "Obtain the missing information and re-run the check.",
+      "owner_role": "Deal analyst"
+    },
+    {
+      "risk_id": "R-10",
+      "title": "Net Income Exclusions",
+      "category": "financial",
+      "description": "Revenue derived from the $5,000,000 upfront payment by Licensee pursuant to the License Agreement shall be excluded from the calculation of Net Income.",
+      "severity": 3,
+      "likelihood": 3,
+      "score": 9,
+      "priority": "Medium",
+      "source": "model_identified",
+      "related_rules": [],
+      "evidence": [
+        {
+          "chunk_id": "p07-art1-p65",
+          "page": 7,
+          "section": "art1",
+          "clause": null,
+          "quote": "“Net Income” means the net income of Borrower, determined in accordance with GAAP; provided, that revenue derived from the $5,000,000 upfront payment by Licensee pursuant to the License Agreement shall be excluded from the calculation of Net Income.",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ],
+      "mitigation": "Verify the impact of the exclusion on Borrower's ongoing debt service capability.",
+      "owner_role": "Credit officer"
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "GAP-01",
+      "kind": "missing",
+      "term_id": "G1.borrower",
+      "description": "borrower is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-02",
+      "kind": "missing",
+      "term_id": "G1.borrower_type",
+      "description": "borrower_type is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-03",
+      "kind": "missing",
+      "term_id": "G1.lender",
+      "description": "lender is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-04",
+      "kind": "missing",
+      "term_id": "G1.facility_type",
+      "description": "facility_type is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-05",
+      "kind": "ambiguous",
+      "term_id": "G1.loan_amount",
+      "description": "loan_amount is ambiguous (5000000)",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-06",
+      "kind": "missing",
+      "term_id": "G1.currency",
+      "description": "currency is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-07",
+      "kind": "ambiguous",
+      "term_id": "G2.signing_date",
+      "description": "signing_date is ambiguous (2023-10-19)",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-08",
+      "kind": "ambiguous",
+      "term_id": "G2.maturity_date",
+      "description": "maturity_date is ambiguous (2028-10-19)",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-09",
+      "kind": "ambiguous",
+      "term_id": "G2.tenor_months",
+      "description": "tenor_months is ambiguous (60)",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-10",
+      "kind": "missing",
+      "term_id": "G2.availability_period",
+      "description": "availability_period is missing",
+      "evidence": [
+        {
+          "chunk_id": "p01-para04",
+          "page": 1,
+          "section": null,
+          "clause": null,
+          "quote": "THIS TERM LOAN AGREEMENT (including all riders, annexes, exhibits and schedules hereto, this “Agreement”) is entered into as of October 19, 2023 (the “Closing Date”), by and between H HALSTON IP, LLC, a Delaware limited liability company (“Borrower”), and ISRAEL DISCOUNT BANK OF NEW YORK (“Bank”).",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p07-art1-p63",
+          "page": 7,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Maturity Date” means October 19, 2028.",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "gap_id": "GAP-11",
+      "kind": "missing",
+      "term_id": "G3.benchmark",
+      "description": "benchmark is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-12",
+      "kind": "missing",
+      "term_id": "G3.margin",
+      "description": "margin is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-13",
+      "kind": "missing",
+      "term_id": "G3.default_rate",
+      "description": "default_rate is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-14",
+      "kind": "missing",
+      "term_id": "G3.fees",
+      "description": "fees is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-15",
+      "kind": "missing",
+      "term_id": "G3.interest_period",
+      "description": "interest_period is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-16",
+      "kind": "missing",
+      "term_id": "G4.max_leverage_ratio",
+      "description": "max_leverage_ratio is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-17",
+      "kind": "missing",
+      "term_id": "G4.min_dscr",
+      "description": "min_dscr is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-18",
+      "kind": "ambiguous",
+      "term_id": "G4.reporting_days_quarterly",
+      "description": "reporting_days_quarterly is ambiguous (ninety (90))",
+      "evidence": [
+        {
+          "chunk_id": "p20-art5-p08",
+          "page": 20,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Within ninety (90) days after the end of each of its fiscal quarters, a quarterly income statement and balance sheet as at the end of such quarter and the related statements of income and retained earnings and cash flows, and internal management reports of Borrower, Holdco and Parent for such",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "gap_id": "GAP-19",
+      "kind": "missing",
+      "term_id": "G4.negative_covenants",
+      "description": "negative_covenants is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-20",
+      "kind": "missing",
+      "term_id": "G5.collateral_perfection",
+      "description": "collateral_perfection is missing",
+      "evidence": []
+    },
+    {
+      "gap_id": "GAP-21",
+      "kind": "missing",
+      "term_id": "G5.collateral_value",
+      "description": "collateral_value is missing",
+      "evidence": []
+    }
+  ],
+  "executive_summary": {
+    "recommendation": "insufficient_information",
+    "model_recommendation": "insufficient_information",
+    "recommendation_capped": false,
+    "cap_reason": null,
+    "narrative": "This credit review evaluates the Term Loan Agreement dated October 19, 2023, between H HALSTON IP, LLC as Borrower and ISRAEL DISCOUNT BANK OF NEW YORK as Bank. Several compliance rules fail or require human review due to missing or ambiguous data points, including loan amount, tenor, collateral value, leverage ratios, DSCR, and reporting deadlines. Additionally, a $5,000,000 upfront payment by Licensee is excluded from Net Income calculations, presenting potential financial visibility risks. Given the multiple missing core credit metrics and ambiguous terms, human review is essential to verify critical underwriting information. We recommend an insufficient information status pending complete data verification.",
+    "compliance_tally": {
+      "pass": 2,
+      "fail": 1,
+      "needs_human_review": 9
+    },
+    "top_risks": [
+      "R-09 CR-11: information missing for Guarantor named where the borrower is an SPV (Critical, 15)",
+      "R-01 CR-01: information missing for Loan-to-value at most 75% (High, 12)",
+      "R-02 CR-02: information missing for Maximum leverage covenant no looser than 4.00x (High, 12)",
+      "R-03 CR-03: information missing for Minimum DSCR covenant no looser than 1.25x (High, 12)",
+      "R-04 CR-04: information missing for Tenor at most 7 years (High, 12)"
+    ],
+    "follow_ups": [
+      {
+        "n": 1,
+        "action": "Confirm the exact loan amount, tenor, and maturity date with the deal team.",
+        "owner_role": "Underwriter"
+      },
+      {
+        "n": 2,
+        "action": "Obtain verified collateral valuation and perfection documentation.",
+        "owner_role": "Collateral Specialist"
+      },
+      {
+        "n": 3,
+        "action": "Re-evaluate financial covenants including leverage and DSCR once complete financials are provided.",
+        "owner_role": "Credit Risk Analyst"
+      }
+    ]
+  },
+  "escalations": [
+    {
+      "escalation_id": "E-01",
+      "tier": 1,
+      "reason_code": "HIGH_RISK",
+      "target_ref": "R-09",
+      "summary": "Critical risk: CR-11: information missing for Guarantor named where the borrower is an SPV",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-02",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "extraction",
+      "summary": "extraction failed: ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usag",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-03",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-11",
+      "summary": "Cannot tell whether the rule applies: ['borrower_type'] not established.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-04",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-01",
+      "summary": "No usable value for ['collateral_value', 'loan_amount'] after the evidence request.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-05",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-02",
+      "summary": "No usable value for ['max_leverage_ratio'] after the evidence request.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-06",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-03",
+      "summary": "No usable value for ['min_dscr'] after the evidence request.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-07",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-04",
+      "summary": "No usable value for ['tenor_months'] after the evidence request.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-08",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-05",
+      "summary": "No usable value for ['benchmark', 'margin'] after the evidence request.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-09",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-06",
+      "summary": "['collateral_perfection'] not found and no evidence round was run.",
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p25",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Collateral” means all real and personal property in which Bank has been granted a security interest or Lien pursuant to the Security Agreement or any other Loan Document, together with any products and proceeds of the foregoing, including, without limitation, the “Collateral” as defined in the",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "escalation_id": "E-10",
+      "tier": 2,
+      "reason_code": "MISSING_REQUIRED",
+      "target_ref": "CR-08",
+      "summary": "No usable value for ['reporting_days_quarterly'] after the evidence request.",
+      "evidence": [
+        {
+          "chunk_id": "p20-art5-p08",
+          "page": 20,
+          "section": "art5 None",
+          "clause": null,
+          "quote": "Within ninety (90) days after the end of each of its fiscal quarters, a quarterly income statement and balance sheet as at the end of such quarter and the related statements of income and retained earnings and cash flows, and internal management reports of Borrower, Holdco and Parent for such",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    },
+    {
+      "escalation_id": "E-11",
+      "tier": 4,
+      "reason_code": "LOW_CONFIDENCE",
+      "target_ref": "CR-10",
+      "summary": "Model verdict not accepted (second_read_disagreed).",
+      "evidence": [
+        {
+          "chunk_id": "p03-art1-p23",
+          "page": 3,
+          "section": "art1 None",
+          "clause": null,
+          "quote": "“Change in Control” means the occurrence of any transaction by which the holders of the Equity Interests of Borrower as of the Closing Date shall cease to own, free and clear of all Liens or other encumbrances, at least a majority of the outstanding voting equity interests of Borrower on a fully",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        },
+        {
+          "chunk_id": "p27-art7-p37",
+          "page": 27,
+          "section": "art7 None",
+          "clause": null,
+          "quote": "a Change in Control shall occur; or",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null
+        }
+      ]
+    }
+  ],
+  "agent_messages": [
+    {
+      "msg_id": "M-01",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.borrower",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "H HALSTON IP, LLC",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-02",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.borrower_type",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "spv",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-03",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.lender",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "ISRAEL DISCOUNT BANK OF NEW YORK",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-04",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.facility_type",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "TERM LOAN",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-05",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.loan_amount",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "Five Million Dollars ($5,000,000)",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-06",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.currency",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "Dollars",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-07",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G2.signing_date",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "October 19, 2023",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-08",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G2.maturity_date",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "value_not_in_quote",
+        "previous_value_text": "October 19, 2028",
+        "previous_quote": "THIS TERM LOAN AGREEMENT (including all riders, annexes, exhibits and schedules hereto, this “Agreement”) is entered into as of October 19, 2023 (the “Closing Date”), by and between H HALSTON IP, LLC, a Delaware limited liability company (“Borrower”), and ISRAEL DISCOUNT BANK OF NEW YORK (“Bank”).",
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-09",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G2.tenor_months",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "value_not_in_quote",
+        "previous_value_text": "60 months",
+        "previous_quote": "“Maturity Date” means October 19, 2028.",
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-10",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.benchmark",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "no_evidence",
+        "previous_value_text": "Term SOFR",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-11",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.margin",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "value_not_in_quote",
+        "previous_value_text": "four hundred twenty-five basis points (4.25%)",
+        "previous_quote": "“Benchmark” means, initially, the Term SOFR Reference Rate; provided that if a Benchmark Transition Event has occurred with respect to the Term SOFR Reference Rate or the then-current Benchmark, then “Benchmark” means the applicable Benchmark Replacement to the extent that such Benchmark",
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-12",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.default_rate",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "value_not_in_quote",
+        "previous_value_text": "five percent (5%)",
+        "previous_quote": "“Margin” means four hundred twenty-five basis points (4.25%).",
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-13",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.fees",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "quote_not_in_chunk",
+        "previous_value_text": null,
+        "previous_quote": "...the prosecution or defense of any action in any way related to Borrower or any of the Loan Documents, including without limitation, any action for declaratory relief...",
+        "closest_text": " and the prosecution or defense of any action in any way related to Borrower or any of the Loan Documents, including without limitation, any action for declaratory relief,"
+      }
+    },
+    {
+      "msg_id": "M-14",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.interest_period",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "value_not_in_quote",
+        "previous_value_text": "initially, the period commencing on the date the Term Loan is borrowed and ending on the last day of the calendar month in which the Term Loan is borrowed and, thereafter, the period commencing on the first day of each calendar month and ending on the last day of such calendar month",
+        "previous_quote": "On the Closing Date, a commitment fee of $50,000 in immediately available funds, which documentation fee shall be fully earned as of the Closing Date and non-refundable; and",
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-15",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G4.negative_covenants",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 1,
+        "reason": "quote_not_in_chunk",
+        "previous_value_text": "Borrower covenants that so long as this Agreement is in effect or any Obligations remain outstanding, Borrower shall not: 6.1 USE OF PROCEEDS. Use any of the proceeds of the Term Loan for purposes other than for working capital and other general corporate purposes of Borrower (including without limitation for making cash distributions to the members of Borrower), or in contravention of any provision of this Agreement or any other Loan Document. 6.2 OTHER INDEBTEDNESS. Create, incur, assume or permit to exist any Indebtedness of Borrower, except the Obligations and Permitted Indebtedness. 6.3 MERGER, CONSOLIDATION, TRANSFER OF ASSETS, TRANSACTIONS OUTSIDE THE ORDINARY COURSE OF BUSINESS. Cause, permit, participate in or suffer to occur or exist, any of the following: (a) any merger or consolidation with any other Person; (b) any substantial change in the nature of Borrower’s business as conducted as of the Closing Date; (c) any material change in the existing executive management personnel of Borrower; (d) Borrower’s entry into any joint venture, partnership or limited liability company as a member or partner; (e) any acquisition of all or substantially all of the assets of any other Person (or any division, business unit or line of business of any other entity), or any assets outside the ordinary course of Borrower’s business; (f) any sale, lease, transfer or other disposition of any of Borrower’s assets, except pursuant to the License Agreement; (g) the creation or acquisition of any Subsidiary; (h) entry into any other transaction outside the ordinary course of business (including any sale and leaseback transaction); or (i) any liquidation, winding-up, or dissolution of Borrower or suspension of Borrower’s business or cessation of operation of a substantial portion of its business. 6.4 LOANS, ADVANCES, INVESTMENTS. Make any investment in any Person, whether in the form of loans, advances, guarantees, capital contributions, or other investment, other than Permitted Investments, or acquisition of any Equity Interests or Indebtedness of any Person. 6.5 DIVIDENDS, DISTRIBUTIONS. In any fiscal year declare or pay any dividend or distribution (either in cash or any other property in respect of any Equity Interests in Borrower) or redeem, retire, repurchase or otherwise acquire any Equity Interests of Borrower in an aggregate amount in excess of Borrower’s net profit for such fiscal year, in each case so long as no Default or Event of Default has occurred and is continuing at the time thereof or would result therefrom. 6.6 LIENS. Mortgage, pledge, grant or permit to exist a security interest in, or Lien upon, all or any portion of Borrower’s assets now owned or subsequently acquired, except (i) Liens in favor of Bank and (ii) Permitted Liens. 6.7 AFFILIATE TRANSACTIONS. Directly or indirectly enter into, or permit to exist, any material transaction with any Affiliate of Borrower or make any loan or advance to an officer or Affiliate of Borrower, except for transactions that are in the ordinary course of Borrower’s business, and are on fair and reasonable terms that are no less favorable to Borrower than would be obtained in an arm’s length transaction with a non-affiliated Person. 6.8 ORGANIZATIONAL CHANGES. Change its name, chief executive office, principal residence, organizational documents, organizational identification number, state of organization, organizational identity or “location” as defined in Section 9-307 of the Code, in each case except with ten (10) Business Days’ prior written notice to Bank. 6.9 CHANGE OF ACCOUNTING METHOD. Modify or change its fiscal year or its method of accounting (other than as may be required to conform to GAAP). 6.10 SANCTIONS; ANTI-CORRUPTION USE OF PROCEEDS. Use the proceeds of the Term Loan or any other extension of credit by Bank, directly or indirectly, or lend, contribute or otherwise make available such proceeds to any subsidiary, joint venture partner or other Person, in furtherance of an offer, payment, promise to pay, or authorization of the payment or giving of money, or anything else of value, to any Person in violation of the FCPA or any other applicable anti-corruption law, or to fund any activities or business of or with any Person, or in any country or territory, that, at the time of such funding, is, or whose government is, the subject of Sanctions, or in any other manner that would result in a violation of Sanctions by any Person.",
+        "previous_quote": "NEGATIVE COVENANTS Borrower covenants that so long as this Agreement is in effect or any Obligations remain outstanding, Borrower shall not:",
+        "closest_text": "NEGATIVE COVENANTS"
+      }
+    },
+    {
+      "msg_id": "M-16",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.borrower",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "H HALSTON IP, LLC",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-17",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.borrower_type",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "spv",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-18",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.lender",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "ISRAEL DISCOUNT BANK OF NEW YORK",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-19",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.facility_type",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "term loan",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-20",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G1.currency",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "USD",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-21",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.benchmark",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "Term SOFR Reference Rate",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-22",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.margin",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "4.25%",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-23",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.default_rate",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "5%",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-24",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.fees",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "On the Closing Date, a commitment fee of $50,000 in immediately available funds, which documentation fee shall be fully earned as of the Closing Date and non-refundable",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-25",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G3.interest_period",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "initially, the period commencing on the date the Term Loan is borrowed and ending on the last day of the calendar month in which the Term Loan is borrowed and, thereafter, the period commencing on the first day of each calendar month and ending on the last day of such calendar month",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-26",
+      "kind": "RetryRequest",
+      "sender": "verification",
+      "recipient": "extraction",
+      "subject_ref": "G4.negative_covenants",
+      "in_reply_to": null,
+      "payload": {
+        "check_pass": 2,
+        "reason": "no_evidence",
+        "previous_value_text": "Borrower covenants that so long as this Agreement is in effect or any Obligations remain outstanding, Borrower shall not: 6.1 USE OF PROCEEDS. Use any of the proceeds of the Term Loan for purposes other than for working capital and other general corporate purposes of Borrower (including without limitation for making cash distributions to the members of Borrower), or in contravention of any provision of this Agreement or any other Loan Document. 6.2 OTHER INDEBTEDNESS. Create, incur, assume or permit to exist any Indebtedness of Borrower, except the Obligations and Permitted Indebtedness. 6.3 MERGER, CONSOLIDATION, TRANSFER OF ASSETS, TRANSACTIONS OUTSIDE THE ORDINARY COURSE OF BUSINESS. Cause, permit, participate in or suffer to occur or exist, any of the following: (a) any merger or consolidation with any other Person; (b) any substantial change in the nature of Borrower’s business as conducted as of the Closing Date; (c) any material change in the existing executive management personnel of Borrower; (d) Borrower’s entry into any joint venture, partnership or limited liability company as a member or partner; (e) any acquisition of all or substantially all of the assets of any other Person (or any division, business unit or line of business of any other entity), or any assets outside the ordinary course of Borrower’s business; (f) any sale, lease, transfer or other disposition of any of Borrower’s assets, except pursuant to the License Agreement; (g) the creation or acquisition of any Subsidiary; (h) entry into any other transaction outside the ordinary course of business (including any sale and leaseback transaction); or (i) any liquidation, winding-up, or dissolution of Borrower or suspension of Borrower’s business or cessation of operation of a substantial portion of its business. 6.4 LOANS, ADVANCES, INVESTMENTS. Make any investment in any Person, whether in the form of loans, advances, guarantees, capital contributions, or other investment, other than Permitted Investments, or acquisition of any Equity Interests or Indebtedness of any Person. 6.5 DIVIDENDS, DISTRIBUTIONS. In any fiscal year declare or pay any dividend or distribution (either in cash or any other property in respect of any Equity Interests in Borrower) or redeem, retire, repurchase or otherwise acquire any Equity Interests of Borrower in an aggregate amount in excess of Borrower’s net profit for such fiscal year, in each case so long as no Default or Event of Default has occurred and is continuing at the time thereof or would result therefrom. 6.6 LIENS. Mortgage, pledge, grant or permit to exist a security interest in, or Lien upon, all or any portion of Borrower’s assets now owned or subsequently acquired, except (i) Liens in favor of Bank and (ii) Permitted Liens. 6.7 AFFILIATE TRANSACTIONS. Directly or indirectly enter into, or permit to exist, any material transaction with any Affiliate of Borrower or make any loan or advance to an officer or Affiliate of Borrower, except for transactions that are in the ordinary course of Borrower’s business, and are on fair and reasonable terms that are no less favorable to Borrower than would be obtained in an arm’s length transaction with a non-affiliated Person. 6.8 ORGANIZATIONAL CHANGES. Change its name, chief executive office, principal residence, organizational documents, organizational identification number, state of organization, organizational identity or “location” as defined in Section 9-307 of the Code, in each case except with ten (10) Business Days’ prior written notice to Bank. 6.9 CHANGE OF ACCOUNTING METHOD. Modify or change its fiscal year or its method of accounting (other than as may be required to conform to GAAP). 6.10 SANCTIONS; ANTI-CORRUPTION USE OF PROCEEDS. Use the proceeds of the Term Loan or any other extension of credit by Bank, directly or indirectly, or lend, contribute or otherwise make available such proceeds to any subsidiary, joint venture partner or other Person, in furtherance of an offer, payment, promise to pay, or authorization of the payment or giving of money, or anything else of value, to any Person in violation of the FCPA or any other applicable anti-corruption law, or to fund any activities or business of or with any Person, or in any country or territory, that, at the time of such funding, is, or whose government is, the subject of Sanctions, or in any other manner that would result in a violation of Sanctions by any Person.",
+        "previous_quote": null,
+        "closest_text": null
+      }
+    },
+    {
+      "msg_id": "M-27",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-01",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-01",
+        "need": [
+          "collateral_value"
+        ]
+      }
+    },
+    {
+      "msg_id": "M-28",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-02",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-02",
+        "need": [
+          "max_leverage_ratio"
+        ]
+      }
+    },
+    {
+      "msg_id": "M-29",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-03",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-03",
+        "need": [
+          "min_dscr"
+        ]
+      }
+    },
+    {
+      "msg_id": "M-30",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-05",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-05",
+        "need": [
+          "benchmark",
+          "margin"
+        ]
+      }
+    },
+    {
+      "msg_id": "M-31",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-06",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-06",
+        "need": [
+          "collateral_perfection"
+        ]
+      }
+    },
+    {
+      "msg_id": "M-32",
+      "kind": "EvidenceRequest",
+      "sender": "compliance",
+      "recipient": "extraction",
+      "subject_ref": "CR-11",
+      "in_reply_to": null,
+      "payload": {
+        "rule_id": "CR-11",
+        "need": [
+          "borrower_type"
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "node": "extraction",
+      "error_type": "ResourceExhausted",
+      "message": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https:",
+      "attempts": 1
+    }
+  ]
+}
