@@ -49,5 +49,5 @@ Saved in `sample_output/`. Status `partial`: the evidence round hit the free tie
 
 - Rules matching gold: **4 / 12**. Recommendation `insufficient_information`: matches gold.
 - Term recall **29%** (17 of 34 terms missing, including borrower, lender, margin), no wrong values.
-- **One wrong fail, which is the worrying result:** CR-07 (cross-default) failed even though the agreement has one (Section 7.1(f)) and extraction found it correctly. Cause found afterwards: the judge was shown clauses containing the policy's keywords (such as "other indebtedness") instead of the clause extraction cited, because the cited clause is worded differently. Fix not yet made.
+- **One wrong fail, which is the worrying result:** CR-07 (cross-default) failed even though the agreement has one (Section 7.1(f)) and extraction found it correctly. Cause found afterwards: the judge was shown clauses containing the policy's keywords (such as "other indebtedness") instead of the clause extraction cited, because the cited clause is worded differently. Fixed afterwards (the cited clause now stays and the keyword clauses are added after it). Replaying CR-07 alone on the saved terms gives `pass`; the saved report in `sample_output/` is the original run, before the fix.
 - Everything else that missed went to a person (the safe direction).

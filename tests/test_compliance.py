@@ -276,11 +276,28 @@ def test_judge_is_shown_the_clause_about_the_topic_when_the_cited_one_is_a_neigh
     ]
     assert clause_summary is None
     shown = _on_topic_evidence(rule, cited, nw)
-    assert shown and shown[0].chunk_id != wrong.chunk_id
-    assert "change of control" in next(c for c in nw if c.chunk_id == shown[0].chunk_id).text.lower()
+    ids = [e.chunk_id for e in shown]
+    assert ids[0] == wrong.chunk_id and len(ids) > 1  # the cited clause stays; the on-topic one is added
+    topic = next(c for c in nw if c.chunk_id == ids[1])
+    assert "change of control" in topic.text.lower()
     # a cited clause that does mention the topic is left alone
-    right = next(c for c in nw if c.chunk_id == shown[0].chunk_id)
-    own = [shown[0].model_copy(update={"quote": right.text[:60]})]
+    own = [shown[1].model_copy(update={"quote": topic.text[:60]})]
     assert _on_topic_evidence(rule, own, nw) == own
     # nothing in the deal mentions the topic: unchanged, so absence logic elsewhere decides
     assert _on_topic_evidence(rule, cited, [wrong]) == cited
+
+
+def test_a_correct_cited_clause_is_never_dropped_for_keyword_matches() -> None:
+    """Regression from the SEC EDGAR case: the cross-default clause says "any Indebtedness of Borrower",
+    not "other indebtedness", so it was swapped for an unrelated covenant and CR-07 failed."""
+    from agents.compliance import _on_topic_evidence
+
+    chunks = ingest(Path(__file__).resolve().parents[1] / "samples" / "public_edgar" / "deal.pdf").chunks
+    rule = next(r for r in POLICY.rules if r.id == "CR-07")
+    cited_chunk = next(
+        c for c in chunks if c.chunk_id == "p25-art7-p15"
+    )  # Section 7.1(f), a real cross-default
+    cited = [term("cross_default", None, chunk=cited_chunk.chunk_id, quote=cited_chunk.text[:80]).evidence[0]]
+    shown = _on_topic_evidence(rule, cited, chunks)
+    assert shown[0].chunk_id == cited_chunk.chunk_id  # still shown, and shown first
+    assert len({e.chunk_id for e in shown}) == len(shown) and len(shown) <= 4  # no duplicates, bounded

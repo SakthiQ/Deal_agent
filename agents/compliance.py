@@ -243,22 +243,26 @@ def _mentions(rule: PolicyRule, text: str) -> bool:
 
 
 def _on_topic_evidence(rule: PolicyRule, evidence: list[Evidence], chunks: list[Chunk]) -> list[Evidence]:
-    """Judge a clause that is about the rule's topic.
+    """Show the judge the cited clause, plus the keyword clauses if the cited text never uses the keywords.
 
     A2 sometimes describes the right clause but cites a neighbouring one (a cross-default quote for a
-    change-of-control term). A3 only proves the quote exists, so a judge shown the wrong clause would
-    fail a rule the deal satisfies. If the cited text never uses the rule's keywords but another clause
-    does, show the judge those clauses instead (the quote is the clause's own text, so it still verifies).
+    change-of-control term). A3 only proves the quote exists, so a judge shown only the wrong clause would
+    fail a rule the deal satisfies. But the cited clause can also be right and just worded differently from
+    the policy's keywords (a cross-default clause that says "Indebtedness of Borrower", not "other
+    indebtedness"). Replacing it then shows the judge an unrelated covenant and fails a rule the deal
+    satisfies, as happened on the SEC EDGAR case. So the cited clause stays, and the keyword clauses are
+    added after it (the quote is the clause's own text, so it still verifies).
     """
     if not rule.absence_keywords:
         return evidence
     by_id = {c.chunk_id: c for c in chunks}
     if any(_mentions(rule, by_id[e.chunk_id].text) for e in evidence if e.chunk_id in by_id):
         return evidence
-    hit_ids = list(dict.fromkeys(c for _, c in keyword_scan(rule, chunks)))[:3]
+    cited = {e.chunk_id for e in evidence}
+    hit_ids = [i for i in dict.fromkeys(c for _, c in keyword_scan(rule, chunks)) if i not in cited][:3]
     if not hit_ids:
         return evidence
-    return [
+    return evidence + [
         Evidence(
             chunk_id=c.chunk_id, page=c.page, section=c.section, clause=c.clause,
             quote=c.text[:MAX_QUOTE_CHARS], verified=True,
