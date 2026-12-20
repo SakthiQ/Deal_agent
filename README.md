@@ -101,9 +101,16 @@ The free model gives different answers on the same deal from run to run, so a si
 
 Gold is `approve_with_conditions`, with CR-08 (quarterly reporting in 60 days, policy says 45) as the one real fail. In the later wrong runs the model missed a term a rule needs (for example `reporting_days_quarterly`, `borrower_type`, or margin), the rule went to a person, and the recommendation was capped. That is the intended failure: nothing was passed silently and no wrong term value survived verification. (The earlier 7 / 12 run also had a wrong fail on CR-10 from a mis-cited clause; that was fixed.) The recovery pass was added for exactly this. It has one live run so far, so it is evidence that it helps, not proof that the variance is gone.
 
-Harbor Point (measured earlier, before the fixes above, not rerun since): 10 to 11 of 12 rules, `decline` both times, with all three planted absences (cross-default, governing law, guarantor) failing with evidence of absence, the margin conflict and the missing collateral value going to review, the 9-year tenor failing, and the Critical guarantor risk forcing `decline`.
+Harbor Point, two measurements:
 
-Still missed in the latest run: fees and negative covenants. No rule needs them, so the recovery pass does not look for them. A stronger model should help; one stronger free model (`gemini-3.8-flash`) was tried and was slow, and its full run was stopped to save quota, so there is no number for it.
+| Run | Rules matching gold | Recommendation | Term recall | Status |
+|---|---|---|---|---|
+| CLI, before the fixes above (two runs) | 10 to 11 / 12 | `decline`, correct both times | not recorded | complete |
+| Web app, with the recovery pass | 9 / 12 | `decline`, correct | 77% | complete |
+
+In the web-app run all four planted fails came back as fails with evidence (9-year tenor, no cross-default, no governing law, no guarantor for an SPV), and the Critical guarantor risk forced `decline`. The three mismatches all went to a person, not to a wrong pass: CR-05 was sent to review because the model missed the margin, not because it saw the 3.25% / 3.75% conflict (same outcome, wrong reason); CR-08 and CR-10 were sent to review on a clear-pass rule. Two escalations landed on rules the gold calls clear, under the target of three. The recovery pass ran but did not find the reporting-days term here, so it reduces the missing-term problem and does not remove it.
+
+Still missed in the latest Northwind run: fees and negative covenants (and in the Harbor Point run: facility type, currency, fees, interest period). No rule needs them, so the recovery pass does not look for them. A stronger model should help; one stronger free model (`gemini-3.8-flash`) was tried and was slow, and its full run was stopped to save quota, so there is no number for it.
 
 ## Limits and honest caveats
 
@@ -111,7 +118,6 @@ Still missed in the latest run: fees and negative covenants. No rule needs them,
 - Only one policy (`policies/credit_policy_v1.yaml`, 12 rules) and one document per run.
 - A3 checks quotes, not meaning: a real quote cited for the wrong point can still pass verification.
 - The EDGAR case is not run, and there are no repeated runs per version (three with the cache off would give a real spread); the table above is single runs.
-- Harbor Point has not been rerun through the web app or with the recovery pass.
 - Not legal or credit advice. All figures and parties in the samples are invented.
 
 ## Layout
