@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from deal_review.domain.models import ExtractedTerm, GoldCase
+from deal_review.domain.models import ExtractedTerm, GoldCase, Report
 
 
 @dataclass
@@ -77,3 +77,53 @@ _CLAUSE_OR_TEXT_LIKE = {
     "borrower", "lender", "facility_type", "currency", "availability_period", "fees", "interest_period",
     "benchmark", "collateral_description", "collateral_perfection", "governing_law", "jurisdiction",
 }  # fmt: skip
+
+
+@dataclass
+class ReportScore:
+    """How one report compares with the hand-labelled gold answers."""
+
+    rules_total: int = 0
+    rules_right: list[str] = field(default_factory=list)
+    rules_wrong: list[str] = field(default_factory=list)  # "CR-10: expected pass, got needs_human_review"
+    recommendation: str | None = None
+    recommendation_expected: str | None = None
+    escalations: int = 0
+    false_escalations: list[str] = field(default_factory=list)  # on a rule the gold labels call a clear pass
+    evidence_replies: int = 0
+    retries: int = 0
+    terms: TermScore = field(default_factory=TermScore)
+    status: str = ""
+
+    @property
+    def recommendation_ok(self) -> bool:
+        return self.recommendation == self.recommendation_expected
+
+
+def score_report(report: Report, gold: GoldCase) -> ReportScore:
+    got = {r.rule_id: r for r in report.compliance_matrix}
+    s = ReportScore(rules_total=len(gold.rules), status=report.run.status)
+    for rid, g in gold.rules.items():
+        r = got.get(rid)
+        ok = r is not None and r.verdict == g.verdict and set(g.reason_codes) <= set(r.reason_codes)
+        if ok and g.absence and g.verdict == "fail":
+            ok = r is not None and r.absence is not None  # a confirmed absence must carry its evidence
+        if ok:
+            s.rules_right.append(rid)
+            continue
+        want = g.verdict + (f" {g.reason_codes}" if g.reason_codes else "")
+        have = f"{r.verdict} {r.reason_codes}" if r else "nothing"
+        s.rules_wrong.append(f"{rid}: expected {want}, got {have}")
+    flagged = {rid for rid, g in gold.rules.items() if g.verdict != "pass"}
+    s.escalations = len(report.escalations)
+    s.false_escalations = [
+        f"{e.reason_code}:{e.target_ref}"
+        for e in report.escalations
+        if e.target_ref not in flagged and e.reason_code != "AGENT_FAILURE"
+    ]
+    s.recommendation = report.executive_summary.recommendation if report.executive_summary else None
+    s.recommendation_expected = gold.recommendation
+    s.evidence_replies = sum(1 for m in report.agent_messages if m.kind == "EvidenceReply")
+    s.retries = sum(1 for m in report.agent_messages if m.kind == "RetryRequest")
+    s.terms = score_terms(gold, report.extracted_terms)
+    return s
