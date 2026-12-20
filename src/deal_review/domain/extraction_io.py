@@ -29,7 +29,9 @@ class ModelStep(_IO):
 
 
 class ModelTerm(_IO):
-    key: str
+    key: str = Field(
+        description="The term key exactly as listed in the prompt, e.g. margin. Always required."
+    )
     status: Literal["found", "missing", "ambiguous", "conflicting"]
     value_text: str | None = None
     summary: str | None = None  # for clause terms: one line saying what the clause does

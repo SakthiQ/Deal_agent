@@ -83,5 +83,41 @@ def smoke() -> None:
     console.print(f"[green]OK[/green] structured output via {settings.provider}")
 
 
+@app.command()
+def run(
+    doc: Path = typer.Option(..., "--doc", help="The agreement (PDF, DOCX, Markdown)."),
+    rules: Path = typer.Option(DEFAULT_POLICY, "--rules", help="The credit policy YAML."),
+    out: Path | None = typer.Option(None, "--out", help="Folder for report.json."),
+) -> None:
+    """Review one agreement against a policy and write report.json."""
+    from deal_review.infrastructure.llm import LLMError, UsageMeter, make_llm
+    from deal_review.orchestration.pipeline import run_review
+
+    settings = get_settings()
+    meter = UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
+    try:
+        report = run_review(doc, load_policy(rules), make_llm(settings, meter), meter, settings.second_read)
+    except LLMError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from exc
+    folder = out or settings.runs_dir / report.run.run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    table = Table("rule", "verdict", "reasons", "why")
+    for r in report.compliance_matrix:
+        table.add_row(r.rule_id, r.verdict, ",".join(r.reason_codes), r.rationale[:70])
+    console.print(table)
+    s = report.executive_summary
+    if s:
+        console.print(
+            f"recommendation: [bold]{s.recommendation}[/bold]"
+            + (f" (capped: {s.cap_reason})" if s.recommendation_capped else "")
+        )
+    console.print(
+        f"{len(report.escalations)} escalations, {len(report.agent_messages)} agent messages, "
+        f"written to {folder / 'report.json'}"
+    )
+
+
 if __name__ == "__main__":
     app()

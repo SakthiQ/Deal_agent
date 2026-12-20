@@ -1,0 +1,326 @@
+"""A4 Compliance Review: a rule engine plus a gated model judge (PDR section 9.3).
+
+Thresholds are evaluated in code on verified, normalized values. Presence rules need a verified
+clause; a clause that is merely unverified is never called absent. A clause the extractor never
+found goes through one evidence round, and absence needs two signs: A2's reply says absent AND a
+keyword scan of every chunk finds nothing. Model verdicts pass three gates (verified quotes, not
+"unclear", same answer on a second read with the evidence reversed) or they go to a human.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Literal
+
+from pydantic import BaseModel
+from simpleeval import EvalWithCompoundTypes
+
+from deal_review.agents.verification import term_is_verified, verify_terms
+from deal_review.domain.models import (
+    AbsenceEvidence,
+    AgentMessage,
+    Chunk,
+    Evidence,
+    ExtractedTerm,
+    Policy,
+    PolicyRule,
+    ReasonCode,
+    RuleResult,
+)
+from deal_review.domain.normalize import normalize_text_for_match
+from deal_review.domain.policy import names_in
+from deal_review.infrastructure.llm import StructuredLLM
+from deal_review.prompts import load_prompt
+
+TermState = Literal["ok", "missing", "ambiguous", "conflicting", "unverified", "mismatch"]
+
+
+class JudgeCited(BaseModel):
+    chunk_id: str
+    quote: str
+
+
+class JudgeOutput(BaseModel):
+    answer: Literal["meets", "does_not_meet", "unclear"]
+    cited_quotes: list[JudgeCited] = []
+    rationale: str = ""
+
+
+def term_state(term: ExtractedTerm | None) -> TermState:
+    if term is None or term.status == "missing":
+        return "missing"
+    if term.status == "conflicting":
+        return "conflicting"
+    if term.status == "ambiguous":
+        return "ambiguous"
+    if any(e.found_in_chunk for e in term.evidence):
+        return "mismatch"
+    return "ok" if term_is_verified(term) else "unverified"
+
+
+def _usable_value(term: ExtractedTerm) -> Any:
+    v = term.normalized_value
+    return v["amount"] if isinstance(v, dict) and "amount" in v else v
+
+
+def _applies(rule: PolicyRule, by_key: dict[str, ExtractedTerm]) -> tuple[bool | None, list[str]]:
+    """(True/False, []) if decidable; (None, keys that are not yet known) otherwise."""
+    if not rule.applies_if:
+        return True, []
+    keys = sorted(names_in(rule.applies_if))
+    unknown = [k for k in keys if term_state(by_key.get(k)) != "ok"]
+    if unknown:
+        return None, unknown
+    names = {k: _usable_value(by_key[k]) for k in keys}
+    return bool(EvalWithCompoundTypes(names=names).eval(rule.applies_if)), []
+
+
+def keyword_scan(rule: PolicyRule, chunks: list[Chunk]) -> list[tuple[str, str]]:
+    """The code half of the absence check: (keyword, chunk_id) for every hit in the whole document."""
+    hits = []
+    for kw in rule.absence_keywords:
+        pat = re.compile(r"(?<!\w)" + re.escape(kw) + r"(?!\w)", re.I)
+        hits += [(kw, c.chunk_id) for c in chunks if pat.search(c.text)]
+    return hits
+
+
+def plan_evidence_requests(policy: Policy, terms: list[ExtractedTerm], next_msg: int) -> list[AgentMessage]:
+    """One EvidenceRequest per rule whose required terms were never found (one round per run)."""
+    by_key = {t.key: t for t in terms}
+    out: list[AgentMessage] = []
+    for rule in policy.rules:
+        applies, unknown = _applies(rule, by_key)
+        if applies is False:
+            continue
+        need = [k for k in rule.requires if term_state(by_key.get(k)) == "missing"]
+        need += [k for k in unknown if term_state(by_key.get(k)) == "missing" and k not in need]
+        if need:
+            out.append(
+                AgentMessage(
+                    msg_id=f"M-{next_msg + len(out):02d}",
+                    kind="EvidenceRequest",
+                    sender="compliance",
+                    recipient="extraction",
+                    subject_ref=rule.id,
+                    payload={"rule_id": rule.id, "need": need},
+                )
+            )
+    return out
+
+
+def apply_replies(
+    terms: list[ExtractedTerm], replies: list[AgentMessage], chunks: list[Chunk]
+) -> list[ExtractedTerm]:
+    """Merge terms A2 found in the evidence round. They go through A3 like any other evidence."""
+    by_id = {t.term_id: t for t in terms}
+    for reply in replies:
+        p = reply.typed_payload()
+        if p.result != "found":  # type: ignore[attr-defined]
+            continue
+        checked, _ = verify_terms(list(p.terms), chunks, check_pass=0, next_msg=0)  # type: ignore[attr-defined]
+        for t in checked:
+            if by_id.get(t.term_id) is None or by_id[t.term_id].status == "missing":
+                by_id[t.term_id] = t
+    return [by_id[t.term_id] for t in terms]
+
+
+# ------------------------------------------------------------------ the judge
+
+
+class ClauseJudge:
+    def __init__(self, llm: StructuredLLM, chunks: list[Chunk], second_read: bool = True) -> None:
+        self.llm, self.second_read = llm, second_read
+        self.by_id = {c.chunk_id: c for c in chunks}
+        self.norm = {c.chunk_id: normalize_text_for_match(c.text) for c in chunks}
+        # the lead-in of each section ("Each of the following is an Event of Default:"), so a lettered
+        # clause is judged with what it sits under
+        self.lead: dict[str, Chunk] = {}
+        for c in chunks:
+            if c.section and c.clause is None:
+                self.lead.setdefault(c.section, c)
+
+    def _context(self, chunk_id: str) -> str:
+        c = self.by_id[chunk_id]
+        lead = self.lead.get(c.section or "")
+        intro = f"\nsection lead-in: {lead.text}" if lead and c.clause and lead.chunk_id != chunk_id else ""
+        return f"full chunk: {c.text}{intro}"
+
+    def _ask(self, rule: PolicyRule, evidence: list[Evidence], purpose: str) -> JudgeOutput:
+        _, template = load_prompt("compliance.judge")
+        items = "\n".join(
+            f"[[{e.chunk_id}]] quote: {e.quote}\n{self._context(e.chunk_id)}"
+            for e in evidence
+            if e.chunk_id in self.by_id
+        )
+        prompt = (
+            template.replace("{{rule_id}}", rule.id)
+            .replace("{{title}}", rule.title)
+            .replace("{{criteria}}", " ".join((rule.criteria or "").split()))
+            .replace("{{evidence}}", items)
+        )
+        return self.llm.invoke(prompt, JudgeOutput, purpose=purpose)
+
+    def judge(self, rule: PolicyRule, evidence: list[Evidence]) -> tuple[JudgeOutput, list[str]]:
+        # a quote may come from any text the judge was shown: the evidence chunks and their section lead-ins
+        shown = {e.chunk_id for e in evidence}
+        shown |= {
+            self.lead[self.by_id[i].section or ""].chunk_id
+            for i in list(shown)
+            if self.by_id.get(i) and (self.by_id[i].section or "") in self.lead
+        }
+        shown_text = " ".join(self.norm[i] for i in shown if i in self.norm)
+        first = self._ask(rule, evidence, "compliance.judge")
+        failed: list[str] = []
+        if first.answer == "unclear":
+            failed.append("answered_unclear")
+        if not first.cited_quotes or any(
+            normalize_text_for_match(c.quote) not in shown_text for c in first.cited_quotes
+        ):
+            failed.append("citation_unverified")
+        if self.second_read and not failed:
+            again = self._ask(rule, list(reversed(evidence)), "compliance.second_read")
+            if again.answer != first.answer:
+                failed.append("second_read_disagreed")
+        return first, failed
+
+
+# ------------------------------------------------------------------ the rules
+
+
+def _evidence_of(terms: list[ExtractedTerm]) -> list[Evidence]:
+    return [e for t in terms for e in t.evidence]
+
+
+def _result(rule: PolicyRule, verdict: str, rationale: str, **kw: Any) -> RuleResult:
+    return RuleResult(
+        rule_id=rule.id,
+        rule_type=rule.type,
+        verdict=verdict,  # type: ignore[arg-type]
+        method="deterministic" if rule.check == "deterministic" else "llm",
+        rationale=rationale,
+        required_terms=list(rule.requires),
+        **kw,
+    )
+
+
+def _review(rule: PolicyRule, code: ReasonCode, why: str, terms: list[ExtractedTerm]) -> RuleResult:
+    return _result(rule, "needs_human_review", why, reason_codes=[code], evidence=_evidence_of(terms))
+
+
+def _evaluate_threshold(rule: PolicyRule, terms: dict[str, ExtractedTerm]) -> RuleResult:
+    assert rule.expression
+    used = sorted(names_in(rule.expression))
+    values: dict[str, list[Any]] = {}
+    for k in used:
+        t = terms[k]
+        steps = [s.normalized_value for s in t.schedule] if t.schedule else [_usable_value(t)]
+        steps = [s["amount"] if isinstance(s, dict) and "amount" in s else s for s in steps]
+        if any(s is None for s in steps):
+            return _review(
+                rule, "LOW_CONFIDENCE", f"{k} could not be read as a number.", list(terms.values())
+            )
+        values[k] = steps
+    n = max(len(v) for v in values.values())
+    outcomes = []
+    for i in range(n):
+        names = {k: v[min(i, len(v) - 1)] for k, v in values.items()}
+        outcomes.append((names, bool(EvalWithCompoundTypes(names=names).eval(rule.expression))))
+    ok = all(o for _, o in outcomes)
+    detail = "; ".join(
+        f"{rule.expression} with "
+        + ", ".join(f"{k}={v:g}" if isinstance(v, int | float) else f"{k}={v}" for k, v in nm.items())
+        + f" -> {'met' if o else 'not met'}"
+        for nm, o in outcomes
+    )
+    return _result(
+        rule, "pass" if ok else "fail", detail, evidence=_evidence_of([terms[k] for k in rule.requires])
+    )
+
+
+def evaluate_rule(
+    rule: PolicyRule,
+    terms: list[ExtractedTerm],
+    chunks: list[Chunk],
+    replies: dict[str, AgentMessage],
+    judge: ClauseJudge | None,
+) -> RuleResult:
+    by_key = {t.key: t for t in terms}
+    applies, unknown = _applies(rule, by_key)
+    if applies is False:
+        return _result(rule, "pass", f"Not applicable: {rule.applies_if} is false for this deal.")
+    if applies is None:
+        return _review(
+            rule, "MISSING_REQUIRED", f"Cannot tell whether the rule applies: {unknown} not established.", []
+        )
+    req = [by_key[k] for k in rule.requires if k in by_key]
+    states = {k: term_state(by_key.get(k)) for k in rule.requires}
+
+    bad = {k: s for k, s in states.items() if s in ("conflicting", "mismatch", "unverified")}
+    if bad:
+        if any(s == "conflicting" for s in bad.values()):
+            return _review(rule, "CONFLICT", f"Conflicting values found for {sorted(bad)}.", req)
+        code: ReasonCode = "CITATION_MISMATCH" if "mismatch" in bad.values() else "UNVERIFIED_EVIDENCE"
+        return _review(rule, code, f"Evidence for {sorted(bad)} did not verify.", req)
+
+    missing = [k for k, s in states.items() if s == "missing"]
+    ambiguous = [k for k, s in states.items() if s == "ambiguous"]
+    if rule.type == "threshold":
+        if missing or ambiguous:
+            return _review(
+                rule,
+                "MISSING_REQUIRED",
+                f"No usable value for {missing + ambiguous} after the evidence request.",
+                req,
+            )
+        return _evaluate_threshold(rule, by_key)
+
+    # presence rules
+    if missing:
+        reply = replies.get(rule.id)
+        if reply is None:
+            return _review(
+                rule, "MISSING_REQUIRED", f"{missing} not found and no evidence round was run.", req
+            )
+        sections = reply.typed_payload().sections_searched  # type: ignore[attr-defined]
+        hits = keyword_scan(rule, chunks)
+        absence = AbsenceEvidence(
+            sections_searched=sections, keywords_scanned=rule.absence_keywords, chunks_scanned=len(chunks)
+        )
+        if hits:
+            where = ", ".join(sorted({c for _, c in hits})[:4])
+            r = _review(
+                rule,
+                "ABSENCE_UNCONFIRMED",
+                f"The extractor found no {missing}, but keywords appear in {where}.",
+                req,
+            )
+            r.absence = absence
+            return r
+        return _result(
+            rule, "fail",
+            f"Absent: the evidence search found no {missing}, and a scan of all {len(chunks)} chunks for "
+            f"{rule.absence_keywords} found nothing.",
+            evidence=_evidence_of(req), absence=absence,
+        )  # fmt: skip
+    if ambiguous:
+        return _review(rule, "LOW_CONFIDENCE", f"{ambiguous} stated too vaguely to judge.", req)
+    if rule.check == "deterministic" or judge is None:
+        return _result(rule, "pass", "Present, with a verified quote.", evidence=_evidence_of(req))
+    out, failed = judge.judge(rule, _evidence_of(req))
+    if failed:
+        r = _review(rule, "LOW_CONFIDENCE", f"Model verdict not accepted ({', '.join(failed)}).", req)
+        r.gates_failed = failed
+        return r
+    verdict = "pass" if out.answer == "meets" else "fail"
+    return _result(rule, verdict, out.rationale or out.answer, evidence=_evidence_of(req))
+
+
+def evaluate_policy(
+    policy: Policy,
+    terms: list[ExtractedTerm],
+    chunks: list[Chunk],
+    replies: list[AgentMessage],
+    judge: ClauseJudge | None,
+) -> list[RuleResult]:
+    by_rule = {r.subject_ref: r for r in replies}
+    return [evaluate_rule(rule, terms, chunks, by_rule, judge) for rule in policy.rules]

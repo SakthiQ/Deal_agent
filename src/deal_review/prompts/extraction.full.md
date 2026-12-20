@@ -31,6 +31,10 @@ For each term return:
 Return exactly one entry per term listed, using its key.
 
 Rules:
+- If the same term has different values in different places (for example a
+  rate in the body and a different rate in a schedule), set status
+  "conflicting", and give each evidence item its own value_text. Do not put
+  both values in one value_text. If the places agree, status is "found".
 - If you cannot find a term, return status "missing" with no evidence.
   Never infer a value from general knowledge or from similar deals.
 - If the document says a value will be decided later ("to be determined"),

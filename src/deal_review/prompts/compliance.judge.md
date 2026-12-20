@@ -9,7 +9,7 @@ Rule {{rule_id}}: {{title}}
 The rule is met when: {{criteria}}
 
 Evidence from the agreement:
-{{for each evidence item: [[chunk_id]] quote, plus the full text of that chunk}}
+{{evidence}}
 
 Answer with:
 - answer: "meets", "does_not_meet" or "unclear".

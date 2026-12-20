@@ -103,6 +103,10 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
         return term
     n = normalize(spec, mt.value_text)
     term.normalized_value = n.value
+    if status in ("found", "conflicting") and n.value is None and not (spec.schedule_allowed and mt.schedule):
+        # stated, but not as a value we can use ("to be determined"): ambiguous, never a made-up number
+        term.status = "ambiguous"
+        return term
     if spec.schedule_allowed and mt.schedule:
         steps = []
         for st in mt.schedule:
@@ -115,18 +119,22 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
             term.status = "found"  # a schedule is not a conflict
         if term.normalized_value is None and steps:
             term.normalized_value = steps[0].normalized_value
-    elif status == "found" and evidence:
-        # values at different places that disagree, with no schedule, are a conflict
-        values = []
+        return term
+    if status in ("found", "conflicting") and evidence:
+        # what each place says: its own value_text, else the term's. Differing values: a conflict.
+        values: list[object] = []
         for me in mt.evidence:
             v = normalize(spec, me.value_text or mt.value_text).value
             if v is not None and v not in values:
                 values.append(v)
-        if len(values) > 1:
+        two_readings = not n.consistent and len(evidence) > 1  # one text carrying two different values
+        if len(values) > 1 or two_readings:
             term.status = "conflicting"
             term.normalized_value = None
             for ev, me in zip(term.evidence, [m for m in mt.evidence if m.quote.strip()], strict=False):
-                ev.value_text = me.value_text or mt.value_text
+                ev.value_text = me.value_text
+        elif status == "conflicting":
+            term.status = "found"  # the model called it a conflict, but every place says the same thing
     return term
 
 

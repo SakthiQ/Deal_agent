@@ -192,6 +192,7 @@ class RetryPayload(_Model):
         "value_mismatch",
         "quote_in_other_chunk",
         "quote_too_short",
+        "no_evidence",
     ]
     previous_value_text: str | None = None
     previous_quote: str | None = None

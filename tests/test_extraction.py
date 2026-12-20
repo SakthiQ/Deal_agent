@@ -414,3 +414,54 @@ def test_a_term_the_model_leaves_out_is_asked_for_again_before_it_counts_as_miss
     assert terms["margin"].status == "found" and terms["margin"].normalized_value == 2.75
     assert terms["fees"].status == "missing"  # still left out after the second ask
     assert [p for p, _ in llm.calls].count("extract.G3.omitted") == 1
+
+
+def _build(nw, mterm):
+    from deal_review.agents.extraction import build_terms
+
+    spec = TERMS_BY_KEY[mterm.key]
+    return build_terms([mterm], [spec], {c.chunk_id: c for c in nw})[0]
+
+
+def test_one_value_text_carrying_two_values_is_a_conflict(nw) -> None:
+    t = _build(nw, ModelTerm(
+        key="margin", status="found", value_text="3.25% (and 3.75% per Schedule 1)",
+        evidence=[ModelEvidence(chunk_id="p06-s3.1-c(a)", quote="margin of 3.25%"),
+                  ModelEvidence(chunk_id="p19-sch1-p03", quote="margin 3.75% per annum")]))  # fmt: skip
+    assert t.status == "conflicting" and t.normalized_value is None
+
+
+def test_a_conflict_the_model_invented_is_downgraded_when_the_places_agree(nw) -> None:
+    t = _build(nw, ModelTerm(
+        key="benchmark", status="conflicting", value_text="Term SOFR",
+        evidence=[ModelEvidence(chunk_id="p06-s3.1-c(a)", quote="Term SOFR"),
+                  ModelEvidence(chunk_id="p19-sch1-p02", quote="Benchmark: Term SOFR")]))  # fmt: skip
+    assert t.status == "found"
+
+
+def test_a_stated_but_unusable_value_is_ambiguous_not_found(nw) -> None:
+    t = _build(nw, ModelTerm(
+        key="collateral_value", status="found", value_text=None,
+        evidence=[ModelEvidence(chunk_id="p13-s8.3-p01", quote="to be determined by appraisal")]))  # fmt: skip
+    assert t.status == "ambiguous" and t.normalized_value is None
+
+
+def test_a_found_term_with_no_evidence_is_sent_back_and_is_not_verified(nw) -> None:
+    t = ExtractedTerm(term_id="G5.collateral_description", name="collateral_description", group="G5",
+                      status="found", normalized_value={"present": True, "summary": "x"})  # fmt: skip
+    terms, msgs = verify_terms([t], nw, 1, 1)
+    assert msgs and msgs[0].payload["reason"] == "no_evidence" and msgs[0].payload["previous_quote"] is None
+    assert not term_is_verified(terms[0])
+
+
+def test_a_json_answer_in_a_code_fence_is_recovered_but_junk_is_not() -> None:
+    from types import SimpleNamespace
+
+    from deal_review.infrastructure.llm import _recover
+
+    good = SimpleNamespace(
+        content=[{"type": "text", "text": '```json\n{"result": "absent", "sections_searched": ["1.1"]}\n```'}]
+    )
+    assert _recover(good, EvidenceOutput).result == "absent"
+    assert _recover(SimpleNamespace(content="not json at all"), EvidenceOutput) is None
+    assert _recover(SimpleNamespace(content='{"result": "maybe"}'), EvidenceOutput) is None

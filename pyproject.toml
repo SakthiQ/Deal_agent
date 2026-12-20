@@ -40,6 +40,9 @@ dev = [
 line-length = 110
 target-version = "py314"
 
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 ignore = ["B008"]  # typer.Option in defaults is the intended typer style

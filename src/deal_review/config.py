@@ -23,7 +23,10 @@ class Settings(BaseSettings):
     main_model: str = Field(default="claude-sonnet-5-5", alias="DEAL_MAIN_MODEL")
     repair_model: str = Field(default="claude-haiku-5-5", alias="DEAL_REPAIR_MODEL")
     temperature: float | None = None  # the current models reject non-default values, so it is not sent
-    max_llm_retries: int = 3  # inside the gateway (tenacity), never in the graph
+    min_call_interval_s: float = Field(
+        default=4.5, alias="DEAL_MIN_CALL_INTERVAL_S"
+    )  # Gemini free tier: 15/min
+    max_llm_retries: int = 4  # inside the gateway (tenacity), never in the graph
     request_timeout_s: float = 120.0
 
     # Optional: USD per million tokens, to price runs. Left at 0, cost is reported as not configured.

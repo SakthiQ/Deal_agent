@@ -6,6 +6,8 @@ needs a key. Retries on transient errors live here, never in the graph.
 
 from __future__ import annotations
 
+import json
+import re
 import time
 from typing import Any, Protocol, TypeVar
 
@@ -48,11 +50,37 @@ class LLMError(RuntimeError):
     pass
 
 
+def _text_of(raw: Any) -> str:
+    content = getattr(raw, "content", "")
+    if isinstance(content, list):
+        return "".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content)
+    return str(content)
+
+
+def _recover[M: BaseModel](raw: Any, schema: type[M]) -> M | None:
+    """Some models answer in a ```json fence instead of the structured channel. Parse that, still strictly."""
+    text = _text_of(raw).strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    body = m[1] if m else text
+    try:
+        return schema.model_validate(json.loads(body))
+    except ValueError:  # includes JSON and pydantic validation errors
+        return None
+
+
 class _ChatLLM:
     """Shared call logic: structured output, usage metering, retries. Subclasses build the client."""
 
     model: str
     meter: UsageMeter
+    min_interval_s: float = 0.0  # spacing between calls, for providers with a requests-per-minute cap
+    _last_call: float = 0.0
+
+    def _throttle(self) -> None:
+        wait = self._last_call + self.min_interval_s - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
 
     def _client(self) -> Any:
         raise NotImplementedError
@@ -61,17 +89,25 @@ class _ChatLLM:
         @retry(
             retry=retry_if_exception_type(Exception),
             stop=stop_after_attempt(self.settings.max_llm_retries),  # type: ignore[attr-defined]
-            wait=wait_exponential(multiplier=2, min=2, max=30),
+            wait=wait_exponential(multiplier=3, min=6, max=45),
             reraise=True,
         )
         def _call() -> T:
+            self._throttle()
             start = time.perf_counter()
             out = self._client().with_structured_output(schema, include_raw=True).invoke(prompt)
             seconds = time.perf_counter() - start
             usage = getattr(out["raw"], "usage_metadata", None) or {}
             self.meter.add(purpose, usage.get("input_tokens", 0), usage.get("output_tokens", 0), seconds)
             if out.get("parsed") is None:
-                raise LLMError(f"model output did not match the schema: {out.get('parsing_error')}")
+                recovered = _recover(out["raw"], schema)
+                if recovered is not None:
+                    return recovered
+                raw = getattr(out["raw"], "content", "")
+                raise LLMError(
+                    f"[{purpose}] model output did not match the schema: {out.get('parsing_error')}; "
+                    f"raw output began: {str(raw)[:200]!r}"
+                )
             return out["parsed"]  # type: ignore[no-any-return]
 
         return _call()
@@ -108,6 +144,7 @@ class GeminiLLM(_ChatLLM):
             raise LLMError("GOOGLE_API_KEY is not set. Add your Google AI Studio key to .env.")
         self.settings = settings
         self.model = model or settings.gemini_model
+        self.min_interval_s = settings.min_call_interval_s  # the free tier allows 15 requests a minute
         self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
 
     def _client(self) -> Any:

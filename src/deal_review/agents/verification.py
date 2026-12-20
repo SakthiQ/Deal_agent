@@ -60,6 +60,9 @@ def check_evidence(
 
     needs_value = not term.derived and spec.type != "clause"
     value_text = ev.value_text or term.value_text
+    # a conflict carries a value per place; where A2 gave none, the quote alone is checked
+    if term.status == "conflicting" and not ev.value_text:
+        needs_value = False
     if needs_value and term.status in ("found", "conflicting"):
         if not value_text or normalize_text_for_match(value_text).lower() not in quote.lower():
             return ev, EvidenceCheck("value_not_in_quote")
@@ -93,6 +96,8 @@ def verify_terms(
             if res.reason and first_bad is None:
                 first_bad = (new_ev, res)
         out.append(term.model_copy(update={"evidence": checked}))
+        if term.status in ("found", "conflicting") and not term.evidence and not term.derived:
+            first_bad = (Evidence(chunk_id="-", page=0, quote="-"), EvidenceCheck("no_evidence"))
         # a term A2 says is missing has nothing to prove; a failing "TBD" quote is only flagged
         if first_bad and term.status != "missing":
             ev, res = first_bad
@@ -107,7 +112,7 @@ def verify_terms(
                         "check_pass": check_pass,
                         "reason": res.reason,
                         "previous_value_text": ev.value_text or term.value_text,
-                        "previous_quote": ev.quote,
+                        "previous_quote": ev.quote if ev.chunk_id != "-" else None,
                         "closest_text": res.closest_text,
                     },
                 )
@@ -116,5 +121,7 @@ def verify_terms(
 
 
 def term_is_verified(term: ExtractedTerm) -> bool:
-    """True when every piece of evidence passed (a term with no evidence has nothing to prove)."""
+    """True when every piece of evidence passed. A found term with no evidence at all is not verified."""
+    if term.status in ("found", "conflicting") and not term.evidence and not term.derived:
+        return False
     return all(e.verified and (e.value_in_quote or term.derived or not e.value_text) for e in term.evidence)
