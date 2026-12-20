@@ -1,0 +1,217 @@
+{
+  "case": "public_edgar",
+  "terms": {
+    "G1.borrower": {
+      "status": "found",
+      "chunks": [
+        "p01-para04"
+      ],
+      "value": "H HALSTON IP, LLC"
+    },
+    "G1.borrower_type": {
+      "status": "found",
+      "chunks": [
+        "p01-para04"
+      ],
+      "value": "spv"
+    },
+    "G1.lender": {
+      "status": "found",
+      "chunks": [
+        "p01-para04"
+      ],
+      "value": "ISRAEL DISCOUNT BANK OF NEW YORK"
+    },
+    "G1.guarantor": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G1.facility_type": {
+      "status": "found",
+      "chunks": [
+        "p09-art1-p86"
+      ],
+      "value": "term loan"
+    },
+    "G1.loan_amount": {
+      "status": "found",
+      "chunks": [
+        "p09-art1-p86"
+      ],
+      "value": 5000000
+    },
+    "G2.maturity_date": {
+      "status": "found",
+      "chunks": [
+        "p07-art1-p63"
+      ],
+      "value": "2028-10-19"
+    },
+    "G3.benchmark": {
+      "status": "found",
+      "chunks": [
+        "p11-art2-p17"
+      ],
+      "value": "Term SOFR"
+    },
+    "G3.margin": {
+      "status": "found",
+      "chunks": [
+        "p07-art1-p61"
+      ],
+      "value": 4.25,
+      "value_text_alternatives": [
+        "4.25%",
+        "four hundred twenty-five basis points (4.25%)"
+      ]
+    },
+    "G4.max_leverage_ratio": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G4.min_dscr": {
+      "status": "found",
+      "chunks": [
+        "p21-art5-p28"
+      ],
+      "value": 1.1
+    },
+    "G4.reporting_days_quarterly": {
+      "status": "found",
+      "chunks": [
+        "p20-art5-p08"
+      ],
+      "value": 90
+    },
+    "G5.collateral_description": {
+      "status": "found",
+      "chunks": [
+        "p03-art1-p25"
+      ],
+      "value": "all property subject to the Security Agreement, including intellectual property"
+    },
+    "G6.cross_default": {
+      "status": "found",
+      "chunks": [
+        "p25-art7-p15"
+      ]
+    },
+    "G6.change_of_control": {
+      "status": "found",
+      "chunks": [
+        "p27-art7-p37"
+      ]
+    },
+    "G6.governing_law": {
+      "status": "found",
+      "chunks": [
+        "p29-art8-p15"
+      ],
+      "value": "New York"
+    }
+  },
+  "rules": {
+    "CR-01": {
+      "verdict": "needs_human_review",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "absence": false
+    },
+    "CR-02": {
+      "verdict": "needs_human_review",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "absence": false
+    },
+    "CR-03": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-04": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-05": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-06": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-07": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-08": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-09": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-10": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-11": {
+      "verdict": "needs_human_review",
+      "reason_codes": [
+        "ABSENCE_UNCONFIRMED"
+      ],
+      "absence": false
+    },
+    "CR-12": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    }
+  },
+  "planted_issues": [
+    {
+      "id": "PI-1",
+      "description": "Quarterly financial statements are due in 90 days; policy allows at most 45.",
+      "expect": {
+        "rule_id": "CR-08",
+        "verdict": "fail"
+      }
+    },
+    {
+      "id": "PI-2",
+      "description": "The only coverage covenant is a fixed charge ratio of 1.10x, looser than the 1.25x the policy requires (a judgment: FCCR counts as the DSCR covenant).",
+      "expect": {
+        "rule_id": "CR-03",
+        "verdict": "fail"
+      }
+    },
+    {
+      "id": "PI-3",
+      "description": "No leverage covenant and no collateral valuation, so two high-severity rules cannot be decided.",
+      "expect": {
+        "rule_id": "CR-02",
+        "verdict": "needs_human_review"
+      }
+    }
+  ],
+  "recommendation": "insufficient_information",
+  "clear_items": [
+    "CR-04",
+    "CR-05",
+    "CR-06",
+    "CR-07",
+    "CR-09",
+    "CR-10",
+    "CR-12"
+  ]
+}
