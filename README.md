@@ -63,6 +63,14 @@ uv run deal-review eval --report runs/<run_id>/report.json --expected samples/ed
 
 Each run writes `runs/<run_id>/`: `report.json` (schema in `schemas/report.schema.json`), `audit_log.jsonl` (one line per node run: mode, seconds, calls, tokens, error) and `checkpoints.sqlite`. A run is about 16-22 model calls, 90-150k input tokens and 1-2 minutes on the free tier.
 
+## Web app (backend + frontend)
+
+```powershell
+uv run uvicorn backend.main:app --port 8000     # then open http://127.0.0.1:8000
+```
+
+`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/index.html` is a single page with no build step: open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the rule table, risks, review queue and agent messages. The agents themselves stay in `src/deal_review/agents/`.
+
 ## Sample inputs and outputs
 
 | Case | Input | What is planted | Saved output |
@@ -96,6 +104,7 @@ What did not: results vary from run to run on the same deal (8 to 11 of 12 rules
 ## Layout
 
 ```
+backend/   FastAPI service        frontend/   single-page UI
 src/deal_review/agents/         A1-A6        orchestration/graph.py  LangGraph, guard, checkpoints
 src/deal_review/domain/         models, term list, policy loader, state
 src/deal_review/prompts/        versioned prompts      policies/   the rule set (YAML)

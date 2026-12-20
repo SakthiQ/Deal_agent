@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Multi-agent review of a loan agreement against a written credit policy, with every finding traced to its page, section and clause."
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.168.3",
     "langchain-anthropic>=1.9.1",
     "langchain-core>=1.9.5",
     "langchain-google-genai>=3.2.0",
@@ -13,12 +14,14 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pymupdf>=2.3",
     "python-docx>=1.2.0",
+    "python-multipart>=0.0.37",
     "pyyaml>=6.0.5",
     "rapidfuzz>=4.0.1",
     "rich>=15.0.0",
     "simpleeval>=1.0.8",
     "tenacity>=9.2.1",
     "typer>=0.29.5",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [project.scripts]
@@ -30,6 +33,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
