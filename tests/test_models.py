@@ -3,10 +3,10 @@
 import pytest
 from pydantic import ValidationError
 
-from deal_review.domain.models import AgentMessage, ExtractedTerm, GoldCase, RiskItem
-from deal_review.domain.state import current_retry_requests, merge_by_id, open_evidence_requests
-from deal_review.domain.taxonomy import GROUP_NAMES, TERMS, TERMS_BY_KEY
-from deal_review.prompts import PROMPT_NAMES, load_prompt
+from agents.prompts import PROMPT_NAMES, load_prompt
+from backend.domain.models import AgentMessage, ExtractedTerm, GoldCase, RiskItem
+from backend.domain.state import current_retry_requests, merge_by_id, open_evidence_requests
+from backend.domain.taxonomy import GROUP_NAMES, TERMS, TERMS_BY_KEY
 
 
 def test_term_list() -> None:

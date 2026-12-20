@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deal_review.agents.compliance import (
+from agents.compliance import (
     ClauseJudge,
     JudgeCited,
     JudgeOutput,
@@ -12,13 +12,13 @@ from deal_review.agents.compliance import (
     keyword_scan,
     plan_evidence_requests,
 )
-from deal_review.agents.escalation import build_escalations
-from deal_review.agents.ingestion import ingest
-from deal_review.agents.risk_summary import cap_recommendation, code_risks, find_gaps
-from deal_review.config import DEFAULT_POLICY
-from deal_review.domain.models import AgentMessage, ExtractedTerm, ScheduleStep
-from deal_review.domain.policy import load_policy
-from deal_review.domain.taxonomy import TERMS_BY_KEY
+from agents.escalation import build_escalations
+from agents.ingestion import ingest
+from agents.risk_summary import cap_recommendation, code_risks, find_gaps
+from backend.config import DEFAULT_POLICY
+from backend.domain.models import AgentMessage, ExtractedTerm, ScheduleStep
+from backend.domain.policy import load_policy
+from backend.domain.taxonomy import TERMS_BY_KEY
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 POLICY = load_policy(DEFAULT_POLICY)
