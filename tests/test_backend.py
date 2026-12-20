@@ -49,7 +49,9 @@ def test_rejects_wrong_file_type_and_unknown_node_and_unknown_run(client) -> Non
 
 
 def test_an_uploaded_short_document_fails_fast_through_the_api(client, monkeypatch) -> None:
-    monkeypatch.setattr(be, "get_settings", lambda: Settings(provider="gemini", google_api_key="x"))
+    monkeypatch.setattr(
+        be, "get_settings", lambda: Settings(_env_file=None, DEAL_PROVIDER="gemini", GOOGLE_API_KEY="x")
+    )  # type: ignore[arg-type]
     run_id = client.post("/api/runs", files={"file": ("../../evil.md", b"too short to review")}).json()[
         "run_id"
     ]
