@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     google_api_key: SecretStr | None = Field(default=None, alias="GOOGLE_API_KEY")
     gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="DEAL_GEMINI_MODEL")
     groq_api_key: SecretStr | None = Field(default=None, alias="GROQ_API_KEY")
-    groq_model: str = Field(default="llama-3.3-70b-versatile", alias="DEAL_GROQ_MODEL")
+    groq_model: str = Field(default="openai/gpt-oss-120b", alias="DEAL_GROQ_MODEL")
     openrouter_api_key: SecretStr | None = Field(default=None, alias="OPENROUTER_API_KEY")
     openrouter_model: str = Field(
         default="meta-llama/llama-3.3-70b-instruct:free", alias="DEAL_OPENROUTER_MODEL"
