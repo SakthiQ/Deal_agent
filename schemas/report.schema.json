@@ -1,0 +1,941 @@
+{
+  "$defs": {
+    "AbsenceEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "sections_searched": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sections Searched",
+          "type": "array"
+        },
+        "keywords_scanned": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords Scanned",
+          "type": "array"
+        },
+        "chunks_scanned": {
+          "title": "Chunks Scanned",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sections_searched",
+        "keywords_scanned",
+        "chunks_scanned"
+      ],
+      "title": "AbsenceEvidence",
+      "type": "object"
+    },
+    "AgentError": {
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "error_type": {
+          "title": "Error Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "attempts": {
+          "default": 1,
+          "title": "Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node",
+        "error_type",
+        "message"
+      ],
+      "title": "AgentError",
+      "type": "object"
+    },
+    "AgentMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "msg_id": {
+          "title": "Msg Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "RetryRequest",
+            "EvidenceRequest",
+            "EvidenceReply"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sender": {
+          "enum": [
+            "verification",
+            "compliance",
+            "extraction"
+          ],
+          "title": "Sender",
+          "type": "string"
+        },
+        "recipient": {
+          "enum": [
+            "extraction",
+            "compliance"
+          ],
+          "title": "Recipient",
+          "type": "string"
+        },
+        "subject_ref": {
+          "title": "Subject Ref",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        }
+      },
+      "required": [
+        "msg_id",
+        "kind",
+        "sender",
+        "recipient",
+        "subject_ref",
+        "payload"
+      ],
+      "title": "AgentMessage",
+      "type": "object"
+    },
+    "DocumentInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "pages": {
+          "title": "Pages",
+          "type": "integer"
+        },
+        "chunks": {
+          "title": "Chunks",
+          "type": "integer"
+        },
+        "splitter_coverage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Splitter Coverage"
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "pages",
+        "chunks"
+      ],
+      "title": "DocumentInfo",
+      "type": "object"
+    },
+    "Escalation": {
+      "additionalProperties": false,
+      "properties": {
+        "escalation_id": {
+          "title": "Escalation Id",
+          "type": "string"
+        },
+        "tier": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Tier",
+          "type": "integer"
+        },
+        "reason_code": {
+          "enum": [
+            "AGENT_FAILURE",
+            "HIGH_RISK",
+            "CONFLICT",
+            "MISSING_REQUIRED",
+            "CITATION_MISMATCH",
+            "ABSENCE_UNCONFIRMED",
+            "UNVERIFIED_EVIDENCE",
+            "LOW_CONFIDENCE"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "target_ref": {
+          "title": "Target Ref",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "escalation_id",
+        "tier",
+        "reason_code",
+        "target_ref",
+        "summary"
+      ],
+      "title": "Escalation",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "chunk_id": {
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "clause": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clause"
+        },
+        "quote": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "value_in_quote": {
+          "default": false,
+          "title": "Value In Quote",
+          "type": "boolean"
+        },
+        "found_in_chunk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Found In Chunk"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "page",
+        "quote"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ExecutiveSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "recommendation": {
+          "enum": [
+            "approve",
+            "approve_with_conditions",
+            "decline",
+            "insufficient_information"
+          ],
+          "title": "Recommendation",
+          "type": "string"
+        },
+        "model_recommendation": {
+          "anyOf": [
+            {
+              "enum": [
+                "approve",
+                "approve_with_conditions",
+                "decline",
+                "insufficient_information"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Recommendation"
+        },
+        "recommendation_capped": {
+          "default": false,
+          "title": "Recommendation Capped",
+          "type": "boolean"
+        },
+        "cap_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cap Reason"
+        },
+        "narrative": {
+          "title": "Narrative",
+          "type": "string"
+        },
+        "compliance_tally": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "default": {},
+          "title": "Compliance Tally",
+          "type": "object"
+        },
+        "top_risks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Top Risks",
+          "type": "array"
+        },
+        "follow_ups": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FollowUp"
+          },
+          "title": "Follow Ups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recommendation",
+        "narrative"
+      ],
+      "title": "ExecutiveSummary",
+      "type": "object"
+    },
+    "ExtractedTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "title": "Term Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "G1",
+            "G2",
+            "G3",
+            "G4",
+            "G5",
+            "G6"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "value_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Text"
+        },
+        "normalized_value": {
+          "default": null,
+          "title": "Normalized Value"
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ScheduleStep"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schedule"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "status": {
+          "enum": [
+            "found",
+            "missing",
+            "ambiguous",
+            "conflicting"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "derived": {
+          "default": false,
+          "title": "Derived",
+          "type": "boolean"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "term_id",
+        "name",
+        "group",
+        "status"
+      ],
+      "title": "ExtractedTerm",
+      "type": "object"
+    },
+    "FollowUp": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "owner_role": {
+          "title": "Owner Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "action",
+        "owner_role"
+      ],
+      "title": "FollowUp",
+      "type": "object"
+    },
+    "Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "gap_id": {
+          "title": "Gap Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "missing",
+            "ambiguous",
+            "conflicting"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "term_id": {
+          "title": "Term Id",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "gap_id",
+        "kind",
+        "term_id",
+        "description"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "RiskItem": {
+      "additionalProperties": false,
+      "properties": {
+        "risk_id": {
+          "title": "Risk Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "financial",
+            "legal",
+            "operational",
+            "compliance"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "severity": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Severity",
+          "type": "integer"
+        },
+        "likelihood": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Likelihood",
+          "type": "integer"
+        },
+        "score": {
+          "default": 0,
+          "title": "Score",
+          "type": "integer"
+        },
+        "priority": {
+          "default": "Low",
+          "enum": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "rule_fail",
+            "information_gap",
+            "model_identified"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "related_rules": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Rules",
+          "type": "array"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "mitigation": {
+          "default": "",
+          "title": "Mitigation",
+          "type": "string"
+        },
+        "owner_role": {
+          "default": "",
+          "title": "Owner Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk_id",
+        "title",
+        "category",
+        "severity",
+        "likelihood",
+        "source"
+      ],
+      "title": "RiskItem",
+      "type": "object"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_type": {
+          "enum": [
+            "threshold",
+            "presence"
+          ],
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "needs_human_review"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "deterministic",
+            "llm"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "reason_codes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "AGENT_FAILURE",
+              "HIGH_RISK",
+              "CONFLICT",
+              "MISSING_REQUIRED",
+              "CITATION_MISMATCH",
+              "ABSENCE_UNCONFIRMED",
+              "UNVERIFIED_EVIDENCE",
+              "LOW_CONFIDENCE"
+            ],
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "gates_failed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Gates Failed",
+          "type": "array"
+        },
+        "required_terms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Terms",
+          "type": "array"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "absence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbsenceEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "rule_id",
+        "rule_type",
+        "verdict",
+        "method",
+        "rationale",
+        "required_terms"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    },
+    "RunInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "complete",
+            "partial",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "document": {
+          "$ref": "#/$defs/DocumentInfo"
+        },
+        "rule_set": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Rule Set",
+          "type": "object"
+        },
+        "models": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Models",
+          "type": "object"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage",
+          "default": {
+            "llm_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "seconds": 0.0
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "status",
+        "document",
+        "rule_set",
+        "models"
+      ],
+      "title": "RunInfo",
+      "type": "object"
+    },
+    "ScheduleStep": {
+      "additionalProperties": false,
+      "properties": {
+        "value_text": {
+          "title": "Value Text",
+          "type": "string"
+        },
+        "normalized_value": {
+          "default": null,
+          "title": "Normalized Value"
+        },
+        "applies": {
+          "title": "Applies",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value_text",
+        "applies"
+      ],
+      "title": "ScheduleStep",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "llm_calls": {
+          "default": 0,
+          "title": "Llm Calls",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "seconds": {
+          "default": 0.0,
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The contract of report.json (PDR \u00a722.3).",
+  "properties": {
+    "run": {
+      "$ref": "#/$defs/RunInfo"
+    },
+    "deal_snapshot": {
+      "additionalProperties": true,
+      "title": "Deal Snapshot",
+      "type": "object"
+    },
+    "extracted_terms": {
+      "items": {
+        "$ref": "#/$defs/ExtractedTerm"
+      },
+      "title": "Extracted Terms",
+      "type": "array"
+    },
+    "compliance_matrix": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Compliance Matrix",
+      "type": "array"
+    },
+    "risk_register": {
+      "items": {
+        "$ref": "#/$defs/RiskItem"
+      },
+      "title": "Risk Register",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "executive_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExecutiveSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "escalations": {
+      "items": {
+        "$ref": "#/$defs/Escalation"
+      },
+      "title": "Escalations",
+      "type": "array"
+    },
+    "agent_messages": {
+      "items": {
+        "$ref": "#/$defs/AgentMessage"
+      },
+      "title": "Agent Messages",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AgentError"
+      },
+      "title": "Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run",
+    "deal_snapshot",
+    "extracted_terms",
+    "compliance_matrix",
+    "risk_register",
+    "gaps",
+    "executive_summary",
+    "escalations",
+    "agent_messages"
+  ],
+  "title": "Report",
+  "type": "object"
+}

@@ -1,0 +1,151 @@
+# Synthetic credit policy used to review the sample deals (PDR §22.2).
+# Synthetic: it is not any real lender's policy.
+#
+# type: threshold  -> needs a verified number; checked by `expression` (simpleeval)
+#                     against every schedule step.
+# type: presence   -> needs a clause; confirmed absence (extraction says absent AND
+#                     no absence_keywords in any chunk) is a fail.
+# check: llm       -> the clause is judged by the model against `criteria`,
+#                     gated (verified quotes, not "unclear", second read agrees).
+# applies_if       -> if false the rule passes as "not applicable"; if a term it
+#                     needs is missing, the rule goes to review.
+# Score when a rule fails = severity (critical 5, high 4, medium 3, low 2) x likelihood.
+rule_set: "Synthetic Commercial Credit Policy"
+version: "1.0"
+rules:
+  - id: CR-01
+    title: Loan-to-value at most 75%
+    category: collateral
+    type: threshold
+    check: deterministic
+    requires: [loan_amount, collateral_value]
+    expression: "loan_amount / collateral_value <= 0.75"
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-02
+    title: Maximum leverage covenant no looser than 4.00x
+    category: financial
+    type: threshold
+    check: deterministic
+    requires: [max_leverage_ratio]
+    expression: "max_leverage_ratio <= 4.0"      # checked against every schedule step
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-03
+    title: Minimum DSCR covenant no looser than 1.25x
+    category: financial
+    type: threshold
+    check: deterministic
+    requires: [min_dscr]
+    expression: "min_dscr >= 1.25"
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-04
+    title: Tenor at most 7 years
+    category: financial
+    type: threshold
+    check: deterministic
+    requires: [tenor_months]
+    expression: "tenor_months <= 84"
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-05
+    title: Interest rate has a defined benchmark and margin
+    category: financial
+    type: threshold
+    check: deterministic
+    requires: [benchmark, margin]
+    expression: "margin > 0"           # "TBD" never reaches here: it is ambiguous, so review
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-06
+    title: Collateral clearly described and perfected
+    category: collateral
+    type: presence
+    check: llm
+    requires: [collateral_description, collateral_perfection]
+    criteria: >
+      The agreement identifies the collateral specifically enough to locate it
+      (asset classes or named assets) and states how the lender's security
+      interest is perfected (filing, recording, registration or control).
+    absence_keywords: ["security interest", "collateral", "perfect", "financing statement", "mortgage"]
+    severity_if_fail: high
+    likelihood_if_fail: 3
+
+  - id: CR-07
+    title: Events of default include cross-default
+    category: legal
+    type: presence
+    check: llm
+    requires: [cross_default]
+    criteria: >
+      An event of default is triggered by the borrower's default on other
+      indebtedness, with or without a stated threshold amount.
+    absence_keywords: ["cross-default", "cross default", "other indebtedness", "any other indebtedness", "material indebtedness"]
+    severity_if_fail: medium
+    likelihood_if_fail: 4
+
+  - id: CR-08
+    title: Quarterly financials delivered within 45 days
+    category: operational
+    type: threshold
+    check: deterministic
+    requires: [reporting_days_quarterly]
+    expression: "reporting_days_quarterly <= 45"
+    severity_if_fail: low
+    likelihood_if_fail: 4
+
+  - id: CR-09
+    title: Governing law and jurisdiction specified
+    category: legal
+    type: presence
+    check: deterministic                # present and verified = pass
+    requires: [governing_law]
+    absence_keywords: ["governing law", "governed by", "laws of the state", "construed in accordance with"]
+    severity_if_fail: medium
+    likelihood_if_fail: 4
+
+  - id: CR-10
+    title: Change-of-control protection present
+    category: legal
+    type: presence
+    check: llm
+    requires: [change_of_control]
+    criteria: >
+      A change in ownership or control of the borrower is an event of default
+      or triggers mandatory prepayment.
+    absence_keywords: ["change of control", "change in control", "ceases to own", "ceases to control"]
+    severity_if_fail: medium
+    likelihood_if_fail: 3
+
+  - id: CR-11
+    title: Guarantor named where the borrower is an SPV
+    category: compliance
+    type: presence
+    check: llm
+    applies_if: "borrower_type == 'spv'"   # otherwise pass, rationale "not applicable"
+    requires: [guarantor]
+    criteria: >
+      A parent company or other creditworthy party guarantees the borrower's
+      obligations under the agreement.
+    absence_keywords: ["guarantor", "guaranty", "guarantee", "guarantees"]
+    severity_if_fail: critical
+    likelihood_if_fail: 4
+
+  - id: CR-12
+    title: Conditions precedent include KYC/AML completion
+    category: compliance
+    type: presence
+    check: llm
+    requires: [conditions_precedent, kyc_aml_condition]
+    criteria: >
+      Before the first loan is made, the lender must have received
+      know-your-customer and anti-money-laundering documentation or checks.
+    absence_keywords: ["know your customer", "know-your-customer", "kyc", "anti-money laundering", "aml", "patriot act", "beneficial ownership"]
+    severity_if_fail: high
+    likelihood_if_fail: 3
