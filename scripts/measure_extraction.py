@@ -26,7 +26,7 @@ from deal_review.evaluation import score_terms
 from deal_review.infrastructure.llm import UsageMeter, make_llm
 from deal_review.orchestration.extract_verify import extract_and_verify
 
-console = Console()
+console = Console(width=140)
 app = typer.Typer(add_completion=False)
 
 
@@ -74,8 +74,15 @@ def main(
             f"${u.cost_usd:.3f}" if meter.priced else "n/a", f"{sc.recall:.0%}", str(len(sc.wrong_value)),
             str(len(sc.missed)), str(len(res.unverified)), str(res.retries_used),
         )  # fmt: skip
-        if sc.wrong_value or sc.missed or sc.wrong_status:
-            console.print(f"run {i}: wrong {sc.wrong_value} missed {sc.missed} status {sc.wrong_status}")
+        console.print(
+            f"run {i}: wrong {sc.wrong_value} missed {sc.missed} status {sc.wrong_status} "
+            f"uncited {sc.uncited} unverified {sc.unverified} still-failing {res.unverified}"
+        )
+        if i == runs:
+            json_path = case_dir / f"_last_run_{settings.provider}.json"
+            json_path.write_text(
+                json.dumps([t.model_dump() for t in res.terms], indent=1, default=str), encoding="utf-8"
+            )
     console.print(table)
 
 

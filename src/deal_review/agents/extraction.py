@@ -166,15 +166,22 @@ class ExtractionAgent:
         self._doc = render_chunks(chunks)
 
     # ---- mode 1: full pass, one call per group
-    def extract_group(self, group_id: str) -> list[ExtractedTerm]:
-        specs = [t for t in TERMS if t.group == group_id]
+    def _ask(self, group_id: str, specs: list[TermSpec], purpose: str) -> list[ModelTerm]:
         _, template = load_prompt("extraction.full")
         prompt = _fill(
             template, group_id=group_id, group_name=GROUP_NAMES[group_id],
             terms=_term_lines(specs), chunks=self._doc,
         )  # fmt: skip
-        out = self.llm.invoke(prompt, ExtractionOutput, purpose=f"extract.{group_id}")
-        return build_terms(out.terms, specs, self.by_id)
+        return self.llm.invoke(prompt, ExtractionOutput, purpose=purpose).terms
+
+    def extract_group(self, group_id: str) -> list[ExtractedTerm]:
+        specs = [t for t in TERMS if t.group == group_id]
+        answered = self._ask(group_id, specs, f"extract.{group_id}")
+        # A term the model left out is not the same as one it called "missing": ask once more for those.
+        left_out = [s for s in specs if s.key not in {t.key for t in answered}]
+        if left_out:
+            answered += self._ask(group_id, left_out, f"extract.{group_id}.omitted")
+        return build_terms(answered, specs, self.by_id)
 
     def extract_all(self) -> list[ExtractedTerm]:
         terms: list[ExtractedTerm] = []

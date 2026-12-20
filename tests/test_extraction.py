@@ -122,7 +122,7 @@ def good_answer(chunks, bad_margin_quote=False):
 def test_full_pass_makes_one_call_per_group_and_fills_every_term(nw) -> None:
     llm = ScriptedLLM(good_answer(nw))
     terms = ExtractionAgent(llm, nw).extract_all()
-    assert [p for p, _ in llm.calls] == [f"extract.G{i}" for i in range(1, 7)]
+    assert [p for p, _ in llm.calls if "omitted" not in p] == [f"extract.G{i}" for i in range(1, 7)]
     assert len(terms) == len(TERMS) == 34
     by = {t.key: t for t in terms}
     assert by["margin"].normalized_value == 2.75
@@ -374,3 +374,31 @@ def test_provider_factory_and_missing_keys() -> None:
     assert isinstance(make_llm(Settings(ANTHROPIC_API_KEY="x", **base)), AnthropicLLM)  # type: ignore[arg-type]
     with pytest.raises(LLMError, match="unknown"):
         make_llm(Settings(DEAL_PROVIDER="other", **base))  # type: ignore[arg-type]
+
+
+def test_a_term_the_model_leaves_out_is_asked_for_again_before_it_counts_as_missing(nw) -> None:
+    def answer(purpose: str, prompt: str):
+        if purpose == "extract.G3":  # skips margin entirely
+            return ExtractionOutput(
+                terms=[
+                    mt(
+                        "benchmark",
+                        value="Term SOFR",
+                        ev=[("p06-s3.1-c(a)", quote(nw, "p06-s3.1-c(a)", "Term SOFR"))],
+                    )
+                ]
+            )
+        if purpose == "extract.G3.omitted":
+            assert "- margin" in prompt and "- benchmark" not in prompt.split("<document>")[0]
+            return ExtractionOutput(
+                terms=[
+                    mt("margin", value="2.75%", ev=[("p06-s3.1-c(a)", quote(nw, "p06-s3.1-c(a)", "(2.75%)"))])
+                ]
+            )
+        return ExtractionOutput(terms=[])
+
+    llm = ScriptedLLM(answer)
+    terms = {t.key: t for t in ExtractionAgent(llm, nw).extract_group("G3")}
+    assert terms["margin"].status == "found" and terms["margin"].normalized_value == 2.75
+    assert terms["fees"].status == "missing"  # still left out after the second ask
+    assert [p for p, _ in llm.calls].count("extract.G3.omitted") == 1
