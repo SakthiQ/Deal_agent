@@ -368,6 +368,7 @@ class GoldTerm(_Model):
     status: TermStatus
     value: Any = None
     values: list[Any] | None = None  # for conflicting terms
+    schedule: list[Any] | None = None  # for a covenant that steps down: the values in order
     chunks: list[str] = []  # chunk IDs (synthetic cases) or "pNN" page refs (EDGAR)
     value_text_alternatives: list[str] = []
 

@@ -1,0 +1,367 @@
+{
+  "case": "edge_harborpoint",
+  "terms": {
+    "G1.borrower": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "Harbor Point Holdings SPV LLC"
+    },
+    "G1.borrower_type": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "spv"
+    },
+    "G1.lender": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "Lakeshore Credit Bank, N.A."
+    },
+    "G1.agent": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G1.guarantor": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G1.facility_type": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.1-p01"
+      ],
+      "value": "bridge loan"
+    },
+    "G1.loan_amount": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.1-p01"
+      ],
+      "value": 12000000,
+      "value_text_alternatives": [
+        "$12,000,000"
+      ]
+    },
+    "G1.currency": {
+      "status": "found",
+      "chunks": [
+        "p02-s1.1-p07"
+      ],
+      "value": "USD"
+    },
+    "G2.signing_date": {
+      "status": "found",
+      "chunks": [
+        "p01-para02"
+      ],
+      "value": "2026-05-20"
+    },
+    "G2.effective_date": {
+      "status": "found",
+      "chunks": [
+        "p02-s1.1-p05"
+      ],
+      "value": "2026-06-30"
+    },
+    "G2.maturity_date": {
+      "status": "found",
+      "chunks": [
+        "p07-s4.1-p01"
+      ],
+      "value": "2035-06-30"
+    },
+    "G2.tenor_months": {
+      "status": "found",
+      "chunks": [
+        "p07-s4.1-p01"
+      ],
+      "value": 108
+    },
+    "G2.availability_period": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.3-p01"
+      ],
+      "value": "single drawing on the Closing Date"
+    },
+    "G3.benchmark": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.1-c(a)"
+      ],
+      "value": "Term SOFR"
+    },
+    "G3.margin": {
+      "status": "conflicting",
+      "chunks": [
+        "p06-s3.1-c(a)",
+        "p18-sch1-p03"
+      ],
+      "values": [
+        3.25,
+        3.75
+      ]
+    },
+    "G3.default_rate": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.2-p01"
+      ],
+      "value": 2.0
+    },
+    "G3.fees": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.3-p01"
+      ],
+      "value": "1.50% upfront fee"
+    },
+    "G3.interest_period": {
+      "status": "found",
+      "chunks": [
+        "p02-s1.1-p13"
+      ],
+      "value": "one month"
+    },
+    "G4.max_leverage_ratio": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.1-c(a)"
+      ],
+      "value": 4.0
+    },
+    "G4.min_dscr": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.1-c(b)"
+      ],
+      "value": 1.25
+    },
+    "G4.min_liquidity": {
+      "status": "ambiguous",
+      "chunks": [
+        "p11-s7.1-c(c)"
+      ]
+    },
+    "G4.reporting_days_quarterly": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.2-c(a)"
+      ],
+      "value": 45
+    },
+    "G4.negative_covenants": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.3-p01"
+      ]
+    },
+    "G5.collateral_description": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.1-p01"
+      ],
+      "value": "Mortgage on the Harbor Point property"
+    },
+    "G5.collateral_perfection": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.2-p01"
+      ],
+      "value": "Mortgage recorded at closing"
+    },
+    "G5.collateral_value": {
+      "status": "ambiguous",
+      "chunks": [
+        "p13-s8.3-p01"
+      ]
+    },
+    "G6.conditions_precedent": {
+      "status": "found",
+      "chunks": [
+        "p08-s5.1-p01"
+      ]
+    },
+    "G6.kyc_aml_condition": {
+      "status": "found",
+      "chunks": [
+        "p08-s5.1-c(f)"
+      ]
+    },
+    "G6.events_of_default": {
+      "status": "found",
+      "chunks": [
+        "p14-s9.1-p01"
+      ]
+    },
+    "G6.cross_default": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G6.change_of_control": {
+      "status": "found",
+      "chunks": [
+        "p14-s9.1-c(f)"
+      ]
+    },
+    "G6.governing_law": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G6.jurisdiction": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G6.exclusions": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.4-p01"
+      ]
+    }
+  },
+  "rules": {
+    "CR-01": {
+      "verdict": "needs_human_review",
+      "reason_codes": [
+        "MISSING_REQUIRED"
+      ],
+      "absence": false
+    },
+    "CR-02": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-03": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-04": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-05": {
+      "verdict": "needs_human_review",
+      "reason_codes": [
+        "CONFLICT"
+      ],
+      "absence": false
+    },
+    "CR-06": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-07": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": true
+    },
+    "CR-08": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-09": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": true
+    },
+    "CR-10": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-11": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": true
+    },
+    "CR-12": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    }
+  },
+  "planted_issues": [
+    {
+      "id": "PI-1",
+      "description": "SPV borrower with no guarantor anywhere.",
+      "expect": {
+        "rule_id": "CR-11",
+        "verdict": "fail",
+        "priority": "Critical"
+      }
+    },
+    {
+      "id": "PI-2",
+      "description": "Margin is 3.25% in Section 3.1(a) and 3.75% in Schedule 1.",
+      "expect": {
+        "rule_id": "CR-05",
+        "verdict": "needs_human_review",
+        "reason_code": "CONFLICT"
+      }
+    },
+    {
+      "id": "PI-3",
+      "description": "Maturity is nine years after closing; policy allows at most seven.",
+      "expect": {
+        "rule_id": "CR-04",
+        "verdict": "fail"
+      }
+    },
+    {
+      "id": "PI-4",
+      "description": "No cross-default clause; the evidence round must confirm absence.",
+      "expect": {
+        "rule_id": "CR-07",
+        "verdict": "fail",
+        "absence": true,
+        "evidence_round": true
+      }
+    },
+    {
+      "id": "PI-5",
+      "description": "No governing-law clause; 'governing documents' is a decoy.",
+      "expect": {
+        "rule_id": "CR-09",
+        "verdict": "fail",
+        "absence": true,
+        "evidence_round": true
+      }
+    },
+    {
+      "id": "PI-6",
+      "description": "Collateral value is 'to be determined by appraisal'.",
+      "expect": {
+        "rule_id": "CR-01",
+        "verdict": "needs_human_review",
+        "reason_code": "MISSING_REQUIRED"
+      }
+    },
+    {
+      "id": "PI-7",
+      "description": "Liquidity covenant is only 'commercially reasonable efforts'.",
+      "expect": {
+        "term": "G4.min_liquidity",
+        "status": "ambiguous"
+      }
+    }
+  ],
+  "recommendation": "decline",
+  "clear_items": [
+    "CR-02",
+    "CR-03",
+    "CR-06",
+    "CR-08",
+    "CR-10",
+    "CR-12"
+  ]
+}
