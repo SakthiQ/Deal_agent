@@ -512,3 +512,69 @@ def test_a_very_long_model_quote_is_trimmed_not_rejected() -> None:
     assert len(ev.quote) > MAX_QUOTE_CHARS * 2
     assert len(_trim_quote(ev.quote)) <= MAX_QUOTE_CHARS
     assert ModelEvidence(chunk_id="p01", quote="x" * 20000).quote == "x" * 5000
+
+
+# ---- recovery pass: a second look at needed terms the first pass called missing
+def _first_pass_without(nw, keys):
+    agent = ExtractionAgent(ScriptedLLM(lambda p, pr: ExtractionOutput(terms=[])), nw)
+    terms = [
+        ExtractedTerm(term_id=f"{s.group}.{s.key}", name=s.key, group=s.group, status="missing")
+        for s in TERMS
+    ]
+    assert {t.key for t in terms} >= set(keys)
+    return agent, terms
+
+
+def test_recovery_keeps_a_found_term_whose_quote_checks_out(nw) -> None:
+    from agents.recovery import recover_missing
+
+    agent, terms = _first_pass_without(nw, ["reporting_days_quarterly"])
+    q = quote(nw, "p11-s7.2-c(a)", "sixty (60) days")
+    llm = ScriptedLLM(
+        lambda p, pr: ExtractionOutput(
+            terms=[mt("reporting_days_quarterly", value="sixty (60) days", ev=[("p11-s7.2-c(a)", q)])]
+        )
+    )
+    agent.llm = llm
+    out = {t.key: t for t in recover_missing(agent, terms, {"reporting_days_quarterly"})}
+    assert out["reporting_days_quarterly"].status == "found"
+    assert out["reporting_days_quarterly"].normalized_value == 60
+    assert [c[0] for c in llm.calls] == ["extract.recover"]
+    assert "reporting_days_quarterly" in llm.calls[0][1] and "margin:" not in llm.calls[0][1]
+
+
+def test_recovery_rejects_an_answer_whose_quote_is_not_in_the_document(nw) -> None:
+    from agents.recovery import recover_missing
+
+    agent, terms = _first_pass_without(nw, ["reporting_days_quarterly"])
+    agent.llm = ScriptedLLM(
+        lambda p, pr: ExtractionOutput(
+            terms=[
+                mt("reporting_days_quarterly", value="30 days", ev=[("p11-s7.2-c(a)", "within thirty days")])
+            ]
+        )
+    )
+    out = {t.key: t for t in recover_missing(agent, terms, {"reporting_days_quarterly"})}
+    assert out["reporting_days_quarterly"].status == "missing"  # a made-up quote never replaces "missing"
+
+
+def test_recovery_only_asks_about_needed_terms_and_makes_no_call_when_none_are_missing(nw) -> None:
+    from agents.recovery import recover_missing, terms_needed_by
+    from backend.config import DEFAULT_POLICY
+    from backend.domain.policy import load_policy
+
+    agent, terms = _first_pass_without(nw, [])
+    llm = ScriptedLLM(lambda p, pr: ExtractionOutput(terms=[]))
+    agent.llm = llm
+    recover_missing(agent, terms, {"borrower_type", "guarantor"})
+    prompt = llm.calls[0][1]
+    assert "borrower_type" in prompt and "guarantor" in prompt and "negative_covenants" not in prompt
+    llm.calls.clear()
+    found_all = [t.model_copy(update={"status": "found"}) for t in terms]
+    assert recover_missing(agent, found_all, {"borrower_type"}) == found_all and llm.calls == []
+    needed = terms_needed_by(load_policy(DEFAULT_POLICY))
+    assert {
+        "borrower_type",
+        "reporting_days_quarterly",
+        "collateral_value",
+    } <= needed  # applies_if terms count

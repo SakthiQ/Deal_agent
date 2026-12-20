@@ -174,3 +174,10 @@ def test_score_report_counts_right_rules_and_false_escalations(tmp_path) -> None
     assert sc.rules_total == 12 and len(sc.rules_right) + len(sc.rules_wrong) == 12
     assert sc.recommendation_ok  # the scripted model says decline, and the gold says decline
     assert sc.status == "complete" and sc.evidence_replies > 0
+
+
+def test_the_first_extraction_ends_with_one_recovery_call_for_needed_terms_left_missing(tmp_path) -> None:
+    llm = Scripted()
+    run(tmp_path, llm)
+    assert llm.calls.count("extract.recover") == 1  # one call, not one per term or per group
+    assert llm.calls.index("extract.recover") > llm.calls.index("extract.G6")  # after the full pass

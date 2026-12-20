@@ -195,6 +195,10 @@ class ExtractionAgent:
         self.by_id = {c.chunk_id: c for c in chunks}
         self._doc = render_chunks(chunks)
 
+    @property
+    def document_text(self) -> str:
+        return self._doc
+
     # ---- mode 1: full pass, one call per group
     def _ask(self, group_id: str, specs: list[TermSpec], purpose: str) -> list[ModelTerm]:
         _, template = load_prompt("extraction.full")
