@@ -9,6 +9,7 @@ from backend.config import PROMPTS_DIR
 PROMPT_NAMES = (
     "extraction.full",
     "extraction.retry",
+    "extraction.recover",
     "extraction.evidence",
     "compliance.judge",
     "risk_summary",

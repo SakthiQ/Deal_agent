@@ -39,6 +39,7 @@ from agents.compliance import (
 from agents.escalation import build_escalations
 from agents.extraction import ExtractionAgent, derive_tenor
 from agents.ingestion import ingestion_node
+from agents.recovery import recover_missing, terms_needed_by
 from agents.risk_summary import RiskSummaryAgent, code_risks, find_gaps
 from agents.verification import verify_terms
 from backend.domain import models as _models
@@ -103,6 +104,7 @@ def _extraction_mode(state: State) -> str:
 def make_nodes(ctx: Context) -> dict[str, Callable[[State], dict[str, Any]]]:
     policy = ctx.policy
     rules = {r.id: r for r in policy.rules}
+    needed = terms_needed_by(policy)
 
     def ingestion(state: State) -> dict[str, Any]:
         ctx._mode["ingestion"] = "ingest"
@@ -124,7 +126,7 @@ def make_nodes(ctx: Context) -> dict[str, Callable[[State], dict[str, Any]]]:
             att["extraction"] += 1
             redone = {t.term_id: t for t in agent.retry(current_retry_requests(state))}
             return {"attempts": att, "terms": derive_tenor([redone.get(t.term_id, t) for t in terms])}
-        return {"terms": agent.extract_all()}
+        return {"terms": recover_missing(agent, agent.extract_all(), needed)}
 
     def verification(state: State) -> dict[str, Any]:
         n = state.get("check_pass", 0) + 1
