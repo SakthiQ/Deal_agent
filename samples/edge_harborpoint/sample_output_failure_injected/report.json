@@ -1,0 +1,372 @@
+{
+  "run": {
+    "run_id": "20261220-071313-9cd9d2",
+    "status": "partial",
+    "document": {
+      "file": "deal.pdf",
+      "sha256": "9cd9d2f699a0ca3477ee73a9d93e3a54ffb137b06a4f28362ee1df0858c43471",
+      "pages": 18,
+      "chunks": 133,
+      "splitter_coverage": 0.9877
+    },
+    "rule_set": {
+      "name": "Synthetic Commercial Credit Policy",
+      "version": "1.0"
+    },
+    "models": {
+      "main": "gemini-3.5-flash-lite"
+    },
+    "usage": {
+      "llm_calls": 1,
+      "input_tokens": 1161,
+      "output_tokens": 156,
+      "cost_usd": 0.0,
+      "seconds": 6.822
+    }
+  },
+  "deal_snapshot": {},
+  "extracted_terms": [],
+  "compliance_matrix": [
+    {
+      "rule_id": "CR-01",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-01 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "loan_amount",
+        "collateral_value"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-02",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-02 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "max_leverage_ratio"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-03",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-03 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "min_dscr"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-04",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-04 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "tenor_months"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-05",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-05 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "benchmark",
+        "margin"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-06",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "CR-06 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "collateral_description",
+        "collateral_perfection"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-07",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "CR-07 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "cross_default"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-08",
+      "rule_type": "threshold",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-08 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "reporting_days_quarterly"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-09",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "deterministic",
+      "rationale": "CR-09 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "governing_law"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-10",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "CR-10 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "change_of_control"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-11",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "CR-11 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "guarantor"
+      ],
+      "evidence": [],
+      "absence": null
+    },
+    {
+      "rule_id": "CR-12",
+      "rule_type": "presence",
+      "verdict": "needs_human_review",
+      "method": "llm",
+      "rationale": "CR-12 not evaluated: the compliance step failed.",
+      "reason_codes": [
+        "AGENT_FAILURE"
+      ],
+      "gates_failed": [],
+      "required_terms": [
+        "conditions_precedent",
+        "kyc_aml_condition"
+      ],
+      "evidence": [],
+      "absence": null
+    }
+  ],
+  "risk_register": [],
+  "gaps": [],
+  "executive_summary": {
+    "recommendation": "insufficient_information",
+    "model_recommendation": "insufficient_information",
+    "recommendation_capped": false,
+    "cap_reason": null,
+    "narrative": "The deal evaluation involves compliance rules CR-01 through CR-12, all of which returned a verdict of 'needs_human_review' because 'the compliance step failed' with the reason 'AGENT_FAILURE'. As a result, no compliance evaluation was successfully performed. Due to the complete failure of the compliance evaluation step across all rules, there is insufficient verified information regarding deal terms, covenants, or policy adherence. A human reviewer must investigate the agent failure, manually review the transaction terms, and ensure compliance verification is completed before any credit decision can be finalized. I recommend an insufficient_information decision pending manual review and resolution of the agent failures.",
+    "compliance_tally": {
+      "pass": 0,
+      "fail": 0,
+      "needs_human_review": 12
+    },
+    "top_risks": [],
+    "follow_ups": []
+  },
+  "escalations": [
+    {
+      "escalation_id": "E-01",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-01",
+      "summary": "CR-01 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-02",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-02",
+      "summary": "CR-02 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-03",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-03",
+      "summary": "CR-03 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-04",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-04",
+      "summary": "CR-04 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-05",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-05",
+      "summary": "CR-05 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-06",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-06",
+      "summary": "CR-06 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-07",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-07",
+      "summary": "CR-07 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-08",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-08",
+      "summary": "CR-08 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-09",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-09",
+      "summary": "CR-09 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-10",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-10",
+      "summary": "CR-10 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-11",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-11",
+      "summary": "CR-11 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-12",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "CR-12",
+      "summary": "CR-12 not evaluated: the compliance step failed.",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-13",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "extraction",
+      "summary": "extraction failed: InjectedFailure: failure injected into extraction",
+      "evidence": []
+    },
+    {
+      "escalation_id": "E-14",
+      "tier": 1,
+      "reason_code": "AGENT_FAILURE",
+      "target_ref": "compliance",
+      "summary": "compliance failed: RuntimeError: no extracted terms to evaluate",
+      "evidence": []
+    }
+  ],
+  "agent_messages": [],
+  "errors": [
+    {
+      "node": "extraction",
+      "error_type": "InjectedFailure",
+      "message": "failure injected into extraction",
+      "attempts": 1
+    },
+    {
+      "node": "compliance",
+      "error_type": "RuntimeError",
+      "message": "no extracted terms to evaluate",
+      "attempts": 1
+    }
+  ]
+}

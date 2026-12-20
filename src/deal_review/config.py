@@ -17,11 +17,21 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     anthropic_api_key: SecretStr | None = Field(default=None, alias="ANTHROPIC_API_KEY")
+    provider: str = Field(default="anthropic", alias="DEAL_PROVIDER")  # "anthropic" or "gemini"
+    google_api_key: SecretStr | None = Field(default=None, alias="GOOGLE_API_KEY")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", alias="DEAL_GEMINI_MODEL")
     main_model: str = Field(default="claude-sonnet-5-5", alias="DEAL_MAIN_MODEL")
     repair_model: str = Field(default="claude-haiku-5-5", alias="DEAL_REPAIR_MODEL")
-    temperature: float = 0.0
-    max_llm_retries: int = 3  # inside the gateway (tenacity), never in the graph
+    temperature: float | None = None  # the current models reject non-default values, so it is not sent
+    min_call_interval_s: float = Field(
+        default=4.5, alias="DEAL_MIN_CALL_INTERVAL_S"
+    )  # Gemini free tier: 15/min
+    max_llm_retries: int = 4  # inside the gateway (tenacity), never in the graph
     request_timeout_s: float = 120.0
+
+    # Optional: USD per million tokens, to price runs. Left at 0, cost is reported as not configured.
+    price_in_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_IN_PER_MTOK")
+    price_out_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_OUT_PER_MTOK")
 
     langsmith_enabled: bool = Field(default=False, alias="DEAL_LANGSMITH_ENABLED")
     cache_enabled: bool = Field(default=False, alias="DEAL_CACHE_ENABLED")

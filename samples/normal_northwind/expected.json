@@ -1,0 +1,327 @@
+{
+  "case": "normal_northwind",
+  "terms": {
+    "G1.borrower": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "Northwind Logistics LLC"
+    },
+    "G1.borrower_type": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "operating_company"
+    },
+    "G1.lender": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.2-p01"
+      ],
+      "value": "Meridian Commercial Bank, N.A."
+    },
+    "G1.agent": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G1.guarantor": {
+      "status": "missing",
+      "chunks": []
+    },
+    "G1.facility_type": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.1-p01"
+      ],
+      "value": "term loan"
+    },
+    "G1.loan_amount": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.1-p01"
+      ],
+      "value": 5000000,
+      "value_text_alternatives": [
+        "$5,000,000"
+      ]
+    },
+    "G1.currency": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.6-p01"
+      ],
+      "value": "USD"
+    },
+    "G2.signing_date": {
+      "status": "found",
+      "chunks": [
+        "p01-para02"
+      ],
+      "value": "2026-03-15"
+    },
+    "G2.effective_date": {
+      "status": "found",
+      "chunks": [
+        "p02-s1.1-p10"
+      ],
+      "value": "2026-04-01"
+    },
+    "G2.maturity_date": {
+      "status": "found",
+      "chunks": [
+        "p07-s4.1-p01"
+      ],
+      "value": "2031-04-01"
+    },
+    "G2.tenor_months": {
+      "status": "found",
+      "chunks": [
+        "p07-s4.1-p01"
+      ],
+      "value": 60
+    },
+    "G2.availability_period": {
+      "status": "found",
+      "chunks": [
+        "p05-s2.3-p01"
+      ],
+      "value": "single drawing on the Effective Date"
+    },
+    "G3.benchmark": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.1-c(a)"
+      ],
+      "value": "Term SOFR"
+    },
+    "G3.margin": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.1-c(a)",
+        "p19-sch1-p03"
+      ],
+      "value": 2.75,
+      "value_text_alternatives": [
+        "2.75%"
+      ]
+    },
+    "G3.default_rate": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.2-p01"
+      ],
+      "value": 2.0
+    },
+    "G3.fees": {
+      "status": "found",
+      "chunks": [
+        "p06-s3.3-p01"
+      ],
+      "value": "1.00% upfront fee"
+    },
+    "G3.interest_period": {
+      "status": "found",
+      "chunks": [
+        "p03-s1.1-p16"
+      ],
+      "value": "one month"
+    },
+    "G4.max_leverage_ratio": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.1-c(a)"
+      ],
+      "value": 3.5,
+      "schedule": [
+        3.5,
+        3.25
+      ]
+    },
+    "G4.min_dscr": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.1-c(b)"
+      ],
+      "value": 1.3
+    },
+    "G4.min_liquidity": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.1-c(c)"
+      ],
+      "value": 750000
+    },
+    "G4.reporting_days_quarterly": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.2-c(a)"
+      ],
+      "value": 60
+    },
+    "G4.negative_covenants": {
+      "status": "found",
+      "chunks": [
+        "p11-s7.3-p01"
+      ]
+    },
+    "G5.collateral_description": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.1-p01"
+      ],
+      "value": "Equipment and Receivables"
+    },
+    "G5.collateral_perfection": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.2-p01"
+      ],
+      "value": "UCC-1 financing statement"
+    },
+    "G5.collateral_value": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.3-p01"
+      ],
+      "value": 8000000
+    },
+    "G6.conditions_precedent": {
+      "status": "found",
+      "chunks": [
+        "p08-s5.1-p01"
+      ]
+    },
+    "G6.kyc_aml_condition": {
+      "status": "found",
+      "chunks": [
+        "p08-s5.1-c(f)"
+      ]
+    },
+    "G6.events_of_default": {
+      "status": "found",
+      "chunks": [
+        "p15-s9.1-p01"
+      ]
+    },
+    "G6.cross_default": {
+      "status": "found",
+      "chunks": [
+        "p15-s9.1-c(f)"
+      ]
+    },
+    "G6.change_of_control": {
+      "status": "found",
+      "chunks": [
+        "p15-s9.1-c(h)"
+      ]
+    },
+    "G6.governing_law": {
+      "status": "found",
+      "chunks": [
+        "p17-s10.3-p01"
+      ],
+      "value": "New York"
+    },
+    "G6.jurisdiction": {
+      "status": "found",
+      "chunks": [
+        "p17-s10.4-p01"
+      ],
+      "value": "courts of New York County"
+    },
+    "G6.exclusions": {
+      "status": "found",
+      "chunks": [
+        "p13-s8.4-p01"
+      ]
+    }
+  },
+  "rules": {
+    "CR-01": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-02": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-03": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-04": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-05": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-06": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-07": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-08": {
+      "verdict": "fail",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-09": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-10": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-11": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    },
+    "CR-12": {
+      "verdict": "pass",
+      "reason_codes": [],
+      "absence": false
+    }
+  },
+  "planted_issues": [
+    {
+      "id": "PI-1",
+      "description": "Quarterly financials are due in 60 days; policy allows at most 45.",
+      "expect": {
+        "rule_id": "CR-08",
+        "verdict": "fail"
+      }
+    }
+  ],
+  "recommendation": "approve_with_conditions",
+  "clear_items": [
+    "CR-01",
+    "CR-02",
+    "CR-03",
+    "CR-04",
+    "CR-05",
+    "CR-06",
+    "CR-07",
+    "CR-09",
+    "CR-10",
+    "CR-11",
+    "CR-12"
+  ]
+}

@@ -88,6 +88,7 @@ class Evidence(_Model):
     verified: bool = False  # exact match in the cited chunk
     value_in_quote: bool = False  # value_text is in the quote and converts to normalized_value
     found_in_chunk: str | None = None  # set when the quote sits in a different chunk
+    value_text: str | None = None  # the value as written at this place (used when places differ)
 
 
 class ScheduleStep(_Model):
@@ -191,6 +192,7 @@ class RetryPayload(_Model):
         "value_mismatch",
         "quote_in_other_chunk",
         "quote_too_short",
+        "no_evidence",
     ]
     previous_value_text: str | None = None
     previous_quote: str | None = None
@@ -368,6 +370,7 @@ class GoldTerm(_Model):
     status: TermStatus
     value: Any = None
     values: list[Any] | None = None  # for conflicting terms
+    schedule: list[Any] | None = None  # for a covenant that steps down: the values in order
     chunks: list[str] = []  # chunk IDs (synthetic cases) or "pNN" page refs (EDGAR)
     value_text_alternatives: list[str] = []
 

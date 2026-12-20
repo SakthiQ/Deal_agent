@@ -72,6 +72,19 @@
           "default": null,
           "title": "Values"
         },
+        "schedule": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schedule"
+        },
         "chunks": {
           "default": [],
           "items": {

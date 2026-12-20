@@ -15,3 +15,5 @@ runs/
 *.sqlite
 *.sqlite-*
 .cache/
+samples/*/_last_run_*.json
+*.log

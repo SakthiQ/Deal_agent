@@ -282,6 +282,18 @@
           ],
           "default": null,
           "title": "Found In Chunk"
+        },
+        "value_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Text"
         }
       },
       "required": [

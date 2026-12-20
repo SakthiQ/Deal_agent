@@ -1,0 +1,7 @@
+{"ts": "2026-12-20T12:43:13", "run_id": "20261220-071313-9cd9d2", "node": "ingestion", "mode": "ingest", "status": "ok", "error": null, "seconds": 0.093, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-20T12:43:13", "run_id": "20261220-071313-9cd9d2", "node": "extraction", "mode": "", "status": "error", "error": "InjectedFailure: failure injected into extraction", "seconds": 0.0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-20T12:43:14", "run_id": "20261220-071313-9cd9d2", "node": "verification", "mode": "pass1", "status": "ok", "error": null, "seconds": 0.001, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-20T12:43:14", "run_id": "20261220-071313-9cd9d2", "node": "compliance", "mode": "", "status": "error", "error": "RuntimeError: no extracted terms to evaluate", "seconds": 0.0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-20T12:43:20", "run_id": "20261220-071313-9cd9d2", "node": "risk_summary", "mode": "", "status": "ok", "error": null, "seconds": 6.825, "llm_calls": 1, "input_tokens": 1161, "output_tokens": 156}
+{"ts": "2026-12-20T12:43:20", "run_id": "20261220-071313-9cd9d2", "node": "escalation", "mode": "", "status": "ok", "error": null, "seconds": 0.0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-20T12:43:20", "run_id": "20261220-071313-9cd9d2", "node": "assembly", "mode": "", "status": "ok", "error": null, "seconds": 0.009, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}

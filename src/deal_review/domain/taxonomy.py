@@ -1,4 +1,4 @@
-"""The 35 terms the extraction agent looks for (PDR §22.1).
+"""The 34 terms the extraction agent looks for (PDR §22.1).
 
 Each term has a key (used in rule expressions) and a term ID "<group>.<key>"
 (used in state and reports). The type decides how value_text is normalized
