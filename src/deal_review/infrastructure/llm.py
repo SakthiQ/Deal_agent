@@ -48,34 +48,20 @@ class LLMError(RuntimeError):
     pass
 
 
-class AnthropicLLM:
-    """Structured output from Claude through langchain-anthropic, with metering and retries."""
+class _ChatLLM:
+    """Shared call logic: structured output, usage metering, retries. Subclasses build the client."""
 
-    def __init__(self, settings: Settings, meter: UsageMeter | None = None, model: str | None = None):
-        if settings.anthropic_api_key is None:
-            raise LLMError("ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.")
-        self.settings = settings
-        self.model = model or settings.main_model
-        self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
+    model: str
+    meter: UsageMeter
 
     def _client(self) -> Any:
-        from langchain_anthropic import ChatAnthropic
-
-        return ChatAnthropic(
-            model_name=self.model,
-            temperature=self.settings.temperature,
-            api_key=self.settings.anthropic_api_key,  # type: ignore[arg-type]
-            timeout=self.settings.request_timeout_s,
-            max_retries=0,
-            stop=None,
-            max_tokens_to_sample=8192,
-        )
+        raise NotImplementedError
 
     def invoke(self, prompt: str, schema: type[T], *, purpose: str) -> T:
         @retry(
             retry=retry_if_exception_type(Exception),
-            stop=stop_after_attempt(self.settings.max_llm_retries),
-            wait=wait_exponential(multiplier=1, min=1, max=20),
+            stop=stop_after_attempt(self.settings.max_llm_retries),  # type: ignore[attr-defined]
+            wait=wait_exponential(multiplier=2, min=2, max=30),
             reraise=True,
         )
         def _call() -> T:
@@ -89,3 +75,57 @@ class AnthropicLLM:
             return out["parsed"]  # type: ignore[no-any-return]
 
         return _call()
+
+
+class AnthropicLLM(_ChatLLM):
+    """Claude through langchain-anthropic."""
+
+    def __init__(self, settings: Settings, meter: UsageMeter | None = None, model: str | None = None):
+        if settings.anthropic_api_key is None:
+            raise LLMError("ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.")
+        self.settings = settings
+        self.model = model or settings.main_model
+        self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
+
+    def _client(self) -> Any:
+        from langchain_anthropic import ChatAnthropic
+
+        return ChatAnthropic(
+            model_name=self.model,
+            api_key=self.settings.anthropic_api_key,  # type: ignore[arg-type]
+            timeout=self.settings.request_timeout_s,
+            max_retries=0,
+            stop=None,
+            max_tokens_to_sample=8192,
+        )
+
+
+class GeminiLLM(_ChatLLM):
+    """Gemini through langchain-google-genai (Google AI Studio key)."""
+
+    def __init__(self, settings: Settings, meter: UsageMeter | None = None, model: str | None = None):
+        if settings.google_api_key is None:
+            raise LLMError("GOOGLE_API_KEY is not set. Add your Google AI Studio key to .env.")
+        self.settings = settings
+        self.model = model or settings.gemini_model
+        self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
+
+    def _client(self) -> Any:
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=self.model,
+            google_api_key=self.settings.google_api_key,
+            timeout=self.settings.request_timeout_s,
+            max_retries=0,
+            max_output_tokens=16384,
+        )
+
+
+def make_llm(settings: Settings, meter: UsageMeter | None = None) -> StructuredLLM:
+    """The model backend chosen by DEAL_PROVIDER."""
+    if settings.provider == "gemini":
+        return GeminiLLM(settings, meter)
+    if settings.provider == "anthropic":
+        return AnthropicLLM(settings, meter)
+    raise LLMError(f"unknown DEAL_PROVIDER {settings.provider!r}: use 'anthropic' or 'gemini'")

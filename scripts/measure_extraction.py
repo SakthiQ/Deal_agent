@@ -23,7 +23,7 @@ from deal_review.agents.ingestion import ingest
 from deal_review.config import get_settings
 from deal_review.domain.models import GoldCase
 from deal_review.evaluation import score_terms
-from deal_review.infrastructure.llm import AnthropicLLM, UsageMeter
+from deal_review.infrastructure.llm import UsageMeter, make_llm
 from deal_review.orchestration.extract_verify import extract_and_verify
 
 console = Console()
@@ -47,6 +47,7 @@ def main(
         return
     settings = get_settings()
     gold = GoldCase.model_validate(json.loads((case_dir / "expected.json").read_text("utf-8")))
+    console.print(f"provider: {settings.provider}")
     table = Table(
         "run",
         "calls",
@@ -62,7 +63,7 @@ def main(
     )
     for i in range(1, runs + 1):
         meter = UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
-        llm = AnthropicLLM(settings, meter)
+        llm = make_llm(settings, meter)
         start = time.perf_counter()
         res = extract_and_verify(llm, doc.chunks)
         wall = time.perf_counter() - start

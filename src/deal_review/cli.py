@@ -57,34 +57,30 @@ def schema(
 
 @app.command()
 def smoke() -> None:
-    """One structured-output call to the main model (needs ANTHROPIC_API_KEY in .env)."""
-    from langchain_anthropic import ChatAnthropic
+    """One structured-output call to the configured model (DEAL_PROVIDER; needs its key in .env)."""
+    from deal_review.infrastructure.llm import LLMError, make_llm
 
     class Margin(BaseModel):
         value_text: str
         percent: float
 
     settings = get_settings()
-    if settings.anthropic_api_key is None:
-        console.print("[red]ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.[/red]")
-        raise typer.Exit(1)
-    llm = ChatAnthropic(
-        model_name=settings.main_model,
-        temperature=settings.temperature,
-        api_key=settings.anthropic_api_key,
-        timeout=settings.request_timeout_s,
-        max_retries=0,
-        stop=None,
-    ).with_structured_output(Margin)
-    result = llm.invoke(
-        "Text: 'The Applicable Margin is two hundred seventy-five basis points (2.75%).' "
-        "Return value_text exactly as written and the margin in percent."
-    )
+    try:
+        llm = make_llm(settings)
+        result = llm.invoke(
+            "Text: 'The Applicable Margin is two hundred seventy-five basis points (2.75%).' "
+            "Return value_text exactly as written and the margin in percent.",
+            Margin,
+            purpose="smoke",
+        )
+    except LLMError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from exc
     console.print(result)
-    if not isinstance(result, Margin) or abs(result.percent - 2.75) > 1e-6:
+    if abs(result.percent - 2.75) > 1e-6:
         console.print("[red]Unexpected answer.[/red]")
         raise typer.Exit(1)
-    console.print(f"[green]OK[/green] structured output from {settings.main_model}")
+    console.print(f"[green]OK[/green] structured output via {settings.provider}")
 
 
 if __name__ == "__main__":

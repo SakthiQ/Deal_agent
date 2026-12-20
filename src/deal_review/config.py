@@ -17,9 +17,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     anthropic_api_key: SecretStr | None = Field(default=None, alias="ANTHROPIC_API_KEY")
+    provider: str = Field(default="anthropic", alias="DEAL_PROVIDER")  # "anthropic" or "gemini"
+    google_api_key: SecretStr | None = Field(default=None, alias="GOOGLE_API_KEY")
+    gemini_model: str = Field(default="gemini-2.5-flash", alias="DEAL_GEMINI_MODEL")
     main_model: str = Field(default="claude-sonnet-5-5", alias="DEAL_MAIN_MODEL")
     repair_model: str = Field(default="claude-haiku-5-5", alias="DEAL_REPAIR_MODEL")
-    temperature: float = 0.0
+    temperature: float | None = None  # the current models reject non-default values, so it is not sent
     max_llm_retries: int = 3  # inside the gateway (tenacity), never in the graph
     request_timeout_s: float = 120.0
 

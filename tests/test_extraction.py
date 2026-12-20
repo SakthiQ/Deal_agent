@@ -361,3 +361,16 @@ def test_scoring_against_gold_labels() -> None:
     assert "G3.margin" in s.correct and "G3.default_rate" in s.wrong_value
     assert "G1.guarantor" not in s.missed  # gold says missing, run says missing: correct
     assert 0 < s.recall < 0.1
+
+
+def test_provider_factory_and_missing_keys() -> None:
+    from deal_review.config import Settings
+    from deal_review.infrastructure.llm import AnthropicLLM, GeminiLLM, LLMError, make_llm
+
+    base = {"_env_file": None}
+    with pytest.raises(LLMError, match="GOOGLE_API_KEY"):
+        make_llm(Settings(DEAL_PROVIDER="gemini", **base))  # type: ignore[arg-type]
+    assert isinstance(make_llm(Settings(DEAL_PROVIDER="gemini", GOOGLE_API_KEY="x", **base)), GeminiLLM)  # type: ignore[arg-type]
+    assert isinstance(make_llm(Settings(ANTHROPIC_API_KEY="x", **base)), AnthropicLLM)  # type: ignore[arg-type]
+    with pytest.raises(LLMError, match="unknown"):
+        make_llm(Settings(DEAL_PROVIDER="other", **base))  # type: ignore[arg-type]
