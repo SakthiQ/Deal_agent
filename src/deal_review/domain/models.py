@@ -88,6 +88,7 @@ class Evidence(_Model):
     verified: bool = False  # exact match in the cited chunk
     value_in_quote: bool = False  # value_text is in the quote and converts to normalized_value
     found_in_chunk: str | None = None  # set when the quote sits in a different chunk
+    value_text: str | None = None  # the value as written at this place (used when places differ)
 
 
 class ScheduleStep(_Model):

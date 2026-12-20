@@ -121,7 +121,7 @@ HARBOR: dict[str, Any] = {
         "G4.negative_covenants": t("found", chunks=["p11-s7.3-p01"]),
         "G5.collateral_description": t("found", "Mortgage on the Harbor Point property", ["p13-s8.1-p01"]),
         "G5.collateral_perfection": t("found", "Mortgage recorded at closing", ["p13-s8.2-p01"]),
-        "G5.collateral_value": t("ambiguous", chunks=["p13-s8.3-p01"]),
+        "G5.collateral_value": t("missing", chunks=["p13-s8.3-p01"]),
         "G6.conditions_precedent": t("found", chunks=["p08-s5.1-p01"]),
         "G6.kyc_aml_condition": t("found", chunks=["p08-s5.1-c(f)"]),
         "G6.events_of_default": t("found", chunks=["p14-s9.1-p01"]),

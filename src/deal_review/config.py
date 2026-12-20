@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     max_llm_retries: int = 3  # inside the gateway (tenacity), never in the graph
     request_timeout_s: float = 120.0
 
+    # Optional: USD per million tokens, to price runs. Left at 0, cost is reported as not configured.
+    price_in_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_IN_PER_MTOK")
+    price_out_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_OUT_PER_MTOK")
+
     langsmith_enabled: bool = Field(default=False, alias="DEAL_LANGSMITH_ENABLED")
     cache_enabled: bool = Field(default=False, alias="DEAL_CACHE_ENABLED")
     human_review_pause: bool = False  # interrupt() before assembly; off by default

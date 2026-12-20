@@ -176,7 +176,7 @@
       "value": "Mortgage recorded at closing"
     },
     "G5.collateral_value": {
-      "status": "ambiguous",
+      "status": "missing",
       "chunks": [
         "p13-s8.3-p01"
       ]
