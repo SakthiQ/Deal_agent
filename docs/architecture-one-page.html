@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deal review pipeline: one-page architecture</title>
+<style>
+  @page { size: 16in 10in; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; width: 1600px; height: 1000px; }
+  @media print { svg { width: 16in; height: 10in; } }
+  text { font-family: "Segoe UI", Arial, sans-serif; fill: #0b0b0b; }
+  .t { font-size: 34px; font-weight: 800; }
+  .sub { font-size: 17px; fill: #4a4f4c; }
+  .h { font-size: 17px; font-weight: 700; }
+  .ah { font-size: 15.5px; font-weight: 700; }
+  .s { font-size: 14px; fill: #2b2f2d; }
+  .as { font-size: 13.5px; fill: #2b2f2d; }
+  .xs { font-size: 13px; fill: #4a4f4c; }
+  .lab { font-size: 14px; font-weight: 700; }
+  .code { fill: #fff; stroke: #00a86b; stroke-width: 3; }
+  .llm { fill: #ffd6e0; stroke: #0b0b0b; stroke-width: 2; }
+  .mix { fill: #fff; stroke: #00a86b; stroke-width: 3; }
+  .frame { fill: #f3f7f5; stroke: #0b0b0b; stroke-width: 2; }
+  .state { fill: #0b0b0b; }
+  .state-t { fill: #fff; }
+  .flow { stroke: #0b0b0b; stroke-width: 2.5; fill: none; marker-end: url(#ah); }
+  .msg { stroke: #c2185b; stroke-width: 2.5; fill: none; stroke-dasharray: 8 6; marker-end: url(#ahm); }
+  .gw { stroke: #4a4f4c; stroke-width: 2; fill: none; stroke-dasharray: 3 5; }
+  .note { fill: #fff; stroke: #d9dedb; stroke-width: 2; }
+  .em { fill: #00a86b; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One-page architecture of the multi-agent deal review pipeline">
+  <defs>
+    <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0b0b0b"/></marker>
+    <marker id="ahm" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#c2185b"/></marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#fff"/>
+  <rect x="0" y="0" width="1600" height="12" class="em"/>
+  <text x="30" y="66" class="t">Multi-Agent Deal Review Pipeline</text>
+  <text x="30" y="96" class="sub">Reviews one loan agreement against a credit policy and produces an evidence-backed report. Every term, verdict and risk points to a page, section and clause, or is flagged.</text>
+
+  <rect x="20" y="320" width="155" height="80" class="note"/>
+  <text x="32" y="350" class="h">Deal document</text><text x="32" y="372" class="s">PDF, DOCX or MD</text><text x="32" y="391" class="xs">synthetic or public</text>
+  <rect x="20" y="430" width="155" height="80" class="note"/>
+  <text x="32" y="460" class="h">Credit policy</text><text x="32" y="482" class="s">YAML, 12 rules</text><text x="32" y="501" class="xs">threshold / presence</text>
+  <path d="M175,400 C192,400 192,427 211,427" class="flow"/>
+  <path d="M175,470 C192,470 192,427 211,427" class="flow"/>
+
+  <rect x="195" y="150" width="1205" height="480" class="frame"/>
+  <text x="215" y="180" class="h">A0 Orchestrator · LangGraph state machine</text>
+  <text x="215" y="202" class="s">Runs one agent at a time, routes typed messages, owns both bounded loops, guards every node, checkpoints after each step.</text>
+
+  <path d="M630,378 C630,330 480,330 480,376" class="msg"/>
+  <text x="215" y="318" class="lab" style="fill:#c2185b">RetryRequest · max 2</text>
+  <text x="215" y="336" class="xs">A3 → A2: re-extract only</text>
+  <text x="215" y="352" class="xs">the quotes that failed</text>
+  <path d="M800,378 C800,240 455,240 455,376" class="msg"/>
+  <text x="815" y="300" class="lab" style="fill:#c2185b">EvidenceRequest · 1 round</text>
+  <text x="815" y="318" class="xs">A4 → A2 when a rule lacks evidence;</text>
+  <text x="815" y="334" class="xs">A2 answers with an EvidenceReply</text>
+
+<rect x="215" y="380" width="150" height="95" class="code"/>
+<text x="226" y="405" class="ah">A1 Ingestion</text><text x="226" y="427" class="as">clean + chunk</text><text x="226" y="445" class="as">stable chunk IDs</text><text x="226" y="467" class="xs">code</text>
+<rect x="385" y="380" width="150" height="95" class="llm"/>
+<text x="396" y="405" class="ah">A2 Extraction</text><text x="396" y="427" class="as">34 terms, 6 groups</text><text x="396" y="445" class="as">value as written</text><text x="396" y="467" class="xs">LLM</text>
+<rect x="555" y="380" width="150" height="95" class="code"/>
+<text x="566" y="405" class="ah">A3 Verification</text><text x="566" y="427" class="as">quote is in clause</text><text x="566" y="445" class="as">bad term → retry</text><text x="566" y="467" class="xs">code</text>
+<rect x="725" y="380" width="150" height="95" class="mix"/>
+<rect x="726.5" y="452" width="147" height="21.5" fill="#ffd6e0"/>
+<text x="736" y="405" class="ah">A4 Compliance</text><text x="736" y="427" class="as">12 rules, each</text><text x="736" y="445" class="as">pass / fail / review</text><text x="736" y="467" class="xs">code + gated LLM</text>
+<rect x="895" y="380" width="150" height="95" class="llm"/>
+<text x="906" y="405" class="ah" style="font-size:14.5px">A5 Risk &amp; Summary</text><text x="906" y="427" class="as">risk register</text><text x="906" y="445" class="as">summary, follow-ups</text><text x="906" y="467" class="xs">LLM + code caps</text>
+<rect x="1065" y="380" width="150" height="95" class="code"/>
+<text x="1076" y="405" class="ah">A6 Escalation</text><text x="1076" y="427" class="as">review queue</text><text x="1076" y="445" class="as">4 urgency tiers</text><text x="1076" y="467" class="xs">code</text>
+<rect x="1235" y="380" width="150" height="95" class="code"/>
+<text x="1246" y="405" class="ah">Assembly</text><text x="1246" y="427" class="as">writes report.json</text><text x="1246" y="445" class="as">status, errors</text><text x="1246" y="467" class="xs">code</text>
+<path d="M365,427 L383,427" class="flow"/><path d="M535,427 L553,427" class="flow"/><path d="M705,427 L723,427" class="flow"/><path d="M875,427 L893,427" class="flow"/><path d="M1045,427 L1063,427" class="flow"/><path d="M1215,427 L1233,427" class="flow"/>
+  <path d="M460,475 L460,700" class="gw"/>
+  <path d="M800,475 L800,700" class="gw"/>
+  <path d="M970,475 L970,700" class="gw"/>
+
+  <rect x="215" y="510" width="1170" height="96" class="state"/>
+  <text x="233" y="538" class="h state-t">Shared state · typed, checkpointed to SQLite after every node</text>
+  <text x="233" y="562" class="s state-t">chunks · terms (value_text, schedule, evidence) · messages (append-only) · rule results (+ absence evidence)</text>
+  <text x="233" y="584" class="s state-t">risks · gaps · escalations · errors (append-only) · attempts · status: complete | partial | failed</text>
+
+  <path d="M1385,427 L1416,427" class="flow"/>
+  <rect x="1420" y="330" width="160" height="210" class="note"/>
+  <text x="1434" y="360" class="h">Outputs</text>
+  <text x="1434" y="388" class="s">report.json</text>
+  <text x="1434" y="410" class="xs">every finding cites</text>
+  <text x="1434" y="428" class="xs">chunk, page, quote</text>
+  <text x="1434" y="456" class="s">audit_log.jsonl</text>
+  <text x="1434" y="484" class="s">checkpoints.sqlite</text>
+  <text x="1434" y="502" class="xs">deal-review eval: gold</text>
+
+  <rect x="440" y="700" width="580" height="92" class="llm"/>
+  <text x="458" y="728" class="h">LLM gateway · the only way to the model</text>
+  <text x="458" y="752" class="s">retries ×4 with backoff · call spacing for the free tier (15/min)</text>
+  <text x="458" y="774" class="s">strict schema check · fenced-JSON recovery · versioned prompts</text>
+  <path d="M1020,746 L1066,746" class="flow"/>
+  <rect x="1070" y="700" width="270" height="92" class="note"/>
+  <text x="1086" y="728" class="h">Model provider</text>
+  <text x="1086" y="752" class="s">Gemini free tier (used)</text>
+  <text x="1086" y="774" class="s">Claude API (optional)</text>
+
+  <rect x="20" y="660" width="395" height="200" class="note"/>
+  <text x="36" y="690" class="h">Failure handling</text>
+  <text x="36" y="716" class="s">Node guard catches every exception: the error is</text>
+  <text x="36" y="736" class="s">recorded, the run continues, status becomes partial.</text>
+  <text x="36" y="762" class="s">Crash: resume from the last checkpoint by run_id.</text>
+  <text x="36" y="788" class="s">The node guard writes audit_log.jsonl: one line per</text>
+  <text x="36" y="808" class="s">node run with time, calls and tokens.</text>
+  <text x="36" y="834" class="s">--fail-inject &lt;node&gt; and --resume &lt;run_id&gt;.</text>
+
+  <rect x="440" y="812" width="1140" height="146" class="frame"/>
+  <text x="458" y="840" class="h">How decisions are made</text>
+  <text x="458" y="866" class="s">● No claim without evidence: every quote must match its chunk exactly and contain the value as written.</text>
+  <text x="458" y="889" class="s">● Doubt (missing, conflicting, unverified, model unsure or inconsistent on a second read) → needs human review. Never a silent pass.</text>
+  <text x="458" y="912" class="s">● A required clause confirmed absent (A2 reply + keyword scan of every clause) → fail, with the sections searched as evidence.</text>
+  <text x="458" y="935" class="s">● Risk scores and the recommendation cap are computed in code. Measured: 8-11 of 12 rules match gold on the free model; errors surface as review items.</text>
+
+  <rect x="20" y="882" width="22" height="16" class="code"/><text x="50" y="895" class="s">deterministic code</text>
+  <rect x="190" y="882" width="22" height="16" class="llm"/><text x="220" y="895" class="s">LLM</text>
+  <path d="M20,925 L62,925" class="msg"/><text x="70" y="930" class="s">typed agent-to-agent message</text>
+  <path d="M290,925 L330,925" class="gw"/><text x="338" y="930" class="s">model call</text>
+  <text x="20" y="985" class="xs">Architecture as built (v1.0) · 7 nodes, 90 tests · data is synthetic or public · a run is ~16-22 model calls, ~1-2 min on the free tier</text>
+</svg>
+</body>
+</html>
