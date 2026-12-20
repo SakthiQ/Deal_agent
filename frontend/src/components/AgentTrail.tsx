@@ -2,9 +2,9 @@ import type { AgentMessage } from "../types/domain";
 import type { Report } from "../types/domain";
 
 const KIND_TEXT: Record<AgentMessage["kind"], string> = {
-  RetryRequest: "asked for another look",
-  EvidenceRequest: "asked for evidence",
-  EvidenceReply: "replied with evidence",
+  RetryRequest: "asked {to} to look again at",
+  EvidenceRequest: "asked {to} for evidence on",
+  EvidenceReply: "sent {to} evidence on",
 };
 
 export function AgentTrail({ messages, errors }: { messages: AgentMessage[]; errors: NonNullable<Report["errors"]> }) {
@@ -31,7 +31,7 @@ export function AgentTrail({ messages, errors }: { messages: AgentMessage[]; err
             {messages.map((m) => (
               <li key={m.msg_id}>
                 <p>
-                  <strong>{m.sender}</strong> {KIND_TEXT[m.kind]} from <strong>{m.recipient}</strong> about{" "}
+                  <strong>{m.sender}</strong> {KIND_TEXT[m.kind].replace("{to}", m.recipient)}{" "}
                   <span className="mono">{m.subject_ref}</span>
                 </p>
                 <details>

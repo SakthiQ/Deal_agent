@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from backend.domain.models import MAX_QUOTE_CHARS
+RAW_QUOTE_CAP = 5000  # sanity bound only; extraction trims quotes to MAX_QUOTE_CHARS afterwards
 
 
 class _IO(BaseModel):
@@ -19,8 +19,14 @@ class _IO(BaseModel):
 
 class ModelEvidence(_IO):
     chunk_id: str
-    quote: str = Field(max_length=MAX_QUOTE_CHARS * 2)  # over-long quotes are trimmed by code, not rejected
+    quote: str
     value_text: str | None = None  # the value as written at this place, if it differs from the term's
+
+    @field_validator("quote", mode="before")
+    @classmethod
+    def _cap(cls, v: object) -> object:
+        # A long quote must never fail the whole answer: code trims it later (a prefix still verifies).
+        return v[:RAW_QUOTE_CAP] if isinstance(v, str) else v
 
 
 class ModelStep(_IO):
