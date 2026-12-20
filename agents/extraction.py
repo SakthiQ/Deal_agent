@@ -21,7 +21,7 @@ from backend.domain.models import (
     ExtractedTerm,
     ScheduleStep,
 )
-from backend.domain.normalize import normalize
+from backend.domain.normalize import normalize, normalize_text_for_match
 from backend.domain.taxonomy import GROUP_NAMES, TERMS, TERMS_BY_KEY, TermSpec
 from backend.infrastructure.llm import StructuredLLM
 
@@ -69,14 +69,36 @@ def build_terms(
     return out
 
 
+def resolve_chunk_id(raw: str, chunks: dict[str, Chunk], quote: str = "") -> str:
+    """Map what the model wrote to a real chunk ID.
+
+    Models copy the prompt's [[id]] brackets, pad page numbers (p015) or mistype an ID. Fix the
+    shape first; if the ID is still unknown, accept the one chunk that contains the quote. A3 still
+    checks the quote and the value afterwards, so this only repairs the pointer, never the evidence.
+    """
+    cleaned = re.sub(r"[\[\]`'\"\s]", "", raw)
+    if cleaned in chunks:
+        return cleaned
+    m = re.fullmatch(r"[pP]0*(\d+)(.*)", cleaned)
+    if m and f"p{int(m[1]):02d}{m[2]}" in chunks:
+        return f"p{int(m[1]):02d}{m[2]}"
+    if quote:
+        needle = normalize_text_for_match(quote)
+        hits = [c.chunk_id for c in chunks.values() if needle and needle in normalize_text_for_match(c.text)]
+        if len(hits) == 1:
+            return hits[0]
+    return cleaned or raw
+
+
 def _evidence(me: ModelEvidence, chunks: dict[str, Chunk], term_value: str | None) -> Evidence | None:
     quote = _trim_quote(me.quote)
     if not quote:
         return None
-    c = chunks.get(me.chunk_id)
+    chunk_id = resolve_chunk_id(me.chunk_id, chunks, quote)
+    c = chunks.get(chunk_id)
     own = me.value_text if me.value_text and me.value_text != term_value else None
     return Evidence(
-        chunk_id=me.chunk_id,
+        chunk_id=chunk_id,
         page=c.page if c else 0,
         section=(f"{c.section} {c.section_title}".strip() if c and c.section else None),
         clause=c.clause if c else None,

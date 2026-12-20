@@ -478,3 +478,26 @@ def test_provider_selection_and_missing_keys() -> None:
         assert isinstance(llm, OpenAICompatLLM) and llm.structured_method == "function_calling"
     with pytest.raises(LLMError, match="unknown"):
         make_llm(Settings(_env_file=None, DEAL_PROVIDER="nope"))
+
+
+def test_chunk_ids_the_model_mangles_are_resolved_to_real_ones(nw) -> None:
+    from agents.extraction import resolve_chunk_id
+
+    chunks = {c.chunk_id: c for c in nw}
+    real = "p15-s9.1-c(f)"
+    assert resolve_chunk_id(real, chunks) == real
+    assert resolve_chunk_id(f"[[{real}]]", chunks) == real  # copied the prompt's brackets
+    assert resolve_chunk_id(" `[[p15-s9.1-c(f)]]` ", chunks) == real
+    assert resolve_chunk_id("p015-s9.1-c(f)", chunks) == real  # padded page number
+    quote = chunks[real].text[:60]
+    assert (
+        resolve_chunk_id("p99-nonsense", chunks, quote) == real
+    )  # unknown ID, but only one chunk holds the quote
+    assert resolve_chunk_id("p99-nonsense", chunks, "words found nowhere in the deal") == "p99-nonsense"
+
+
+def test_a_term_cited_with_bracketed_ids_keeps_its_evidence(nw) -> None:
+    real = next(c for c in nw if c.chunk_id == "p15-s9.1-c(f)")
+    t = _build(nw, ModelTerm(key="cross_default", status="found", value_text="Cross-Default",
+                             evidence=[ModelEvidence(chunk_id=f"[[{real.chunk_id}]]", quote=real.text[:80])]))  # fmt: skip
+    assert t.evidence[0].chunk_id == real.chunk_id and t.evidence[0].page == real.page

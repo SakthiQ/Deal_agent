@@ -262,3 +262,25 @@ def test_judge_sees_the_section_lead_in_of_a_lettered_clause(nw) -> None:
     ctx = judge._context("p15-s9.1-c(h)")
     assert "Change of Control" in ctx and "section lead-in: Section 9.1 Events of Default" in ctx
     assert "section lead-in" not in judge._context("p15-s9.1-p01")  # the lead-in itself needs none
+
+
+def test_judge_is_shown_the_clause_about_the_topic_when_the_cited_one_is_a_neighbour(nw) -> None:
+    from agents.compliance import _on_topic_evidence
+
+    rule = next(r for r in POLICY.rules if r.id == "CR-10")  # change of control
+    wrong = next(c for c in nw if c.chunk_id == "p15-s9.1-c(f)")  # cross-default text
+    cited = [
+        term(
+            "change_of_control", clause_summary := None, chunk=wrong.chunk_id, quote=wrong.text[:60]
+        ).evidence[0]
+    ]
+    assert clause_summary is None
+    shown = _on_topic_evidence(rule, cited, nw)
+    assert shown and shown[0].chunk_id != wrong.chunk_id
+    assert "change of control" in next(c for c in nw if c.chunk_id == shown[0].chunk_id).text.lower()
+    # a cited clause that does mention the topic is left alone
+    right = next(c for c in nw if c.chunk_id == shown[0].chunk_id)
+    own = [shown[0].model_copy(update={"quote": right.text[:60]})]
+    assert _on_topic_evidence(rule, own, nw) == own
+    # nothing in the deal mentions the topic: unchanged, so absence logic elsewhere decides
+    assert _on_topic_evidence(rule, cited, [wrong]) == cited
