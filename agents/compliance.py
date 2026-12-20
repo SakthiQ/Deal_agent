@@ -18,6 +18,7 @@ from simpleeval import EvalWithCompoundTypes
 from agents.prompts import load_prompt
 from agents.verification import term_is_verified, verify_terms
 from backend.domain.models import (
+    MAX_QUOTE_CHARS,
     AbsenceEvidence,
     AgentMessage,
     Chunk,
@@ -237,6 +238,35 @@ def _evaluate_threshold(rule: PolicyRule, terms: dict[str, ExtractedTerm]) -> Ru
     )
 
 
+def _mentions(rule: PolicyRule, text: str) -> bool:
+    return any(re.search(r"(?<!\w)" + re.escape(kw) + r"(?!\w)", text, re.I) for kw in rule.absence_keywords)
+
+
+def _on_topic_evidence(rule: PolicyRule, evidence: list[Evidence], chunks: list[Chunk]) -> list[Evidence]:
+    """Judge a clause that is about the rule's topic.
+
+    A2 sometimes describes the right clause but cites a neighbouring one (a cross-default quote for a
+    change-of-control term). A3 only proves the quote exists, so a judge shown the wrong clause would
+    fail a rule the deal satisfies. If the cited text never uses the rule's keywords but another clause
+    does, show the judge those clauses instead (the quote is the clause's own text, so it still verifies).
+    """
+    if not rule.absence_keywords:
+        return evidence
+    by_id = {c.chunk_id: c for c in chunks}
+    if any(_mentions(rule, by_id[e.chunk_id].text) for e in evidence if e.chunk_id in by_id):
+        return evidence
+    hit_ids = list(dict.fromkeys(c for _, c in keyword_scan(rule, chunks)))[:3]
+    if not hit_ids:
+        return evidence
+    return [
+        Evidence(
+            chunk_id=c.chunk_id, page=c.page, section=c.section, clause=c.clause,
+            quote=c.text[:MAX_QUOTE_CHARS], verified=True,
+        )
+        for c in (by_id[i] for i in hit_ids)
+    ]  # fmt: skip
+
+
 def evaluate_rule(
     rule: PolicyRule,
     terms: list[ExtractedTerm],
@@ -306,7 +336,8 @@ def evaluate_rule(
         return _review(rule, "LOW_CONFIDENCE", f"{ambiguous} stated too vaguely to judge.", req)
     if rule.check == "deterministic" or judge is None:
         return _result(rule, "pass", "Present, with a verified quote.", evidence=_evidence_of(req))
-    out, failed = judge.judge(rule, _evidence_of(req))
+    evidence = _on_topic_evidence(rule, _evidence_of(req), chunks)
+    out, failed = judge.judge(rule, evidence)
     if failed:
         r = _review(rule, "LOW_CONFIDENCE", f"Model verdict not accepted ({', '.join(failed)}).", req)
         r.gates_failed = failed
