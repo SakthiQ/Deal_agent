@@ -71,7 +71,8 @@ def main(
         u = meter.total
         table.add_row(
             str(i), str(u.llm_calls), f"{u.input_tokens:,}", f"{u.output_tokens:,}", f"{wall:.1f}",
-            f"${u.cost_usd:.3f}" if meter.priced else "n/a", f"{sc.recall:.0%}", str(len(sc.wrong_value)),
+            f"${u.cost_usd:.3f}" if meter.priced else "n/a",
+            f"{sc.recall:.0%}", f"{sc.strict_recall:.0%}", str(len(sc.wrong_value)),
             str(len(sc.missed)), str(len(res.unverified)), str(res.retries_used),
         )  # fmt: skip
         console.print(

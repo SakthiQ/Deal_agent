@@ -360,7 +360,19 @@ def test_scoring_against_gold_labels() -> None:
     s = score_terms(gold, [margin, wrong])
     assert "G3.margin" in s.correct and "G3.default_rate" in s.wrong_value
     assert "G1.guarantor" not in s.missed  # gold says missing, run says missing: correct
-    assert 0 < s.recall < 0.1
+    assert 0 < s.recall < 0.1 and s.strict == ["G3.margin"]
+
+    other = margin.model_copy(
+        update={"evidence": [margin.evidence[0].model_copy(update={"chunk_id": "p02-s1.1-p02"})]}
+    )
+    s2 = score_terms(gold, [other])  # right value, verified quote, a different chunk than the label names
+    assert s2.correct == ["G3.margin"] and s2.strict == [] and s2.uncited == ["G3.margin"]
+
+    unverified = margin.model_copy(
+        update={"evidence": [margin.evidence[0].model_copy(update={"verified": False})]}
+    )
+    s3 = score_terms(gold, [unverified])
+    assert s3.correct == [] and s3.unverified == ["G3.margin"]  # right value, nothing verified: not credited
 
 
 def test_provider_factory_and_missing_keys() -> None:

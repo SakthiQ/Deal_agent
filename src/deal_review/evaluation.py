@@ -10,7 +10,8 @@ from deal_review.domain.models import ExtractedTerm, GoldCase
 
 @dataclass
 class TermScore:
-    correct: list[str] = field(default_factory=list)
+    correct: list[str] = field(default_factory=list)  # right status and value, with a verified quote
+    strict: list[str] = field(default_factory=list)  # correct AND cites a gold-labelled chunk
     wrong_value: list[str] = field(default_factory=list)
     missed: list[str] = field(default_factory=list)  # gold says found, run says missing
     wrong_status: list[str] = field(default_factory=list)
@@ -21,6 +22,10 @@ class TermScore:
     @property
     def recall(self) -> float:
         return len(self.correct) / self.gold_found if self.gold_found else 1.0
+
+    @property
+    def strict_recall(self) -> float:
+        return len(self.strict) / self.gold_found if self.gold_found else 1.0
 
 
 def _value(v: Any) -> Any:
@@ -53,14 +58,18 @@ def score_terms(gold: GoldCase, terms: list[ExtractedTerm]) -> TermScore:
             ok = _same(t.normalized_value, g.value)
         else:
             ok = True  # clause and free-text terms are judged on citation only
-        if not ok:
-            s.wrong_value.append(tid)
-        elif g.chunks and not {e.chunk_id for e in t.evidence} & set(g.chunks):
-            s.uncited.append(tid)
-        else:
-            s.correct.append(tid)
         if any(not e.verified for e in t.evidence):
             s.unverified.append(tid)
+        if not ok:
+            s.wrong_value.append(tid)
+        elif t.evidence and not any(e.verified for e in t.evidence):
+            continue  # right value but nothing verified: not counted as correct
+        else:
+            s.correct.append(tid)
+            if not g.chunks or {e.chunk_id for e in t.evidence} & set(g.chunks):
+                s.strict.append(tid)
+            else:
+                s.uncited.append(tid)  # right value, verified quote, but not the chunk the label names
     return s
 
 
