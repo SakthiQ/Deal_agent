@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from deal_review.domain.models import GoldCase
+from backend.domain.models import GoldCase
 
 ROOT = Path(__file__).resolve().parents[1]
 

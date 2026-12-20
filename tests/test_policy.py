@@ -3,9 +3,9 @@
 import pytest
 from simpleeval import simple_eval
 
-from deal_review.config import DEFAULT_POLICY
-from deal_review.domain.models import Policy, PolicyRule
-from deal_review.domain.policy import check_policy, load_policy
+from backend.config import DEFAULT_POLICY
+from backend.domain.models import Policy, PolicyRule
+from backend.domain.policy import check_policy, load_policy
 
 
 @pytest.fixture(scope="module")

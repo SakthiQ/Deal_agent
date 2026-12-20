@@ -17,9 +17,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from deal_review.config import PROJECT_DIR, get_settings
-from deal_review.orchestration.graph import NODES
-from deal_review.orchestration.service import prepare_run, review_file
+from backend.config import PROJECT_DIR, get_settings
+from backend.orchestration.graph import NODES
+from backend.orchestration.service import prepare_run, review_file
 
 ALLOWED = {".pdf", ".docx", ".md"}
 MAX_BYTES = 20 * 1024 * 1024

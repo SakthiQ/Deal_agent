@@ -70,7 +70,7 @@ Each run writes `runs/<run_id>/`: `report.json` (schema in `schemas/report.schem
 uv run uvicorn backend.main:app --port 8000     # then open http://127.0.0.1:8000
 ```
 
-`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/index.html` is a single page with no build step: open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the rule table, risks, review queue and agent messages. The agents themselves stay in `src/deal_review/agents/`.
+`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/index.html` is a single page with no build step: open a saved sample (no model calls) or upload a file and watch the agent steps finish, then read the rule table, risks, review queue and agent messages. The agents live in `agents/`.
 
 ## Sample inputs and outputs
 
@@ -105,9 +105,14 @@ What did not: results vary from run to run on the same deal (8 to 11 of 12 rules
 ## Layout
 
 ```
-backend/   FastAPI service        frontend/   single-page UI
-src/deal_review/agents/         A1-A6        orchestration/graph.py  LangGraph, guard, checkpoints
-src/deal_review/domain/         models, term list, policy loader, state
-src/deal_review/prompts/        versioned prompts      policies/   the rule set (YAML)
-samples/  schemas/  scripts/  tests/  docs/
+agents/      the six agents (A1 ingestion, A2 extraction, A3 verification, A4 compliance,
+             A5 risk and summary, A6 escalation) and their versioned prompts in agents/prompts/
+backend/     main.py      FastAPI service (upload, run in background, poll, report)
+             orchestration/  LangGraph graph, node guard, audit log, checkpoints (the orchestrator)
+             domain/      models, term list, policy loader, shared state
+             infrastructure/  model gateway (Gemini, Claude, Groq, OpenRouter), parsers, clause splitter
+             cli.py, config.py, evaluation.py
+frontend/    index.html   single page: open a sample or upload a deal, read the report
+policies/    the rule set (YAML)      samples/  deals, gold labels, saved outputs
+schemas/  scripts/  tests/  docs/
 ```

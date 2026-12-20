@@ -26,11 +26,15 @@ dependencies = [
 ]
 
 [project.scripts]
-deal-review = "deal_review.cli:app"
+deal-review = "backend.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.11.19,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = ["agents", "backend"]
 
 [dependency-groups]
 dev = [
@@ -45,6 +49,9 @@ dev = [
 line-length = 110
 target-version = "py314"
 
+[tool.ruff.lint.isort]
+known-first-party = ["agents", "backend"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
 
@@ -54,10 +61,11 @@ ignore = ["B008"]  # typer.Option in defaults is the intended typer style
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.mypy]
 python_version = "3.14"
-mypy_path = "src"
-packages = ["deal_review"]
+mypy_path = "."
+packages = ["agents", "backend"]
 ignore_missing_imports = true

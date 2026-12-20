@@ -7,11 +7,11 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from deal_review.agents.ingestion import IngestionError, ingest
-from deal_review.domain.models import GoldCase
-from deal_review.infrastructure.clause_splitter import split
-from deal_review.infrastructure.parsers import detect_type, parse_document
-from deal_review.infrastructure.text_cleaning import Para, normalize_line
+from agents.ingestion import IngestionError, ingest
+from backend.domain.models import GoldCase
+from backend.infrastructure.clause_splitter import split
+from backend.infrastructure.parsers import detect_type, parse_document
+from backend.infrastructure.text_cleaning import Para, normalize_line
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 CASES = ["normal_northwind", "edge_harborpoint"]

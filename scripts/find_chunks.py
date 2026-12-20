@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from deal_review.agents.ingestion import ingest
+from agents.ingestion import ingest
 
 if __name__ == "__main__":
     doc = ingest(Path(sys.argv[1]))

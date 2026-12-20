@@ -18,13 +18,13 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from deal_review.agents.extraction import render_chunks
-from deal_review.agents.ingestion import ingest
-from deal_review.config import get_settings
-from deal_review.domain.models import GoldCase
-from deal_review.evaluation import score_terms
-from deal_review.infrastructure.llm import UsageMeter, make_llm
-from deal_review.orchestration.extract_verify import extract_and_verify
+from agents.extraction import render_chunks
+from agents.ingestion import ingest
+from backend.config import get_settings
+from backend.domain.models import GoldCase
+from backend.evaluation import score_terms
+from backend.infrastructure.llm import UsageMeter, make_llm
+from backend.orchestration.extract_verify import extract_and_verify
 
 console = Console(width=140)
 app = typer.Typer(add_completion=False)

@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import backend.main as be
-from deal_review.config import Settings
+from backend.config import Settings
 
 
 @pytest.fixture()

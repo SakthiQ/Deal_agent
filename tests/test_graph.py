@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from deal_review.agents.compliance import JudgeOutput
-from deal_review.agents.ingestion import ingest
-from deal_review.agents.risk_summary import SummaryOutput
-from deal_review.config import DEFAULT_POLICY
-from deal_review.domain.extraction_io import EvidenceOutput, ExtractionOutput, ModelEvidence, ModelTerm
-from deal_review.domain.models import InputsMeta
-from deal_review.domain.policy import load_policy
-from deal_review.infrastructure.llm import UsageMeter
-from deal_review.orchestration.audit import AuditLog
-from deal_review.orchestration.graph import Context, open_saver, run_graph
+from agents.compliance import JudgeOutput
+from agents.ingestion import ingest
+from agents.risk_summary import SummaryOutput
+from backend.config import DEFAULT_POLICY
+from backend.domain.extraction_io import EvidenceOutput, ExtractionOutput, ModelEvidence, ModelTerm
+from backend.domain.models import InputsMeta
+from backend.domain.policy import load_policy
+from backend.infrastructure.llm import UsageMeter
+from backend.orchestration.audit import AuditLog
+from backend.orchestration.graph import Context, open_saver, run_graph
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 HP = SAMPLES / "edge_harborpoint" / "deal.pdf"
@@ -155,7 +155,7 @@ def test_a_killed_run_resumes_from_the_checkpoint_without_repeating_work(tmp_pat
 
 
 def test_every_node_name_is_a_valid_fail_inject_target() -> None:
-    from deal_review.orchestration.graph import NODES
+    from backend.orchestration.graph import NODES
 
     assert set(NODES) == {"ingestion", "extraction", "verification", "compliance", "risk_summary",
                           "escalation", "assembly"}  # fmt: skip
@@ -163,8 +163,8 @@ def test_every_node_name_is_a_valid_fail_inject_target() -> None:
 
 
 def test_score_report_counts_right_rules_and_false_escalations(tmp_path) -> None:
-    from deal_review.domain.models import GoldCase
-    from deal_review.evaluation import score_report
+    from backend.domain.models import GoldCase
+    from backend.evaluation import score_report
 
     rep = run(tmp_path, Scripted())
     gold = GoldCase.model_validate(
