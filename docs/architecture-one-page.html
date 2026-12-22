@@ -41,6 +41,9 @@
   <text x="30" y="66" class="t">Multi-Agent Deal Review Pipeline</text>
   <text x="30" y="96" class="sub">Reviews one loan agreement against a credit policy and produces an evidence-backed report. Every term, verdict and risk points to a page, section and clause, or is flagged.</text>
 
+  <rect x="20" y="170" width="155" height="100" class="note"/>
+  <text x="32" y="200" class="h">Web app</text><text x="32" y="222" class="s">React + TypeScript</text><text x="32" y="241" class="s">FastAPI · /api/runs</text><text x="32" y="260" class="xs">upload, poll, view report</text>
+  <path d="M97,270 L97,317" class="flow"/>
   <rect x="20" y="320" width="155" height="80" class="note"/>
   <text x="32" y="350" class="h">Deal document</text><text x="32" y="372" class="s">PDF, DOCX or MD</text><text x="32" y="391" class="xs">synthetic or public</text>
   <rect x="20" y="430" width="155" height="80" class="note"/>
@@ -64,7 +67,7 @@
 <rect x="215" y="380" width="150" height="95" class="code"/>
 <text x="226" y="405" class="ah">A1 Ingestion</text><text x="226" y="427" class="as">clean + chunk</text><text x="226" y="445" class="as">stable chunk IDs</text><text x="226" y="467" class="xs">code</text>
 <rect x="385" y="380" width="150" height="95" class="llm"/>
-<text x="396" y="405" class="ah">A2 Extraction</text><text x="396" y="427" class="as">34 terms, 6 groups</text><text x="396" y="445" class="as">value as written</text><text x="396" y="467" class="xs">LLM</text>
+<text x="396" y="405" class="ah">A2 Extraction</text><text x="396" y="427" class="as">34 terms, 6 groups</text><text x="396" y="445" class="as">+ 1 recovery pass</text><text x="396" y="467" class="xs">LLM</text>
 <rect x="555" y="380" width="150" height="95" class="code"/>
 <text x="566" y="405" class="ah">A3 Verification</text><text x="566" y="427" class="as">quote is in clause</text><text x="566" y="445" class="as">bad term → retry</text><text x="566" y="467" class="xs">code</text>
 <rect x="725" y="380" width="150" height="95" class="mix"/>
@@ -120,13 +123,13 @@
   <text x="458" y="866" class="s">● No claim without evidence: every quote must match its chunk exactly and contain the value as written.</text>
   <text x="458" y="889" class="s">● Doubt (missing, conflicting, unverified, model unsure or inconsistent on a second read) → needs human review. Never a silent pass.</text>
   <text x="458" y="912" class="s">● A required clause confirmed absent (A2 reply + keyword scan of every clause) → fail, with the sections searched as evidence.</text>
-  <text x="458" y="935" class="s">● Risk scores and the recommendation cap are computed in code. Measured: 8-11 of 12 rules match gold on the free model; errors surface as review items.</text>
+  <text x="458" y="935" class="s">● Risk scores and the recommendation cap are computed in code. Measured on the free model: 8-12 of 12 rules (synthetic), 4 of 12 (real SEC filing); errors surface as review items.</text>
 
   <rect x="20" y="882" width="22" height="16" class="code"/><text x="50" y="895" class="s">deterministic code</text>
   <rect x="190" y="882" width="22" height="16" class="llm"/><text x="220" y="895" class="s">LLM</text>
   <path d="M20,925 L62,925" class="msg"/><text x="70" y="930" class="s">typed agent-to-agent message</text>
   <path d="M290,925 L330,925" class="gw"/><text x="338" y="930" class="s">model call</text>
-  <text x="20" y="985" class="xs">Architecture as built (v1.0) · 7 nodes, 90 tests · data is synthetic or public · a run is ~16-22 model calls, ~1-2 min on the free tier</text>
+  <text x="20" y="985" class="xs">Architecture as built (v1.0) · 7 nodes · 105 Python + 14 frontend tests · data is synthetic or public · a run is ~17-23 model calls, ~1-3 min on the free tier</text>
 </svg>
 </body>
 </html>
