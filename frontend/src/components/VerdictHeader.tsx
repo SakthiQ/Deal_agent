@@ -17,6 +17,11 @@ export function VerdictHeader({ report, source }: { report: Report; source: stri
         </p>
       )}
       {s?.narrative && <p className="narrative">{s.narrative}</p>}
+      {(s?.unsupported_figures ?? []).length > 0 && (
+        <p className="note" role="alert">
+          Check these figures in the summary; they are not in the reviewed data: {s?.unsupported_figures?.join(", ")}.
+        </p>
+      )}
       {report.run.status !== "complete" && (
         <p className="note" role="alert">
           This report is {report.run.status}. {report.errors?.length ?? 0} agent error(s) are listed under Agent trail.

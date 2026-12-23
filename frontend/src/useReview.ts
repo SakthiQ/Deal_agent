@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, type AuditLine } from "./api/client";
+import { api, ApiError, type AuditLine, type Decisions } from "./api/client";
 import type { Report } from "./types/domain";
 
 export type ReviewState =
   | { phase: "idle" }
   | { phase: "loading"; label: string }
   | { phase: "running"; runId: string; progress: AuditLine[] }
-  | { phase: "ready"; report: Report; source: string }
+  | { phase: "ready"; report: Report; source: string; runId?: string; decisions?: Decisions }
   | { phase: "error"; message: string };
 
 const POLL_MS = 2500;
@@ -42,7 +42,7 @@ export function useReview() {
             setState({ phase: "running", runId, progress: run.progress });
             timer.current = setTimeout(tick, POLL_MS);
           } else if (run.state === "done" && run.report) {
-            setState({ phase: "ready", report: run.report, source: `Run ${runId}` });
+            setState({ phase: "ready", report: run.report, source: `Run ${runId}`, runId, decisions: run.decisions ?? {} });
           } else {
             setState({ phase: "error", message: run.error ?? "That run has no report. It may have been interrupted." });
           }
@@ -76,11 +76,11 @@ export function useReview() {
   );
 
   const startRun = useCallback(
-    async (file: File, failInject: string) => {
+    async (file: File, failInject: string, rules: File | null) => {
       const mine = cancel();
       setState({ phase: "loading", label: `Uploading ${file.name}` });
       try {
-        const { run_id } = await api.startRun(file, failInject);
+        const { run_id } = await api.startRun(file, failInject, rules);
         if (mine !== ticket.current) return;
         setState({ phase: "running", runId: run_id, progress: [] });
         follow(run_id, mine);

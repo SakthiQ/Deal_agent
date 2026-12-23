@@ -15,6 +15,7 @@ export function EvidenceQuote({ item }: { item: Evidence }) {
         <span className={item.verified ? "check-ok" : "check-bad"}>
           {item.verified ? "Quote found in the document" : "Quote not matched to the document"}
         </span>
+        {item.located_by_code && <span>The model gave the value; code found this clause</span>}
       </figcaption>
     </figure>
   );

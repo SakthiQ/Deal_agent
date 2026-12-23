@@ -259,9 +259,13 @@ def test_escalation_queue_is_sorted_by_tier_then_score(hp) -> None:
 
 def test_judge_sees_the_section_lead_in_of_a_lettered_clause(nw) -> None:
     judge = ClauseJudge(Scripted(), nw)
-    ctx = judge._context("p15-s9.1-c(h)")
-    assert "Change of Control" in ctx and "section lead-in: Section 9.1 Events of Default" in ctx
-    assert "section lead-in" not in judge._context("p15-s9.1-p01")  # the lead-in itself needs none
+    rule = next(r for r in POLICY.rules if r.id == "CR-10")
+    ctx = judge._context(rule, "p15-s9.1-c(h)")
+    assert (
+        "Change of Control" in ctx
+        and "section lead-in [[p15-s9.1-p01]]: Section 9.1 Events of Default" in ctx
+    )
+    assert "section lead-in" not in judge._context(rule, "p15-s9.1-p01")  # the lead-in itself needs none
 
 
 def test_judge_is_shown_the_clause_about_the_topic_when_the_cited_one_is_a_neighbour(nw) -> None:

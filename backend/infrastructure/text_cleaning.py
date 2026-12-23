@@ -79,6 +79,8 @@ def _vocabulary(pages: list[RawPage]) -> set[str]:
 def _join(prev: str, nxt: str, vocab: set[str]) -> str:
     """Join two wrapped lines, rejoining a word that was split with a hyphen."""
     if prev.endswith("-") and nxt[:1].islower():
+        if re.search(r"[A-Za-z]-[A-Za-z]+-$", prev):
+            return prev + nxt  # "know-your-" / "customer": already a compound, so this hyphen is real too
         left = re.search(r"([A-Za-z]+)-$", prev)
         right = re.match(r"[A-Za-z]+", nxt)
         if left and right:

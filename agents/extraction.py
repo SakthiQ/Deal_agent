@@ -140,6 +140,15 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
         return term
     n = normalize(spec, mt.value_text)
     term.normalized_value = n.value
+    if n.value is None and not mt.schedule and status != "missing" and len(evidence) > 1:
+        # no value for the term as a whole, but each place has its own: that is a conflict, not vagueness
+        own = [(e, normalize(spec, e.value_text).value) for e in evidence if e.value_text]
+        stated = [v for _, v in own if v is not None]
+        if stated and any(v != stated[0] for v in stated):
+            term.status, term.normalized_value = "conflicting", None
+            return term
+        if stated and status == "found":
+            return _build_one(mt.model_copy(update={"value_text": own[0][0].value_text}), spec, chunks)
     if status in ("found", "conflicting") and n.value is None and not (spec.schedule_allowed and mt.schedule):
         # stated, but not as a value we can use ("to be determined"): ambiguous, never a made-up number
         term.status = "ambiguous"

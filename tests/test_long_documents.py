@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agents.compliance import evaluate_policy
+from agents.compliance import ClauseJudge, evaluate_policy
 from agents.extraction import ExtractionAgent, _trim_quote, build_terms, derive_tenor
 from agents.grounding import locate
 from agents.ingestion import ingest
@@ -287,3 +287,36 @@ def test_the_cache_keeps_a_second_read_separate_and_skips_repeat_calls(tmp_path,
     for purpose in ("judge", "judge", "second_read"):
         assert llm.invoke("same prompt", ExtractionOutput, purpose=purpose).terms == []
     assert len(calls) == 2
+
+
+# ---- found by the first benchmark after the fixes above
+
+
+def test_the_judge_sees_the_lead_in_and_the_definition_of_a_bare_event_of_default(filing) -> None:
+    """The clause reads only "a Change in Control shall occur; or"."""
+    rule = next(r for r in POLICY.rules if r.id == "CR-10")
+    context = ClauseJudge(None, filing)._context(rule, "p27-art7-p37")
+    assert "will constitute an “Event of Default”" in context
+    assert "“Change in Control” means" in context
+
+
+def test_different_values_given_place_by_place_are_a_conflict_not_a_vague_term() -> None:
+    chunks = ingest(EDGAR.parents[1] / "edge_harborpoint" / "deal.pdf").chunks
+    places = {"p06-s3.1-c(a)": "3.25%", "p18-sch1-p03": "3.75%"}
+    text = {c.chunk_id: c.text for c in chunks}
+    ev = []
+    for cid, value in places.items():
+        at = text[cid].index(value)
+        ev.append(ModelEvidence(chunk_id=cid, quote=text[cid][max(0, at - 60) : at + 8], value_text=value))
+    for status in ("conflicting", "found", "ambiguous"):
+        mt = ModelTerm(key="margin", status=status, value_text=None, evidence=ev)
+        term = build_terms([mt], [TERMS_BY_KEY["margin"]], {c.chunk_id: c for c in chunks})[0]
+        assert term.status == "conflicting"
+        checked, bad = verify_terms([term], chunks, 1, 1)
+        assert not bad and term_is_verified(checked[0])
+
+
+@pytest.mark.parametrize("case", ["edge_harborpoint", "normal_northwind"])
+def test_a_compound_broken_at_its_second_hyphen_keeps_both(case) -> None:
+    text = " ".join(c.text for c in ingest(EDGAR.parents[1] / case / "deal.pdf").chunks)
+    assert "know-your-customer" in text and "know-yourcustomer" not in text

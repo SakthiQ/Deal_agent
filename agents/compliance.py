@@ -34,6 +34,11 @@ from backend.domain.normalize import normalize_text_for_match
 from backend.domain.policy import names_in
 from backend.infrastructure.llm import StructuredLLM
 
+MAX_DEFINITIONS = 3
+_DEFINITION = re.compile(
+    r"\s*[\u201c\"]([^\u201d\"]{2,60})[\u201d\"][^.]{0,40}?\b(?:means|shall mean|has the meaning)\b"
+)
+
 TermState = Literal["ok", "missing", "ambiguous", "conflicting", "unverified", "mismatch"]
 
 
@@ -137,20 +142,50 @@ class ClauseJudge:
         # the lead-in of each section ("Each of the following is an Event of Default:"), so a lettered
         # clause is judged with what it sits under
         self.lead: dict[str, Chunk] = {}
+        # some agreements have no lettered clauses to go by: there, the last "... the following:" counts
+        self.lead_before: dict[str, Chunk] = {}
+        self.definitions: dict[str, Chunk] = {}
+        opened: dict[str, Chunk] = {}
         for c in chunks:
-            if c.section and c.clause is None:
+            m = _DEFINITION.match(c.text)
+            if m:
+                self.definitions.setdefault(m[1].strip(), c)
+            if not c.section:
+                continue
+            if c.section in opened:
+                self.lead_before[c.chunk_id] = opened[c.section]
+            if c.clause is None:
                 self.lead.setdefault(c.section, c)
+                if c.text.rstrip().endswith(":") and "following" in c.text.lower():
+                    opened[c.section] = c
 
-    def _context(self, chunk_id: str) -> str:
+    def _related(self, rule: PolicyRule, chunk_id: str) -> tuple[Chunk | None, list[Chunk]]:
+        """What a reader needs beside the clause: its lead-in, and what its defined terms mean."""
         c = self.by_id[chunk_id]
-        lead = self.lead.get(c.section or "")
-        intro = f"\nsection lead-in: {lead.text}" if lead and c.clause and lead.chunk_id != chunk_id else ""
-        return f"full chunk: {c.text}{intro}"
+        lead = self.lead.get(c.section or "") if c.clause else self.lead_before.get(chunk_id)
+        if lead and lead.chunk_id == chunk_id:
+            lead = None
+        used = [
+            name
+            for name, d in self.definitions.items()
+            if d.chunk_id != chunk_id and " " in name and re.search(rf"\b{re.escape(name)}\b", c.text)
+        ]
+        used.sort(key=lambda n: (not _mentions(rule, n), -len(n)))  # what the rule is about comes first
+        return lead, [self.definitions[n] for n in used[:MAX_DEFINITIONS]]
+
+    def _context(self, rule: PolicyRule, chunk_id: str) -> str:
+        lead, defined = self._related(rule, chunk_id)
+        out = f"full chunk: {self.by_id[chunk_id].text}"
+        if lead:
+            out += f"\nsection lead-in [[{lead.chunk_id}]]: {lead.text}"
+        for d in defined:
+            out += f"\ndefinition [[{d.chunk_id}]]: {d.text}"
+        return out
 
     def _ask(self, rule: PolicyRule, evidence: list[Evidence], purpose: str) -> JudgeOutput:
         _, template = load_prompt("compliance.judge")
         items = "\n".join(
-            f"[[{e.chunk_id}]] quote: {e.quote}\n{self._context(e.chunk_id)}"
+            f"[[{e.chunk_id}]] quote: {e.quote}\n{self._context(rule, e.chunk_id)}"
             for e in evidence
             if e.chunk_id in self.by_id
         )
@@ -163,13 +198,11 @@ class ClauseJudge:
         return self.llm.invoke(prompt, JudgeOutput, purpose=purpose)
 
     def judge(self, rule: PolicyRule, evidence: list[Evidence]) -> tuple[JudgeOutput, list[str]]:
-        # a quote may come from any text the judge was shown: the evidence chunks and their section lead-ins
-        shown = {e.chunk_id for e in evidence}
-        shown |= {
-            self.lead[self.by_id[i].section or ""].chunk_id
-            for i in list(shown)
-            if self.by_id.get(i) and (self.by_id[i].section or "") in self.lead
-        }
+        # a quote may come from any text the judge was shown: the clauses, their lead-ins, the definitions
+        shown = {e.chunk_id for e in evidence if e.chunk_id in self.by_id}
+        for i in list(shown):
+            lead, defined = self._related(rule, i)
+            shown |= {c.chunk_id for c in [*([lead] if lead else []), *defined]}
         shown_text = " ".join(self.norm[i] for i in shown if i in self.norm)
         first = self._ask(rule, evidence, "compliance.judge")
         failed: list[str] = []
@@ -187,6 +220,22 @@ class ClauseJudge:
 
 
 # ------------------------------------------------------------------ the rules
+
+
+_SAY = {"min_dscr": "minimum DSCR", "max_leverage_ratio": "maximum leverage ratio", 
+        "kyc_aml_condition": "KYC/AML condition",
+        "tenor_months": "tenor in months", "reporting_days_quarterly": "days to deliver quarterly reports",
+        "min_liquidity": "minimum liquidity"}  # fmt: skip
+
+
+def _say(keys: list[str]) -> str:
+    """Term keys as words for the people who read the rationale."""
+    return ", ".join(_SAY.get(k, k.replace("_", " ")) for k in keys)
+
+
+_GATE = {"answered_unclear": "it was unsure",
+         "citation_unverified": "its quote is not in the clauses it was shown",
+         "second_read_disagreed": "a second read gave a different answer"}  # fmt: skip
 
 
 def _evidence_of(terms: list[ExtractedTerm]) -> list[Evidence]:
@@ -220,7 +269,10 @@ def _evaluate_threshold(rule: PolicyRule, terms: dict[str, ExtractedTerm]) -> Ru
         steps = [s["amount"] if isinstance(s, dict) and "amount" in s else s for s in steps]
         if any(s is None for s in steps):
             return _review(
-                rule, "LOW_CONFIDENCE", f"{k} could not be read as a number.", list(terms.values())
+                rule,
+                "LOW_CONFIDENCE",
+                f"The {_say([k])} could not be read as a number.",
+                list(terms.values()),
             )
         values[k] = steps
     n = max(len(v) for v in values.values())
@@ -230,9 +282,11 @@ def _evaluate_threshold(rule: PolicyRule, terms: dict[str, ExtractedTerm]) -> Ru
         outcomes.append((names, bool(EvalWithCompoundTypes(names=names).eval(rule.expression))))
     ok = all(o for _, o in outcomes)
     detail = "; ".join(
-        f"{rule.expression} with "
-        + ", ".join(f"{k}={v:g}" if isinstance(v, int | float) else f"{k}={v}" for k, v in nm.items())
-        + f" -> {'met' if o else 'not met'}"
+        ", ".join(
+            f"{_say([k])} is {v:,g}" if isinstance(v, int | float) else f"{_say([k])} is {v}"
+            for k, v in nm.items()
+        )
+        + f": {'meets' if o else 'does not meet'} the rule ({rule.expression})"
         for nm, o in outcomes
     )
     return _result(
@@ -283,10 +337,15 @@ def evaluate_rule(
     by_key = {t.key: t for t in terms}
     applies, unknown = _applies(rule, by_key)
     if applies is False:
-        return _result(rule, "pass", f"Not applicable: {rule.applies_if} is false for this deal.")
+        return _result(
+            rule, "pass", f"Not applicable to this deal: the rule covers only deals where {rule.applies_if}."
+        )
     if applies is None:
         return _review(
-            rule, "MISSING_REQUIRED", f"Cannot tell whether the rule applies: {unknown} not established.", []
+            rule,
+            "MISSING_REQUIRED",
+            f"Cannot tell whether the rule applies: {_say(unknown)} not established.",
+            [],
         )
     req = [by_key[k] for k in rule.requires if k in by_key]
     states = {k: term_state(by_key.get(k)) for k in rule.requires}
@@ -294,9 +353,13 @@ def evaluate_rule(
     bad = {k: s for k, s in states.items() if s in ("conflicting", "mismatch", "unverified")}
     if bad:
         if any(s == "conflicting" for s in bad.values()):
-            return _review(rule, "CONFLICT", f"Conflicting values found for {sorted(bad)}.", req)
+            return _review(
+                rule, "CONFLICT", f"The document gives conflicting values for {_say(sorted(bad))}.", req
+            )
         code: ReasonCode = "CITATION_MISMATCH" if "mismatch" in bad.values() else "UNVERIFIED_EVIDENCE"
-        return _review(rule, code, f"Evidence for {sorted(bad)} did not verify.", req)
+        return _review(
+            rule, code, f"The evidence for {_say(sorted(bad))} could not be matched to the document.", req
+        )
 
     missing = [k for k, s in states.items() if s == "missing"]
     ambiguous = [k for k, s in states.items() if s == "ambiguous"]
@@ -305,7 +368,7 @@ def evaluate_rule(
             return _review(
                 rule,
                 "MISSING_REQUIRED",
-                f"No usable value for {missing + ambiguous} after the evidence request.",
+                f"No usable value for {_say(missing + ambiguous)}, even after a second search.",
                 req,
             )
         return _evaluate_threshold(rule, by_key)
@@ -315,7 +378,10 @@ def evaluate_rule(
         reply = replies.get(rule.id)
         if reply is None:
             return _review(
-                rule, "MISSING_REQUIRED", f"{missing} not found, and the evidence search gave no answer.", req
+                rule,
+                "MISSING_REQUIRED",
+                f"Not found: {_say(missing)}. The second search gave no answer.",
+                req,
             )
         sections = reply.typed_payload().sections_searched  # type: ignore[attr-defined]
         hits = keyword_scan(rule, chunks)
@@ -327,25 +393,30 @@ def evaluate_rule(
             r = _review(
                 rule,
                 "ABSENCE_UNCONFIRMED",
-                f"The extractor found no {missing}, but keywords appear in {where}.",
+                f"The search found no {_say(missing)}, but related words appear in {where}.",
                 req,
             )
             r.absence = absence
             return r
         return _result(
             rule, "fail",
-            f"Absent: the evidence search found no {missing}, and a scan of all {len(chunks)} chunks for "
-            f"{rule.absence_keywords} found nothing.",
+            f"Absent: the search found no {_say(missing)}, and none of the {len(chunks)} passages "
+            f"uses any of: {', '.join(rule.absence_keywords)}.",
             evidence=_evidence_of(req), absence=absence,
         )  # fmt: skip
     if ambiguous:
-        return _review(rule, "LOW_CONFIDENCE", f"{ambiguous} stated too vaguely to judge.", req)
+        return _review(rule, "LOW_CONFIDENCE", f"Stated too vaguely to judge: {_say(ambiguous)}.", req)
     if rule.check == "deterministic" or judge is None:
         return _result(rule, "pass", "Present, with a verified quote.", evidence=_evidence_of(req))
     evidence = _on_topic_evidence(rule, _evidence_of(req), chunks)
     out, failed = judge.judge(rule, evidence)
     if failed:
-        r = _review(rule, "LOW_CONFIDENCE", f"Model verdict not accepted ({', '.join(failed)}).", req)
+        r = _review(
+            rule,
+            "LOW_CONFIDENCE",
+            f"The model's verdict was not accepted: {'; '.join(_GATE[g] for g in failed)}.",
+            req,
+        )
         r.gates_failed = failed
         return r
     verdict = "pass" if out.answer == "meets" else "fail"
