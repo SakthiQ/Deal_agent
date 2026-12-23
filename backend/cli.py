@@ -224,5 +224,19 @@ def benchmark(
     console.print(f"written to {write_summary(rows, folder, runs[0].report.run.models['main'])}")
 
 
+@app.command("db-setup")
+def db_setup() -> None:
+    """Create the tables in Neon Postgres that keep reviews. Safe to run again."""
+    from backend.infrastructure.runs_db import create_tables
+
+    settings = get_settings()
+    url = settings.database_url_unpooled or settings.database_url
+    if not url:
+        console.print("[red]DATABASE_URL is not set. Run: npx neon@latest deploy[/red]")
+        raise typer.Exit(2)
+    create_tables(url.get_secret_value())
+    console.print("Tables ready: deal_runs, deal_run_steps, deal_decisions")
+
+
 if __name__ == "__main__":
     app()

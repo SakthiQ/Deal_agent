@@ -50,8 +50,29 @@ class Settings(BaseSettings):
     # Set by Vercel. Its functions keep no files or threads between requests, so a review cannot run there.
     on_vercel: bool = Field(default=False, alias="VERCEL")
 
+    # Optional, written by `neon deploy`. Without them reviews stay in runs/ and nobody signs in.
+    database_url: SecretStr | None = Field(default=None, alias="DATABASE_URL")
+    database_url_unpooled: SecretStr | None = Field(default=None, alias="DATABASE_URL_UNPOOLED")
+    neon_auth_base_url: str = Field(default="", alias="NEON_AUTH_BASE_URL")
+    neon_auth_jwks_url: str = Field(default="", alias="NEON_AUTH_JWKS_URL")
+    neon_realtime_url: str = Field(default="", alias="NEON_REALTIME_URL")
+    neon_realtime_secret: SecretStr | None = Field(default=None, alias="NEON_REALTIME_SECRET")
+
     runs_dir: Path = PROJECT_DIR / "runs"
     checkpoint_db: Path = PROJECT_DIR / "runs" / "checkpoints.sqlite"
+
+    @property
+    def auth_on(self) -> bool:
+        return bool(self.neon_auth_base_url and self.neon_auth_jwks_url)
+
+    @property
+    def store_on(self) -> bool:
+        """Reviews go to Postgres only when people sign in, because each one belongs to somebody."""
+        return bool(self.database_url and self.auth_on)
+
+    @property
+    def live_on(self) -> bool:
+        return bool(self.store_on and self.neon_realtime_url and self.neon_realtime_secret)
 
 
 def get_settings() -> Settings:

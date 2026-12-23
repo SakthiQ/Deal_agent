@@ -3,10 +3,12 @@ import { api, type PolicyRule } from "./api/client";
 import { Progress } from "./components/Progress";
 import { ReportView } from "./components/ReportView";
 import { RunPanel } from "./components/RunPanel";
+import { useAccount } from "./useAccount";
 import { useReview } from "./useReview";
 
 export function App() {
-  const { state, openSample, openRun, startRun } = useReview();
+  const { health, offline, account, signIn, signOut } = useAccount();
+  const { state, openSample, openRun, startRun } = useReview(health?.realtime_url);
   const [policy, setPolicy] = useState<PolicyRule[]>([]);
 
   useEffect(() => {
@@ -17,7 +19,17 @@ export function App() {
 
   return (
     <div className="shell">
-      <RunPanel busy={busy} onSample={openSample} onRun={openRun} onUpload={startRun} />
+      <RunPanel
+        health={health}
+        offline={offline}
+        account={account}
+        busy={busy}
+        onSignIn={signIn}
+        onSignOut={signOut}
+        onSample={openSample}
+        onRun={openRun}
+        onUpload={startRun}
+      />
       <main className="main" id="main">
         {state.phase === "idle" && (
           <section className="sheet welcome">

@@ -47,17 +47,21 @@ def load(folder: Path) -> dict[str, Decision]:
     return {k: Decision.model_validate(v) for k, v in json.loads(path.read_text("utf-8")).items()}
 
 
+def decided(old: Decision | None, escalation_id: str, given: DecisionInput) -> Decision:
+    """The new decision, carrying the one it replaces in its history."""
+    history = list(old.history) if old else []
+    if old:
+        history.append({"outcome": old.outcome, "note": old.note, "decided_at": old.decided_at})
+    return Decision(
+        escalation_id=escalation_id, outcome=given.outcome, note=given.note, history=history,
+        decided_at=datetime.now(UTC).isoformat(timespec="seconds"),
+    )  # fmt: skip
+
+
 def record(folder: Path, escalation_id: str, given: DecisionInput) -> Decision:
     with _lock:
         saved = load(folder)
-        old = saved.get(escalation_id)
-        history = list(old.history) if old else []
-        if old:
-            history.append({"outcome": old.outcome, "note": old.note, "decided_at": old.decided_at})
-        new = Decision(
-            escalation_id=escalation_id, outcome=given.outcome, note=given.note, history=history,
-            decided_at=datetime.now(UTC).isoformat(timespec="seconds"),
-        )  # fmt: skip
+        new = decided(saved.get(escalation_id), escalation_id, given)
         saved[escalation_id] = new
         tmp = folder / f"{FILE}.tmp"
         tmp.write_text(

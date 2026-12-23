@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, type Health, type SampleInfo } from "../api/client";
+import { api, type Health, type RunInfo, type SampleInfo } from "../api/client";
 import { NODES, NODE_LABELS } from "../lib/format";
+import type { Account } from "../useAccount";
+import { AccountPanel } from "./AccountPanel";
 
 interface Props {
+  health: Health | null;
+  offline: boolean;
+  account: Account;
+  onSignIn: (email: string, password: string, isNew: boolean) => Promise<void>;
+  onSignOut: () => Promise<void>;
   busy: boolean;
   onSample: (name: string) => void;
   onRun: (runId: string) => void;
@@ -15,21 +22,21 @@ const SAMPLE_TITLES: Record<string, string> = {
   public_edgar: "Halston term loan (SEC filing)",
 };
 
-export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [offline, setOffline] = useState(false);
+export function RunPanel({ health, offline, account, busy, onSignIn, onSignOut, onSample, onRun, onUpload }: Props) {
   const [samples, setSamples] = useState<SampleInfo[]>([]);
-  const [runs, setRuns] = useState<string[]>([]);
+  const [runs, setRuns] = useState<RunInfo[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [rules, setRules] = useState<File | null>(null);
   const [failInject, setFailInject] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    api.health().then(setHealth, () => setOffline(true));
     api.samples().then(setSamples, () => undefined);
-    api.listRuns().then((r) => setRuns(r.map((x) => x.run_id)), () => undefined);
   }, []);
+  const mayRun = account.status === "off" || account.status === "in";
+  useEffect(() => {
+    if (mayRun && !busy) api.listRuns().then(setRuns, () => undefined);
+  }, [mayRun, busy]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -52,6 +59,7 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
           "Connecting to the API…"
         )}
       </p>
+      <AccountPanel account={account} onSignIn={onSignIn} onSignOut={onSignOut} />
 
       <section aria-labelledby="samples-h">
         <h2 id="samples-h">Saved samples</h2>
@@ -71,6 +79,8 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
         <h2 id="upload-h">Review a new deal</h2>
         {health?.accepts_uploads === false ? (
           <p>This site shows saved reports only. To review your own deal, run the project on your computer.</p>
+        ) : health && !mayRun ? (
+          <p className="hint">Sign in to upload a deal.</p>
         ) : (
           <form onSubmit={submit} className="stack">
             <label className="field">
@@ -110,10 +120,11 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
         <section aria-labelledby="runs-h">
           <h2 id="runs-h">Recent runs</h2>
           <ul className="plain">
-            {runs.slice(0, 6).map((id) => (
+            {runs.slice(0, 6).map(({ run_id: id, state }) => (
               <li key={id}>
                 <button type="button" className="rail-item mono" disabled={busy} onClick={() => onRun(id)}>
                   {id}
+                  {state === "running" && <span className="hint">Still running</span>}
                 </button>
               </li>
             ))}

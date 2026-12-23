@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from backend.config import DEFAULT_POLICY, Settings
 from backend.domain.models import InputsMeta, Report
@@ -28,6 +30,7 @@ def review_file(
     settings: Settings,
     policy_path: Path = DEFAULT_POLICY,
     fail_inject: str | None = None,
+    on_step: Callable[[dict[str, Any]], None] | None = None,
 ) -> Report:
     """Blocking. Writes report.json, audit_log.jsonl, rules.yaml and checkpoints.sqlite into `folder`.
 
@@ -51,7 +54,7 @@ def review_file(
     ctx = Context(
         llm=make_llm(settings, meter), policy=policy, run_id=run_id, meter=meter,
         second_read=settings.second_read, out_dir=folder, fail_inject=fail_inject,
-        audit=AuditLog(folder / "audit_log.jsonl", meter),
+        audit=AuditLog(folder / "audit_log.jsonl", meter, on_step),
     )  # fmt: skip
     with open_saver(folder / "checkpoints.sqlite") as saver:
         report = run_graph(ctx, inputs, saver, resume=doc is None)
