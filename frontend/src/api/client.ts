@@ -4,6 +4,7 @@ export interface Health {
   status: string;
   provider: string;
   model: string;
+  accepts_uploads: boolean;
 }
 export interface SampleInfo {
   name: string;
@@ -61,7 +62,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, init);
   } catch {
-    throw new ApiError("Can't reach the API. Start it with: uv run uvicorn backend.main:app --port 8000", 0);
+    throw new ApiError("Can't reach the API. If you run it yourself, start it with: uv run uvicorn backend.main:app --port 8000", 0);
   }
   if (!res.ok) {
     let detail = `Request failed (${res.status}).`;

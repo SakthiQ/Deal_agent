@@ -58,10 +58,11 @@ def _audit(folder: Path) -> list[dict[str, Any]]:
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
+def health() -> dict[str, Any]:
     s = get_settings()
     models = {"gemini": s.gemini_model, "groq": s.groq_model, "openrouter": s.openrouter_model}
-    return {"status": "ok", "provider": s.provider, "model": models.get(s.provider, s.main_model)}
+    model = models.get(s.provider, s.main_model)
+    return {"status": "ok", "provider": s.provider, "model": model, "accepts_uploads": not s.on_vercel}
 
 
 @app.get("/api/samples")
@@ -129,6 +130,10 @@ def _new_run(doc: Path) -> tuple[str, Path]:
 def start_run(
     file: UploadFile = File(...), rules: UploadFile | None = File(None), fail_inject: str = Form("")
 ) -> dict[str, str]:
+    if get_settings().on_vercel:
+        raise HTTPException(
+            503, "This site shows saved reports only. Run the project locally to review a deal."
+        )
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in ALLOWED:
         raise HTTPException(400, f"Upload a {', '.join(sorted(ALLOWED))} file.")

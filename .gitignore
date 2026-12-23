@@ -22,3 +22,6 @@ samples/*/_last_run_*.json
 frontend/node_modules/
 frontend/dist/
 *.tsbuildinfo
+
+# Vercel
+.vercel/
