@@ -1,9 +1,0 @@
-# Loom script (5-7 minutes)
-
-1. **Problem and choice (0:30).** Credit deal review is slow and hard to audit. I chose commercial loan agreements. The brief's rule: only public or synthetic data. Mine: two invented deals and one SEC filing.
-2. **Architecture (1:30).** Show the README diagram. Seven agents; they never call each other, they pass typed messages. Two bounded loops: A3 sends bad quotes back to A2 (max 2); A4 asks A2 for missing evidence (1 round). Point out what is code and what is the model.
-3. **Normal case live (1:30).** `deal-review run --doc samples/normal_northwind/deal.pdf`. Show the rule table: one real fail (60 days vs 45). Open a finding and show the quote and its page.
-4. **Edge case (1:30).** Harbor Point. Show: margin conflict goes to review; no guarantor on an SPV fails with *evidence of absence* (sections searched, keywords scanned) and forces `decline`; open `agent_messages` to show the EvidenceRequest/Reply pair.
-5. **Failure (0:45).** `--fail-inject compliance`. The run finishes `partial`, every rule `AGENT_FAILURE`, escalations tier 1. Show the audit log lines. Mention `--resume`.
-6. **A person decides (0:30).** In the web app open the Review queue on a run, clear one item (it asks for a reason) and show that the decision is saved beside the report, which does not change.
-7. **Real document and trade-offs (1:00).** Open the saved Halston report. This real SEC filing first scored 4 of 12 rules. Tracing it found real bugs: quotes attached to the wrong term, a value longer than any quote allowed, and a token limit I was not pacing for. It now scores 9 to 10 of 12 with nothing wrongly passed, and one rule (CR-06) still fails when it should pass: say so. Be honest: it is a small free model, the numbers are few runs, and the fixes were found on these same documents, so a new filing may do worse. Not done: OCR, sign-in for reviewers, a check that a quote means what it is cited for.
