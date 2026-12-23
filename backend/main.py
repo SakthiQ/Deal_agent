@@ -25,7 +25,7 @@ from backend import decisions
 from backend.config import DEFAULT_POLICY, PROJECT_DIR, get_settings
 from backend.domain.policy import PolicyError, load_policy
 from backend.orchestration.graph import NODES
-from backend.orchestration.service import prepare_run, review_file
+from backend.orchestration.service import RULES_COPY, prepare_run, review_file
 
 ALLOWED = {".pdf", ".docx", ".md"}
 MAX_BYTES = 20 * 1024 * 1024
@@ -154,7 +154,7 @@ def start_run(
         doc = folder / f"input{suffix}"
         tmp.replace(doc)
         if rules_data:
-            policy_path = folder / "rules.yaml"
+            policy_path = folder / RULES_COPY
             tmp_rules.replace(policy_path)
     finally:
         tmp.unlink(missing_ok=True)

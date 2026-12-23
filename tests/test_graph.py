@@ -190,3 +190,18 @@ def test_the_first_extraction_ends_with_one_recovery_call_for_needed_terms_left_
     run(tmp_path, llm)
     assert llm.calls.count("extract.recover") == 1  # one call, not one per term or per group
     assert llm.calls.index("extract.recover") > llm.calls.index("extract.G6")  # after the full pass
+
+
+def test_a_resumed_run_keeps_the_rule_set_it_started_with(tmp_path, monkeypatch) -> None:
+    import backend.orchestration.service as service
+    from backend.config import Settings
+
+    text = DEFAULT_POLICY.read_text("utf-8").replace('version: "1.0"', 'version: "7.7"')
+    mine = tmp_path / "mine.yaml"
+    mine.write_text(text, encoding="utf-8")
+    llm = Scripted(crash_on="extract.evidence")
+    monkeypatch.setattr(service, "make_llm", lambda settings, meter: llm)
+    with pytest.raises(Crash):
+        service.review_file(HP, tmp_path / "run", "r1", Settings(_env_file=None), mine)
+    report = service.review_file(None, tmp_path / "run", "r1", Settings(_env_file=None))  # no rules named
+    assert report.run.rule_set["version"] == "7.7" and report.run.status == "complete"
