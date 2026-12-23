@@ -7,7 +7,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 function mockApi(overrides: Record<string, () => Response> = {}) {
   const routes: Record<string, () => Response> = {
-    "/api/health": () => json({ status: "ok", provider: "gemini", model: "test-model" }),
+    "/api/health": () => json({ status: "ok", provider: "gemini", model: "test-model", accepts_uploads: true }),
     "/api/samples": () => json([{ name: "edge_harborpoint", has_report: true }]),
     "/api/policy": () =>
       json(fixture.compliance_matrix.map((r) => ({ id: r.rule_id, title: `Title of ${r.rule_id}`, category: "x", severity_if_fail: "high" }))),
@@ -57,6 +57,14 @@ describe("App", () => {
     rules.focus();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: /Risks/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("offers no upload form where the API cannot run a review", async () => {
+    mockApi({ "/api/health": () => json({ status: "ok", provider: "gemini", model: "m", accepts_uploads: false }) });
+    render(<App />);
+    expect(await screen.findByText(/run the project on your computer/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start review" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Harbor Point/i })).toBeEnabled();
   });
 
   it("says so when the API is offline", async () => {

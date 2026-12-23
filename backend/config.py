@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     cache_enabled: bool = Field(default=False, alias="DEAL_CACHE_ENABLED")
     second_read: bool = True  # second read of model-judged rules with evidence reversed
 
+    # Set by Vercel. Its functions keep no files or threads between requests, so a review cannot run there.
+    on_vercel: bool = Field(default=False, alias="VERCEL")
+
     runs_dir: Path = PROJECT_DIR / "runs"
     checkpoint_db: Path = PROJECT_DIR / "runs" / "checkpoints.sqlite"
 

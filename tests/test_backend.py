@@ -28,6 +28,16 @@ def test_health_and_samples(client) -> None:
     assert client.get("/api/samples/nope/report").status_code == 404
 
 
+def test_on_vercel_reports_open_but_no_review_starts(client, tmp_path, monkeypatch) -> None:
+    assert client.get("/api/health").json()["accepts_uploads"] is True
+    monkeypatch.setenv("VERCEL", "1")
+    assert client.get("/api/health").json()["accepts_uploads"] is False
+    assert client.get("/api/samples/edge_harborpoint/report").status_code == 200
+    r = client.post("/api/runs", files={"file": ("x.md", b"abc")})
+    assert r.status_code == 503 and "saved reports only" in r.json()["detail"]
+    assert not list(tmp_path.iterdir())  # its disk is not ours to write to
+
+
 def test_frontend_is_served_or_explains_the_build_step(client) -> None:
     r = client.get("/")
     assert r.status_code == 200

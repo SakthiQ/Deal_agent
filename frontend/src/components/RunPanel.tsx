@@ -42,6 +42,8 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
       <p className="status" role="status">
         {offline ? (
           <span className="status-bad">API offline</span>
+        ) : health?.accepts_uploads === false ? (
+          "Saved reports only"
         ) : health ? (
           <>
             Model: <strong>{health.model}</strong> ({health.provider})
@@ -67,37 +69,41 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
 
       <section aria-labelledby="upload-h">
         <h2 id="upload-h">Review a new deal</h2>
-        <form onSubmit={submit} className="stack">
-          <label className="field">
-            <span>Deal document (PDF, Word or Markdown)</span>
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".pdf,.docx,.md"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-          </label>
-          <label className="field">
-            <span>Rule set (YAML)</span>
-            <input type="file" accept=".yaml,.yml" onChange={(e) => setRules(e.target.files?.[0] ?? null)} />
-            <span className="hint">Leave empty to use the built-in 12-rule credit policy.</span>
-          </label>
-          <label className="field">
-            <span>Break one agent on purpose</span>
-            <select value={failInject} onChange={(e) => setFailInject(e.target.value)}>
-              <option value="">None</option>
-              {NODES.map((n) => (
-                <option key={n} value={n}>
-                  {NODE_LABELS[n]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className="primary" disabled={!file || busy}>
-            Start review
-          </button>
-          <p className="hint">Use synthetic or public documents only. A run makes about 20 free-tier model calls.</p>
-        </form>
+        {health?.accepts_uploads === false ? (
+          <p>This site shows saved reports only. To review your own deal, run the project on your computer.</p>
+        ) : (
+          <form onSubmit={submit} className="stack">
+            <label className="field">
+              <span>Deal document (PDF, Word or Markdown)</span>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".pdf,.docx,.md"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+            <label className="field">
+              <span>Rule set (YAML)</span>
+              <input type="file" accept=".yaml,.yml" onChange={(e) => setRules(e.target.files?.[0] ?? null)} />
+              <span className="hint">Leave empty to use the built-in 12-rule credit policy.</span>
+            </label>
+            <label className="field">
+              <span>Break one agent on purpose</span>
+              <select value={failInject} onChange={(e) => setFailInject(e.target.value)}>
+                <option value="">None</option>
+                {NODES.map((n) => (
+                  <option key={n} value={n}>
+                    {NODE_LABELS[n]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="primary" disabled={!file || busy}>
+              Start review
+            </button>
+            <p className="hint">Use synthetic or public documents only. A run makes about 20 free-tier model calls.</p>
+          </form>
+        )}
       </section>
 
       {runs.length > 0 && (
