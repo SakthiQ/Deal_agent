@@ -1,0 +1,7 @@
+{"ts": "2026-12-23T12:18:30", "run_id": "20261223-064830-5466ed", "node": "ingestion", "mode": "ingest", "status": "ok", "error": null, "seconds": 0.186, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-23T12:20:20", "run_id": "20261223-064830-5466ed", "node": "extraction", "mode": "full", "status": "ok", "error": null, "seconds": 109.985, "llm_calls": 7, "input_tokens": 68220, "output_tokens": 7476}
+{"ts": "2026-12-23T12:20:21", "run_id": "20261223-064830-5466ed", "node": "verification", "mode": "pass1", "status": "ok", "error": null, "seconds": 0.026, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-23T12:21:47", "run_id": "20261223-064830-5466ed", "node": "compliance", "mode": "evaluate", "status": "ok", "error": null, "seconds": 86.186, "llm_calls": 8, "input_tokens": 3732, "output_tokens": 1600}
+{"ts": "2026-12-23T12:21:56", "run_id": "20261223-064830-5466ed", "node": "risk_summary", "mode": "", "status": "ok", "error": null, "seconds": 9.213, "llm_calls": 1, "input_tokens": 5070, "output_tokens": 654}
+{"ts": "2026-12-23T12:21:56", "run_id": "20261223-064830-5466ed", "node": "escalation", "mode": "", "status": "ok", "error": null, "seconds": 0.0, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
+{"ts": "2026-12-23T12:21:56", "run_id": "20261223-064830-5466ed", "node": "assembly", "mode": "", "status": "ok", "error": null, "seconds": 0.021, "llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
