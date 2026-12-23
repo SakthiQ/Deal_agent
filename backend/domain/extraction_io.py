@@ -49,7 +49,12 @@ class ExtractionOutput(_IO):
     terms: list[ModelTerm]
 
 
-class EvidenceOutput(_IO):
+class RuleEvidence(_IO):
+    rule_id: str = Field(description="The rule id exactly as listed in the prompt, e.g. CR-01.")
     result: Literal["found", "absent"]
     terms: list[ModelTerm] = []
     sections_searched: list[str] = []
+
+
+class EvidenceBatch(_IO):
+    answers: list[RuleEvidence]

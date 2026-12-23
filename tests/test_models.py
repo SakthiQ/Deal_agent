@@ -1,5 +1,7 @@
 """Models, messages, reducers and the term list behave as the architecture says."""
 
+import re
+
 import pytest
 from pydantic import ValidationError
 
@@ -137,7 +139,7 @@ def test_gold_label_example_from_the_spec_validates() -> None:
 @pytest.mark.parametrize("name", PROMPT_NAMES)
 def test_prompts_load_and_keep_the_data_boundary(name: str) -> None:
     version, body = load_prompt(name)
-    assert version == "v1"
+    assert re.fullmatch(r"v\d+", version)
     assert "<!--" not in body
     if name.startswith("extraction"):
         assert "<document>" in body

@@ -20,6 +20,7 @@ from agents.verification import term_is_verified, verify_terms
 from backend.domain.models import (
     MAX_QUOTE_CHARS,
     AbsenceEvidence,
+    AgentError,
     AgentMessage,
     Chunk,
     Evidence,
@@ -195,6 +196,7 @@ def _evidence_of(terms: list[ExtractedTerm]) -> list[Evidence]:
 def _result(rule: PolicyRule, verdict: str, rationale: str, **kw: Any) -> RuleResult:
     return RuleResult(
         rule_id=rule.id,
+        title=rule.title,
         rule_type=rule.type,
         verdict=verdict,  # type: ignore[arg-type]
         method="deterministic" if rule.check == "deterministic" else "llm",
@@ -313,7 +315,7 @@ def evaluate_rule(
         reply = replies.get(rule.id)
         if reply is None:
             return _review(
-                rule, "MISSING_REQUIRED", f"{missing} not found and no evidence round was run.", req
+                rule, "MISSING_REQUIRED", f"{missing} not found, and the evidence search gave no answer.", req
             )
         sections = reply.typed_payload().sections_searched  # type: ignore[attr-defined]
         hits = keyword_scan(rule, chunks)
@@ -356,6 +358,21 @@ def evaluate_policy(
     chunks: list[Chunk],
     replies: list[AgentMessage],
     judge: ClauseJudge | None,
+    errors: list[AgentError] | None = None,
 ) -> list[RuleResult]:
+    """One result per rule. A rule whose check fails goes to a person; the other rules are unaffected."""
     by_rule = {r.subject_ref: r for r in replies}
-    return [evaluate_rule(rule, terms, chunks, by_rule, judge) for rule in policy.rules]
+    out: list[RuleResult] = []
+    for rule in policy.rules:
+        try:
+            out.append(evaluate_rule(rule, terms, chunks, by_rule, judge))
+        except Exception as exc:  # noqa: BLE001 - recorded in errors, and the rule goes to review
+            why = f"{type(exc).__name__}: {str(exc)[:200]}"
+            out.append(_review(rule, "AGENT_FAILURE", f"The check could not be completed ({why}).", []))
+            if errors is not None:
+                errors.append(
+                    AgentError(
+                        node=f"compliance.{rule.id}", error_type=type(exc).__name__, message=str(exc)[:500]
+                    )
+                )
+    return out

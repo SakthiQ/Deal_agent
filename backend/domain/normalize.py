@@ -142,7 +142,20 @@ def _date(text: str) -> list[str]:
         if month:
             with contextlib.suppress(ValueError):
                 out.append(date(int(m[3]), month, int(m[2])).isoformat())
+    for m in re.finditer(
+        r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?([A-Za-z]+),?\s+(\d{4})", text
+    ):  # "19 October 2023", "19th day of October, 2023"
+        month = _MONTHS.get(m[2].lower())
+        if month:
+            with contextlib.suppress(ValueError):
+                out.append(date(int(m[3]), month, int(m[1])).isoformat())
     return out
+
+
+_LEGAL_FORM = re.compile(
+    r"limited liability compan|\bl\.?l\.?c\b|\bcorporation\b|\binc\b|\bpartnership\b|\bl\.?p\b|\bcompany\b",
+    re.I,
+)
 
 
 def _enum(text: str, spec: TermSpec) -> list[str]:
@@ -153,6 +166,10 @@ def _enum(text: str, spec: TermSpec) -> list[str]:
         return ["spv"] if "spv" in spec.enum_values else []
     if any(w in t for w in ("operating company", "operating business", "operating entity")):
         return ["operating_company"] if "operating_company" in spec.enum_values else []
+    # "a Delaware limited liability company" is a legal form, not a kind of business. Reading it as "other"
+    # would switch off a rule that applies only to an SPV, so it is left unreadable and goes to a person.
+    if _LEGAL_FORM.search(t):
+        return []
     return ["other"] if "other" in spec.enum_values and t.strip() else []
 
 
@@ -181,6 +198,25 @@ def normalize(spec: TermSpec, value_text: str | None) -> Normalized:
     if t in {"duration", "duration_days"}:
         readings = [int(r) if float(r).is_integer() else r for r in readings]
     return Normalized(readings[0] if readings else None, readings)
+
+
+_UNIT_AFTER = re.compile(
+    r"\s*(?:calendar\s+)?(?:days?|months?|years?|%|percent|basis points|x\b|to 1(?:\.0+)?)", re.I
+)
+
+
+def with_unit(spec: TermSpec, value_text: str, quote: str) -> str:
+    """'ninety (90)' quoted from 'within ninety (90) days after' -> 'ninety (90) days'.
+
+    Only words that follow the value in the quote are added, so the result is still the document's text.
+    """
+    if normalize(spec, value_text).ok:
+        return value_text
+    q, v = normalize_text_for_match(quote), normalize_text_for_match(value_text)
+    at = q.lower().find(v.lower())
+    unit = _UNIT_AFTER.match(q, at + len(v)) if v and at >= 0 else None
+    longer = q[at : unit.end()] if unit else value_text
+    return longer if normalize(spec, longer).ok else value_text
 
 
 def normalize_text_for_match(text: str) -> str:

@@ -36,9 +36,11 @@ export type Verified = boolean;
 export type ValueInQuote = boolean;
 export type FoundInChunk = string | null;
 export type ValueText2 = string | null;
+export type LocatedByCode = boolean;
 export type Evidence = Evidence1[];
 export type ExtractedTerms = ExtractedTerm[];
 export type RuleId = string;
+export type Title = string;
 export type RuleType = "threshold" | "presence";
 export type Verdict = "pass" | "fail" | "needs_human_review";
 export type Method = "deterministic" | "llm";
@@ -61,7 +63,7 @@ export type KeywordsScanned = string[];
 export type ChunksScanned = number;
 export type ComplianceMatrix = RuleResult[];
 export type RiskId = string;
-export type Title = string;
+export type Title1 = string;
 export type Category = "financial" | "legal" | "operational" | "compliance";
 export type Description = string;
 export type Severity = number;
@@ -91,6 +93,7 @@ export type N = number;
 export type Action = string;
 export type OwnerRole1 = string;
 export type FollowUps = FollowUp[];
+export type UnsupportedFigures = string[];
 export type EscalationId = string;
 export type Tier = number;
 export type ReasonCode =
@@ -194,9 +197,11 @@ export interface Evidence1 {
   value_in_quote?: ValueInQuote;
   found_in_chunk?: FoundInChunk;
   value_text?: ValueText2;
+  located_by_code?: LocatedByCode;
 }
 export interface RuleResult {
   rule_id: RuleId;
+  title?: Title;
   rule_type: RuleType;
   verdict: Verdict;
   method: Method;
@@ -214,7 +219,7 @@ export interface AbsenceEvidence {
 }
 export interface RiskItem {
   risk_id: RiskId;
-  title: Title;
+  title: Title1;
   category: Category;
   description?: Description;
   severity: Severity;
@@ -243,6 +248,7 @@ export interface ExecutiveSummary {
   compliance_tally?: ComplianceTally;
   top_risks?: TopRisks;
   follow_ups?: FollowUps;
+  unsupported_figures?: UnsupportedFigures;
 }
 export interface ComplianceTally {
   [k: string]: number;

@@ -9,15 +9,18 @@ from pydantic import BaseModel
 from agents.extraction import ExtractionAgent, derive_tenor, render_chunks
 from agents.ingestion import ingest
 from agents.verification import term_is_verified, verify_terms
+from backend.config import DEFAULT_POLICY
 from backend.domain.extraction_io import (
-    EvidenceOutput,
+    EvidenceBatch,
     ExtractionOutput,
     ModelEvidence,
     ModelStep,
     ModelTerm,
+    RuleEvidence,
 )
 from backend.domain.models import AgentMessage, ExtractedTerm
 from backend.domain.normalize import normalize
+from backend.domain.policy import load_policy
 from backend.domain.taxonomy import TERMS, TERMS_BY_KEY
 from backend.orchestration.extract_verify import extract_and_verify
 
@@ -61,6 +64,8 @@ def good_answer(chunks, bad_margin_quote=False):
     margin_q = quote(chunks, "p06-s3.1-c(a)", "two hundred seventy-five basis points (2.75%)")
     if bad_margin_quote:
         margin_q = margin_q.replace("two hundred", "two hundered")  # one letter wrong
+    # the same typo in the value, so code cannot find the clause itself and the retry loop has to run
+    margin_v = ("two hundered" if bad_margin_quote else "two hundred") + " seventy-five basis points (2.75%)"
 
     def answer(purpose: str, prompt: str):
         if purpose == "extract.G3":
@@ -68,7 +73,7 @@ def good_answer(chunks, bad_margin_quote=False):
                 terms=[
                     mt(
                         "margin",
-                        value="two hundred seventy-five basis points (2.75%)",
+                        value=margin_v,
                         ev=[("p06-s3.1-c(a)", margin_q)],
                     ),
                     mt(
@@ -260,6 +265,14 @@ def test_retry_loop_fixes_a_bad_quote_with_one_targeted_retry(nw) -> None:
     assert margin.evidence[0].verified
 
 
+def test_a_typo_in_the_quote_alone_is_repaired_without_a_retry(nw) -> None:
+    value = "two hundred seventy-five basis points (2.75%)"
+    typo = quote(nw, "p06-s3.1-c(a)", value).replace("two hundred", "two hundered")
+    t = _build(nw, mt("margin", value=value, ev=[("p06-s3.1-c(a)", typo)]))
+    checked, msgs = verify_terms([t], nw, 1, 1)
+    assert not msgs and term_is_verified(checked[0]) and checked[0].evidence[0].located_by_code
+
+
 def test_retry_loop_stops_after_two_retries_and_flags_the_term(nw) -> None:
     always_bad = good_answer(nw, bad_margin_quote=True)
 
@@ -270,7 +283,7 @@ def test_retry_loop_stops_after_two_retries_and_flags_the_term(nw) -> None:
                 terms=[
                     mt(
                         "margin",
-                        value="two hundred seventy-five basis points (2.75%)",
+                        value="two hundered seventy-five basis points (2.75%)",
                         ev=[("p06-s3.1-c(a)", "invented words that are not in the agreement")],
                     )
                 ]
@@ -320,8 +333,10 @@ def test_evidence_mode_returns_absent_with_sections_and_never_found_without_term
         subject_ref="CR-11",
         payload={"rule_id": "CR-11", "need": ["guarantor"]},
     )
-    llm = ScriptedLLM(lambda p, pr: EvidenceOutput(result="found", terms=[mt("guarantor", status="missing")]))
-    reply = ExtractionAgent(llm, nw).answer_evidence(req, "Guarantor named", "a guarantor exists")
+    answer = RuleEvidence(rule_id="CR-11", result="found", terms=[mt("guarantor", status="missing")])
+    llm = ScriptedLLM(lambda p, pr: EvidenceBatch(answers=[answer]))
+    rules = {r.id: r for r in load_policy(DEFAULT_POLICY).rules}
+    [reply] = ExtractionAgent(llm, nw).answer_evidence([(req, rules["CR-11"])])
     assert reply.kind == "EvidenceReply" and reply.in_reply_to == "M-01"
     p = reply.typed_payload()
     assert p.result == "absent" and p.sections_searched  # falls back to the document's real headings
@@ -460,11 +475,16 @@ def test_a_json_answer_in_a_code_fence_is_recovered_but_junk_is_not() -> None:
     from backend.infrastructure.llm import _recover
 
     good = SimpleNamespace(
-        content=[{"type": "text", "text": '```json\n{"result": "absent", "sections_searched": ["1.1"]}\n```'}]
+        content=[
+            {
+                "type": "text",
+                "text": '```json\n{"rule_id": "CR-11", "result": "absent", "sections_searched": ["1.1"]}\n```',
+            }
+        ]
     )
-    assert _recover(good, EvidenceOutput).result == "absent"
-    assert _recover(SimpleNamespace(content="not json at all"), EvidenceOutput) is None
-    assert _recover(SimpleNamespace(content='{"result": "maybe"}'), EvidenceOutput) is None
+    assert _recover(good, RuleEvidence).result == "absent"
+    assert _recover(SimpleNamespace(content="not json at all"), RuleEvidence) is None
+    assert _recover(SimpleNamespace(content='{"result": "maybe"}'), RuleEvidence) is None
 
 
 def test_provider_selection_and_missing_keys() -> None:

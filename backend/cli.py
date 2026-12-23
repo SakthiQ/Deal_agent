@@ -12,7 +12,7 @@ from rich.table import Table
 
 from agents.prompts import PROMPT_NAMES, load_prompt
 from backend.config import DEFAULT_POLICY, PROJECT_DIR, get_settings
-from backend.domain.models import GoldCase, InputsMeta, Report
+from backend.domain.models import GoldCase, Report
 from backend.domain.policy import load_policy, names_in
 from backend.domain.taxonomy import GROUP_NAMES, TERMS
 from backend.orchestration.graph import NODES
@@ -95,50 +95,32 @@ def run(
     resume: str | None = typer.Option(None, "--resume", help="Resume a killed run by its run_id."),
 ) -> None:
     """Review one agreement against a policy; writes report.json, audit_log.jsonl and checkpoints."""
-    import hashlib
+    from backend.domain.policy import PolicyError
+    from backend.infrastructure.llm import LLMError
+    from backend.orchestration.service import prepare_run, review_file
 
-    from backend.infrastructure.llm import LLMError, UsageMeter, make_llm
-    from backend.orchestration.audit import AuditLog
-    from backend.orchestration.graph import Context, new_run_id, open_saver, run_graph
+    def stop(message: str, code: int = 2) -> typer.Exit:
+        console.print(f"[red]{message}[/red]")
+        return typer.Exit(code)
 
     settings = get_settings()
     if fail_inject and fail_inject not in NODES:
-        console.print(f"[red]--fail-inject must be one of: {', '.join(NODES)}[/red]")
-        raise typer.Exit(2)
-    if not resume and not doc:
-        console.print("[red]Give --doc, or --resume <run_id>.[/red]")
-        raise typer.Exit(2)
-    policy = load_policy(rules)  # a bad policy fails here, before any model call
-    meter = UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
-    inputs = None
+        raise stop(f"--fail-inject must be one of: {', '.join(NODES)}")
     if resume:
-        run_id = resume
-        folder = out or settings.runs_dir / run_id
+        run_id, folder = resume, out or settings.runs_dir / resume
         if not (folder / "checkpoints.sqlite").exists():
-            console.print(f"[red]No checkpoints for {run_id} in {folder}.[/red]")
-            raise typer.Exit(2)
+            raise stop(f"No checkpoints for {run_id} in {folder}.")
+    elif doc is None:
+        raise stop("Give --doc, or --resume <run_id>.")
+    elif not doc.exists():
+        raise stop(f"{doc} not found.")
     else:
-        assert doc is not None
-        if not doc.exists():
-            console.print(f"[red]{doc} not found.[/red]")
-            raise typer.Exit(2)
-        sha = hashlib.sha256(doc.read_bytes()).hexdigest()
-        run_id = new_run_id(sha)
-        folder = out or settings.runs_dir / run_id
-        inputs = InputsMeta(file=str(doc), sha256=sha, policy_file=str(rules), policy_version=policy.version)
-    folder.mkdir(parents=True, exist_ok=True)
-    ctx = Context(
-        llm=make_llm(settings, meter), policy=policy, run_id=run_id, meter=meter,
-        second_read=settings.second_read, out_dir=folder, fail_inject=fail_inject,
-        audit=AuditLog(folder / "audit_log.jsonl", meter),
-    )  # fmt: skip
+        run_id, folder = prepare_run(doc, settings.runs_dir)
+        folder = out or folder
     try:
-        with open_saver(folder / "checkpoints.sqlite") as saver:
-            report = run_graph(ctx, inputs, saver, resume=bool(resume))
-    except LLMError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(1) from exc
-    (folder / "report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+        report = review_file(None if resume else doc, folder, run_id, settings, rules, fail_inject)
+    except (LLMError, PolicyError, OSError) as exc:
+        raise stop(str(exc), 1) from exc
     console.print(f"run {report.run.run_id}: [bold]{report.run.status}[/bold]")
     for err in report.errors:
         console.print(f"[yellow]{err.node} failed: {err.error_type}: {err.message[:120]}[/yellow]")
@@ -189,6 +171,48 @@ def eval_cmd(
     )
     u = rep.run.usage
     console.print(f"usage: {u.llm_calls} calls, {u.input_tokens:,} in, {u.output_tokens:,} out")
+
+
+@app.command()
+def benchmark(
+    case: list[str] = typer.Option(
+        [], "--case", help="A folder under samples/. Default: every labelled one."
+    ),
+    repeat: int = typer.Option(1, "--repeat", min=1, max=10, help="Runs per case, to see how stable it is."),
+    out: Path | None = typer.Option(None, "--out", help="Folder for the reports and benchmark.json."),
+) -> None:
+    """Run the labelled samples side by side and score them. Uses model quota: about 20 calls a run."""
+    from backend.benchmark import labelled_cases, run_cases, summarise, write_summary
+
+    settings = get_settings()
+    cases = case or labelled_cases()
+    unknown = sorted(set(cases) - set(labelled_cases()))
+    if unknown:
+        console.print(f"[red]No labelled sample called {unknown}. There are: {labelled_cases()}[/red]")
+        raise typer.Exit(2)
+    if settings.cache_enabled:
+        console.print("[red]Turn DEAL_CACHE_ENABLED off first: cached answers measure nothing.[/red]")
+        raise typer.Exit(2)
+    folder = out or settings.runs_dir / "benchmark"
+    folder.mkdir(parents=True, exist_ok=True)
+    runs = run_cases(cases, repeat, folder, settings)
+    rows = summarise(runs)
+    table = Table(
+        "case", "rules right", "term recall", "recommendation", "wrongly passed", "unstable", "calls"
+    )
+    for r in rows:
+        table.add_row(
+            r["case"], ", ".join(f"{n}/{r['rules_total']}" for n in r["rules_right"]),
+            ", ".join(f"{x:.0%}" for x in r["recall"]), f"{r['recommendation_right']}/{r['runs']} right",
+            str(sum(len(u) for u in r["unsafe"])), ", ".join(r["unstable_rules"]) or "none",
+            str(r["mean_calls"]),
+        )  # fmt: skip
+    console.print(table)
+    for r in rows:
+        for n, wrong in enumerate(r["mismatches"], start=1):
+            for w in wrong:
+                console.print(f"{r['case']} run {n}: {w}")
+    console.print(f"written to {write_summary(rows, folder, runs[0].report.run.models['main'])}")
 
 
 if __name__ == "__main__":

@@ -11,17 +11,26 @@ import re
 from calendar import monthrange
 from datetime import date
 
+from agents.grounding import ground
 from agents.prompts import load_prompt
-from backend.domain.extraction_io import EvidenceOutput, ExtractionOutput, ModelEvidence, ModelTerm
+from backend.domain.extraction_io import (
+    EvidenceBatch,
+    ExtractionOutput,
+    ModelEvidence,
+    ModelTerm,
+    RuleEvidence,
+)
 from backend.domain.models import (
     MAX_QUOTE_CHARS,
+    AgentError,
     AgentMessage,
     Chunk,
     Evidence,
     ExtractedTerm,
+    PolicyRule,
     ScheduleStep,
 )
-from backend.domain.normalize import normalize, normalize_text_for_match
+from backend.domain.normalize import normalize, normalize_text_for_match, with_unit
 from backend.domain.taxonomy import GROUP_NAMES, TERMS, TERMS_BY_KEY, TermSpec
 from backend.infrastructure.llm import StructuredLLM
 
@@ -50,7 +59,8 @@ def _fill(template: str, **values: str) -> str:
 
 
 def _trim_quote(q: str) -> str:
-    q = q.strip()
+    # "...the words" and "one part ... another part": keep the longest run that can be word for word
+    q = max((p.strip() for p in re.split(r"\s*(?:\.{3,}|\u2026)\s*", q)), key=len)
     return q if len(q) <= MAX_QUOTE_CHARS else q[:MAX_QUOTE_CHARS].rsplit(" ", 1)[0]
 
 
@@ -65,7 +75,7 @@ def build_terms(
         if mt is None:
             out.append(ExtractedTerm(term_id=spec.term_id, name=spec.key, group=spec.group, status="missing"))  # type: ignore[arg-type]
             continue
-        out.append(_build_one(mt, spec, chunks))
+        out.append(ground(_build_one(mt, spec, chunks), list(chunks.values())))
     return out
 
 
@@ -108,6 +118,11 @@ def _evidence(me: ModelEvidence, chunks: dict[str, Chunk], term_value: str | Non
 
 
 def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> ExtractedTerm:
+    if mt.value_text and spec.type == "text" and len(mt.value_text) > MAX_QUOTE_CHARS:
+        # a value longer than the longest quote allowed could never be shown to be in its quote
+        mt = mt.model_copy(update={"value_text": _trim_quote(mt.value_text)})
+    if mt.value_text and mt.evidence and spec.type not in ("clause", "text", "party", "enum"):
+        mt = mt.model_copy(update={"value_text": with_unit(spec, mt.value_text, mt.evidence[0].quote)})
     evidence = [e for e in (_evidence(me, chunks, mt.value_text) for me in mt.evidence) if e]
     status = mt.status
     term = ExtractedTerm(
@@ -161,10 +176,17 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
 
 
 def derive_tenor(terms: list[ExtractedTerm]) -> list[ExtractedTerm]:
-    """If tenor_months is missing but both dates are found, work it out in code and mark it derived."""
+    """If the tenor is not stated but both dates are found, work it out in code and mark it derived.
+
+    "60 months" that no quote contains is the model's own arithmetic: code's replaces it.
+    """
     by_key = {t.key: t for t in terms}
     tenor, eff, mat = by_key.get("tenor_months"), by_key.get("effective_date"), by_key.get("maturity_date")
-    if not tenor or tenor.status != "missing" or not eff or not mat:
+    if not tenor or not eff or not mat or tenor.derived:
+        return terms
+    needle = normalize_text_for_match(tenor.value_text or "").lower()
+    stated = any(needle and needle in normalize_text_for_match(e.quote).lower() for e in tenor.evidence)
+    if tenor.status not in ("missing", "found") or (tenor.status == "found" and stated):
         return terms
     if eff.status != "found" or mat.status != "found" or not eff.evidence or not mat.evidence:
         return terms
@@ -194,6 +216,7 @@ class ExtractionAgent:
         self.chunks = chunks
         self.by_id = {c.chunk_id: c for c in chunks}
         self._doc = render_chunks(chunks)
+        self.failures: list[AgentError] = []  # calls that failed while the rest of the pass went on
 
     @property
     def document_text(self) -> str:
@@ -220,8 +243,17 @@ class ExtractionAgent:
     def extract_all(self) -> list[ExtractedTerm]:
         terms: list[ExtractedTerm] = []
         for gid in GROUP_NAMES:
-            terms += self.extract_group(gid)
+            try:
+                terms += self.extract_group(gid)
+            except Exception as exc:  # noqa: BLE001 - recorded; the other groups are still worth having
+                self.record_failure(f"extraction.{gid}", exc)
+                terms += build_terms([], [t for t in TERMS if t.group == gid], self.by_id)
+                if len(self.failures) == len(GROUP_NAMES):
+                    raise  # nothing was read at all: the step itself failed
         return derive_tenor(terms)
+
+    def record_failure(self, where: str, exc: Exception) -> None:
+        self.failures.append(AgentError(node=where, error_type=type(exc).__name__, message=str(exc)[:500]))
 
     # ---- mode 2: retry the terms A3 rejected
     def retry(self, requests: list[AgentMessage]) -> list[ExtractedTerm]:
@@ -241,21 +273,35 @@ class ExtractionAgent:
         out = self.llm.invoke(prompt, ExtractionOutput, purpose="extract.retry")
         return build_terms(out.terms, specs, self.by_id)
 
-    # ---- mode 3: search for evidence a rule needs
-    def answer_evidence(self, request: AgentMessage, title: str, criteria: str | None) -> AgentMessage:
-        p = request.typed_payload()
-        keys = p.need  # type: ignore[attr-defined]
-        specs = [TERMS_BY_KEY[k] for k in keys]
+    # ---- mode 3: search for the evidence rules need, all in one call (each call carries the whole document)
+    def answer_evidence(self, asked: list[tuple[AgentMessage, PolicyRule]]) -> list[AgentMessage]:
+        """One EvidenceReply per rule the model answered. A rule it left out gets no reply, never "absent"."""
+        if not asked:
+            return []
+        keys = {r.subject_ref: list(r.typed_payload().need) for r, _ in asked}  # type: ignore[attr-defined]
+        wanted = list(dict.fromkeys(k for ks in keys.values() for k in ks))
+        items = "\n".join(
+            f"- {rule.id}: {rule.title}. Needs: {', '.join(keys[rule.id])}. "
+            f"Criteria: {' '.join((rule.criteria or 'none').split())}"
+            for _, rule in asked
+        )
         _, template = load_prompt("extraction.evidence")
         prompt = _fill(
-            template, rule_id=p.rule_id, title=title, need=", ".join(keys),  # type: ignore[attr-defined]
-            criteria=criteria or "none", terms=_term_lines(specs), chunks=self._doc,
-        )  # fmt: skip
-        out = self.llm.invoke(prompt, EvidenceOutput, purpose="extract.evidence")
-        terms = build_terms(out.terms, specs, self.by_id)
+            template, rules=items, terms=_term_lines([TERMS_BY_KEY[k] for k in wanted]), chunks=self._doc
+        )
+        out = self.llm.invoke(prompt, EvidenceBatch, purpose="extract.evidence")
+        answers = {a.rule_id.strip().upper(): a for a in out.answers}
+        return [
+            self._reply(request, keys[rule.id], answers[rule.id.upper()])
+            for request, rule in asked
+            if rule.id.upper() in answers
+        ]
+
+    def _reply(self, request: AgentMessage, keys: list[str], answer: RuleEvidence) -> AgentMessage:
+        terms = build_terms(answer.terms, [TERMS_BY_KEY[k] for k in keys], self.by_id)
         present = [t for t in terms if t.status != "missing"]
-        result = "found" if out.result == "found" and present else "absent"
-        sections = out.sections_searched or sorted(
+        result = "found" if answer.result == "found" and present else "absent"
+        sections = answer.sections_searched or sorted(
             {f"{c.section} {c.section_title}".strip() for c in self.chunks if c.section}
         )
         return AgentMessage(

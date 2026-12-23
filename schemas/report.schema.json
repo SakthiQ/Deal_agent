@@ -294,6 +294,11 @@
           ],
           "default": null,
           "title": "Value Text"
+        },
+        "located_by_code": {
+          "default": false,
+          "title": "Located By Code",
+          "type": "boolean"
         }
       },
       "required": [
@@ -378,6 +383,14 @@
             "$ref": "#/$defs/FollowUp"
           },
           "title": "Follow Ups",
+          "type": "array"
+        },
+        "unsupported_figures": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Figures",
           "type": "array"
         }
       },
@@ -659,6 +672,11 @@
       "properties": {
         "rule_id": {
           "title": "Rule Id",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
           "type": "string"
         },
         "rule_type": {

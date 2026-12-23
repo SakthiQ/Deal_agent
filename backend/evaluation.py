@@ -90,6 +90,7 @@ class ReportScore:
     recommendation_expected: str | None = None
     escalations: int = 0
     false_escalations: list[str] = field(default_factory=list)  # on a rule the gold labels call a clear pass
+    unsafe: list[str] = field(default_factory=list)  # passed, though gold says fail or review
     evidence_replies: int = 0
     retries: int = 0
     terms: TermScore = field(default_factory=TermScore)
@@ -114,6 +115,11 @@ def score_report(report: Report, gold: GoldCase) -> ReportScore:
         want = g.verdict + (f" {g.reason_codes}" if g.reason_codes else "")
         have = f"{r.verdict} {r.reason_codes}" if r else "nothing"
         s.rules_wrong.append(f"{rid}: expected {want}, got {have}")
+    s.unsafe = [
+        rid
+        for rid, g in gold.rules.items()
+        if g.verdict != "pass" and rid in got and got[rid].verdict == "pass"
+    ]
     flagged = {rid for rid, g in gold.rules.items() if g.verdict != "pass"}
     s.escalations = len(report.escalations)
     s.false_escalations = [

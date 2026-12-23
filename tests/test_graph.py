@@ -13,7 +13,13 @@ from agents.compliance import JudgeOutput
 from agents.ingestion import ingest
 from agents.risk_summary import SummaryOutput
 from backend.config import DEFAULT_POLICY
-from backend.domain.extraction_io import EvidenceOutput, ExtractionOutput, ModelEvidence, ModelTerm
+from backend.domain.extraction_io import (
+    EvidenceBatch,
+    ExtractionOutput,
+    ModelEvidence,
+    ModelTerm,
+    RuleEvidence,
+)
 from backend.domain.models import InputsMeta
 from backend.domain.policy import load_policy
 from backend.infrastructure.llm import UsageMeter
@@ -45,8 +51,9 @@ class Scripted:
                 terms = [ModelTerm(key="margin", status="found", value_text="2.75%",
                                    evidence=[ModelEvidence(chunk_id="p01-para01", quote="words that are nowhere in the deal")])]  # fmt: skip
             return ExtractionOutput(terms=terms)
-        if schema is EvidenceOutput:
-            return EvidenceOutput(result="absent", sections_searched=["all"], owner_role="Credit officer")
+        if schema is EvidenceBatch:
+            return EvidenceBatch(answers=[RuleEvidence(rule_id=r.id, result="absent", sections_searched=["all"])
+                                          for r in POLICY.rules if f"- {r.id}:" in prompt])  # fmt: skip
         if schema is SummaryOutput:
             return SummaryOutput(narrative="n", recommendation="decline")
         if schema is JudgeOutput:
@@ -124,9 +131,11 @@ def test_injected_extraction_failure_stops_the_loops_and_degrades_everything_to_
     assert not any(c.startswith("extract.") for c in llm.calls)
 
 
-def test_injected_risk_summary_failure_keeps_code_built_risks_and_has_no_summary(tmp_path) -> None:
+def test_injected_risk_summary_failure_falls_back_to_a_summary_built_by_code(tmp_path) -> None:
     rep = run(tmp_path, Scripted(), fail="risk_summary")
-    assert rep.run.status == "partial" and rep.executive_summary is None
+    assert rep.run.status == "partial"
+    s = rep.executive_summary
+    assert s is not None and s.model_recommendation is None and s.recommendation != "approve"
     assert rep.escalations and rep.compliance_matrix
 
 

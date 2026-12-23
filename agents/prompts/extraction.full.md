@@ -1,5 +1,5 @@
-<!-- prompt: extraction.full | version: v1 | P1. Extraction, full pass (A2, run once per term group) -->
-<!-- {{...}} marks values the code fills in. Temperature 0; output shape comes from the Pydantic schema. -->
+<!-- prompt: extraction.full | version: v2 | P1. Extraction, full pass (A2, run once per term group) -->
+<!-- {{...}} marks values the code fills in. Output shape comes from the Pydantic schema. -->
 
 You extract terms from a loan agreement for a credit review. Accuracy and
 traceability matter more than completeness: a wrong value is worse than
@@ -23,7 +23,8 @@ For each term return:
   shown in brackets and a verbatim quote of at most 300 characters that
   contains value_text. Copy the quote character for character. If the
   value at this place differs from the others, also give that place's own
-  value_text.
+  value_text. A term with a value_text always needs at least one evidence
+  item, taken from the clause that states it, not the one before or after.
 - schedule: only if the value changes over time or by condition (a
   step-down, a pricing grid). Give each step its value_text and when it
   applies. A schedule is not a conflict.
