@@ -77,8 +77,8 @@ def test_threshold_rules_pass_and_fail_on_the_numbers(hp) -> None:
         term("tenor_months", 108, "nine (9) years"),
         term("min_dscr", 1.25, "1.25:1.00"),
         term("max_leverage_ratio", 3.5, "3.50:1.00", schedule=[
-            ScheduleStep(value_text="3.50:1.00", normalized_value=3.5, applies="until 2028"),
-            ScheduleStep(value_text="4.50:1.00", normalized_value=4.5, applies="after 2028")]),
+            ScheduleStep(value_text="3.50:1.00", normalized_value=3.5, applies="until 2028", verified=True),
+            ScheduleStep(value_text="4.50:1.00", normalized_value=4.5, applies="after 2028", verified=True)]),
     ]  # fmt: skip
     r = verdicts(terms, hp)
     assert r["CR-08"].verdict == "fail" and "60" in r["CR-08"].rationale
@@ -157,9 +157,10 @@ def test_spv_rule_is_not_applicable_to_an_operating_company(nw) -> None:
     assert r["CR-11"].verdict == "pass" and "Not applicable" in r["CR-11"].rationale
 
 
-def test_deterministic_presence_passes_when_verified(hp) -> None:
-    r = verdicts([term("governing_law", text="New York", value="New York")], hp)
-    assert r["CR-09"].verdict == "pass"
+def test_deterministic_presence_passes_when_verified_and_on_topic(nw) -> None:
+    law = term("governing_law", text="New York", value="New York", chunk="p17-s10.3-p01")
+    court = term("jurisdiction", text="courts", value="courts", chunk="p17-s10.4-p01")
+    assert verdicts([law, court], nw)["CR-09"].verdict == "pass"
 
 
 class Scripted:
@@ -259,9 +260,13 @@ def test_escalation_queue_is_sorted_by_tier_then_score(hp) -> None:
 
 def test_judge_sees_the_section_lead_in_of_a_lettered_clause(nw) -> None:
     judge = ClauseJudge(Scripted(), nw)
-    ctx = judge._context("p15-s9.1-c(h)")
-    assert "Change of Control" in ctx and "section lead-in: Section 9.1 Events of Default" in ctx
-    assert "section lead-in" not in judge._context("p15-s9.1-p01")  # the lead-in itself needs none
+    rule = next(r for r in POLICY.rules if r.id == "CR-10")
+    ctx = judge._context(rule, "p15-s9.1-c(h)")
+    assert (
+        "Change of Control" in ctx
+        and "section lead-in [[p15-s9.1-p01]]: Section 9.1 Events of Default" in ctx
+    )
+    assert "section lead-in" not in judge._context(rule, "p15-s9.1-p01")  # the lead-in itself needs none
 
 
 def test_judge_is_shown_the_clause_about_the_topic_when_the_cited_one_is_a_neighbour(nw) -> None:

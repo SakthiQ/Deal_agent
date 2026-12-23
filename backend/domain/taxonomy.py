@@ -24,6 +24,35 @@ GROUP_NAMES: dict[str, str] = {
 }
 
 
+_CUES: dict[str, tuple[str, ...]] = {
+    "borrower": ("borrower",),
+    "lender": ("lender", "bank"),
+    "agent": ("agent",),
+    "guarantor": ("guarant",),
+    "facility_type": ("loan", "facility"),
+    "loan_amount": ("loan", "commitment", "principal"),
+    "currency": ("dollar", "currency", "lawful money"),
+    "signing_date": ("dated", "entered into", "as of"),
+    "effective_date": ("effective", "closing"),
+    "maturity_date": ("matur", "final payment"),
+    "tenor_months": ("term", "tenor", "matur"),
+    "availability_period": ("availab", "draw"),
+    "benchmark": ("interest", "benchmark", "rate"),
+    "margin": ("margin",),
+    "default_rate": ("default",),
+    "fees": ("fee",),
+    "interest_period": ("interest period",),
+    "max_leverage_ratio": ("leverage",),
+    "min_dscr": ("coverage",),
+    "min_liquidity": ("liquid",),
+    "reporting_days_quarterly": ("quarter",),
+    "collateral_value": ("collateral", "apprais"),
+    # not "laws of": a borrower is also "organized under the laws of" some state
+    "governing_law": ("governed by", "governing law", "construed"),
+    "jurisdiction": ("jurisdiction", "court"),
+}
+
+
 @dataclass(frozen=True)
 class TermSpec:
     group: str
@@ -33,6 +62,11 @@ class TermSpec:
     schedule_allowed: bool = False
     enum_values: tuple[str, ...] = ()
     notes: str = ""
+
+    @property
+    def cues(self) -> tuple[str, ...]:
+        """Lower-case word starts a clause must use before code accepts it as stating this term."""
+        return _CUES.get(self.key, (self.key.replace("_", " "),))
 
     @property
     def term_id(self) -> str:
@@ -49,7 +83,8 @@ TERMS: tuple[TermSpec, ...] = (
         "What kind of entity the borrower is.",
         enum_values=("operating_company", "spv", "other"),
         notes="'spv' if the borrower is described as a special purpose or single purpose entity, "
-        "or a holding vehicle.",
+        "or a holding vehicle. A legal form alone (LLC, corporation) does not say which kind it is: "
+        "answer 'ambiguous'.",
     ),
     TermSpec("G1", "lender", "party", "The legal name of the lender."),
     TermSpec(
@@ -110,7 +145,13 @@ TERMS: tuple[TermSpec, ...] = (
         notes="Step-downs are a schedule, not a conflict.",
     ),
     TermSpec(
-        "G4", "min_dscr", "ratio", "The minimum debt service coverage ratio covenant.", schedule_allowed=True
+        "G4",
+        "min_dscr",
+        "ratio",
+        "The minimum debt service coverage ratio covenant.",
+        schedule_allowed=True,
+        notes="If there is no DSCR covenant, a minimum fixed charge coverage ratio is the closest "
+        "equivalent: report that one.",
     ),
     TermSpec(
         "G4",

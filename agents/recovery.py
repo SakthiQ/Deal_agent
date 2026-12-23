@@ -35,7 +35,11 @@ def recover_missing(
     specs = [TERMS_BY_KEY[t.key] for t in wanted]
     _, template = load_prompt("extraction.recover")
     prompt = _fill(template, terms=_term_lines(specs), chunks=agent.document_text)
-    out = agent.llm.invoke(prompt, ExtractionOutput, purpose="extract.recover")
+    try:
+        out = agent.llm.invoke(prompt, ExtractionOutput, purpose="extract.recover")
+    except Exception as exc:  # noqa: BLE001 - a bonus pass: losing it must not lose the first one
+        agent.record_failure("extraction.recover", exc)
+        return terms
     found = [t for t in build_terms(out.terms, specs, agent.by_id) if t.status != "missing"]
     checked, bad = verify_terms(found, agent.chunks, 0, 1)
     failed = {m.subject_ref for m in bad}

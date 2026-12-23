@@ -1,5 +1,5 @@
-<!-- prompt: extraction.retry | version: v1 | P2. Extraction, retry mode (A2, answering a `RetryRequest` from A3) -->
-<!-- {{...}} marks values the code fills in. Temperature 0; output shape comes from the Pydantic schema. -->
+<!-- prompt: extraction.retry | version: v2 | P2. Extraction, retry mode (A2, answering a `RetryRequest` from A3) -->
+<!-- {{...}} marks values the code fills in. Output shape comes from the Pydantic schema. -->
 
 You extract terms from a loan agreement for a credit review. Accuracy and
 traceability matter more than completeness: a wrong value is worse than
@@ -22,7 +22,8 @@ Return exactly one entry per term listed, in the same format as before
 (status, value_text, summary for clauses, evidence with value_text if it
 differs, schedule if any).
 
-Copy quotes exactly from the document, including punctuation. If the term
+A reason of no_evidence means your value came without a quote: find the
+clause that states it and quote it. Copy quotes exactly from the document, including punctuation. If the term
 is not actually stated, answer "missing"; that is a correct answer, not a
 failure.
 

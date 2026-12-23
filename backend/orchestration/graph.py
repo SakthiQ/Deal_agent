@@ -40,7 +40,7 @@ from agents.escalation import build_escalations
 from agents.extraction import ExtractionAgent, derive_tenor
 from agents.ingestion import ingestion_node
 from agents.recovery import recover_missing, terms_needed_by
-from agents.risk_summary import RiskSummaryAgent, code_risks, find_gaps
+from agents.risk_summary import RiskSummaryAgent, code_risks, find_gaps, summary_without_model
 from agents.verification import verify_terms
 from backend.domain import models as _models
 from backend.domain.models import (
@@ -94,8 +94,8 @@ class Context:
 
 
 def _extraction_mode(state: State) -> str:
-    if open_evidence_requests(state):
-        return "evidence"
+    if open_evidence_requests(state) and state["attempts"]["evidence"] < MAX_EVIDENCE_ROUNDS:
+        return "evidence"  # a request the one round left unanswered stays open, and its rule goes to a person
     if current_retry_requests(state) and state["attempts"]["extraction"] < MAX_EXTRACTION_RETRIES:
         return "retry"
     return "full"
@@ -117,16 +117,15 @@ def make_nodes(ctx: Context) -> dict[str, Callable[[State], dict[str, Any]]]:
         ctx._mode["extraction"] = mode
         if mode == "evidence":
             att["evidence"] += 1
-            replies = [
-                agent.answer_evidence(req, rules[req.subject_ref].title, rules[req.subject_ref].criteria)
-                for req in open_evidence_requests(state)
-            ]
+            asked = [(m, rules[m.subject_ref]) for m in open_evidence_requests(state)]
+            replies = agent.answer_evidence(asked)
             return {"attempts": att, "messages": replies, "terms": apply_replies(terms, replies, chunks)}
         if mode == "retry":
             att["extraction"] += 1
             redone = {t.term_id: t for t in agent.retry(current_retry_requests(state))}
             return {"attempts": att, "terms": derive_tenor([redone.get(t.term_id, t) for t in terms])}
-        return {"terms": recover_missing(agent, agent.extract_all(), needed)}
+        terms = recover_missing(agent, agent.extract_all(), needed)
+        return {"terms": terms, "errors": agent.failures}
 
     def verification(state: State) -> dict[str, Any]:
         n = state.get("check_pass", 0) + 1
@@ -148,7 +147,9 @@ def make_nodes(ctx: Context) -> dict[str, Callable[[State], dict[str, Any]]]:
         ctx._mode["compliance"] = "evaluate"
         replies = [m for m in state.get("messages", []) if m.kind == "EvidenceReply"]
         judge = ClauseJudge(ctx.llm, chunks, ctx.second_read)
-        return {"rule_results": evaluate_policy(policy, terms, chunks, replies, judge)}
+        errors: list[AgentError] = []
+        results = evaluate_policy(policy, terms, chunks, replies, judge, errors)
+        return {"rule_results": results, "errors": errors}
 
     def risk_summary(state: State) -> dict[str, Any]:
         terms, results = state.get("terms", []), state.get("rule_results", [])
@@ -187,6 +188,8 @@ def _asked(state: State) -> bool:
 def _with_agent_failures(found: list[Escalation], errors: list[AgentError]) -> list[Escalation]:
     out = list(found)
     for e in errors:
+        if e.node.startswith("compliance."):
+            continue  # one rule's check failed: that rule already has its own escalation
         out.append(
             Escalation(
                 escalation_id="", tier=REASON_TIER["AGENT_FAILURE"], reason_code="AGENT_FAILURE",
@@ -218,9 +221,11 @@ def degraded(name: str, state: State, ctx: Context) -> dict[str, Any]:
         }  # fmt: skip
     if name == "risk_summary":
         results = state.get("rule_results", [])
+        risks = code_risks(ctx.policy, results)
         return {
-            "risks": code_risks(ctx.policy, results),
+            "risks": risks,
             "gaps": find_gaps(state.get("terms", []), ctx.policy),
+            "summary": summary_without_model(ctx.policy, results, risks),
         }
     return {}
 

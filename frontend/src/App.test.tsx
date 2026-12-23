@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { fixture } from "./test/fixture";
@@ -63,6 +63,41 @@ describe("App", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));
     render(<App />);
     expect(await screen.findByText("API offline")).toBeInTheDocument();
+  });
+
+  it("records a person's decision on a run, and needs a reason to clear an item", async () => {
+    const saved: unknown[] = [];
+    const run = { run_id: "r1", state: "done", error: null, progress: [], report: fixture, decisions: {} };
+    mockApi({ "/api/runs": () => json([{ run_id: "r1" }]), "/api/runs/r1": () => json(run) });
+    const serve = vi.mocked(globalThis.fetch).getMockImplementation()!;
+    vi.mocked(globalThis.fetch).mockImplementation(async (input, init) => {
+      if (init?.method !== "PUT") return serve(input, init);
+      saved.push([String(input), JSON.parse(String(init.body))]);
+      return json({ escalation_id: "E-01", ...JSON.parse(String(init.body)), decided_at: "2026-12-23T10:00:00Z", history: [] });
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "r1" }));
+    await user.click(await screen.findByRole("tab", { name: /Review queue/ }));
+    expect(screen.getByText(/0 of 2 settled/)).toBeInTheDocument();
+    const item = within(screen.getByText("CR-11", { selector: ".rule-id" }).closest("li")!);
+    await user.click(item.getByText("CR-11", { selector: ".rule-id" }));
+    await user.click(item.getByLabelText("Cleared"));
+    expect(item.getByRole("button", { name: "Save decision" })).toBeDisabled();
+    await user.type(item.getByLabelText(/Reason/), "Guaranty signed separately");
+    await user.click(item.getByRole("button", { name: "Save decision" }));
+    expect(await screen.findByText(/1 of 2 settled/)).toBeInTheDocument();
+    expect(saved).toEqual([["/api/runs/r1/decisions/E-01", { outcome: "cleared", note: "Guaranty signed separately" }]]);
+  });
+
+  it("does not offer decisions on a saved sample", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Harbor Point/i }));
+    await user.click(await screen.findByRole("tab", { name: /Review queue/ }));
+    expect(screen.getByText(/saved sample, so decisions cannot be recorded/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save decision" })).not.toBeInTheDocument();
   });
 
   it("shows the server's message when a run cannot be loaded", async () => {

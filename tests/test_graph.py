@@ -13,7 +13,13 @@ from agents.compliance import JudgeOutput
 from agents.ingestion import ingest
 from agents.risk_summary import SummaryOutput
 from backend.config import DEFAULT_POLICY
-from backend.domain.extraction_io import EvidenceOutput, ExtractionOutput, ModelEvidence, ModelTerm
+from backend.domain.extraction_io import (
+    EvidenceBatch,
+    ExtractionOutput,
+    ModelEvidence,
+    ModelTerm,
+    RuleEvidence,
+)
 from backend.domain.models import InputsMeta
 from backend.domain.policy import load_policy
 from backend.infrastructure.llm import UsageMeter
@@ -45,8 +51,9 @@ class Scripted:
                 terms = [ModelTerm(key="margin", status="found", value_text="2.75%",
                                    evidence=[ModelEvidence(chunk_id="p01-para01", quote="words that are nowhere in the deal")])]  # fmt: skip
             return ExtractionOutput(terms=terms)
-        if schema is EvidenceOutput:
-            return EvidenceOutput(result="absent", sections_searched=["all"], owner_role="Credit officer")
+        if schema is EvidenceBatch:
+            return EvidenceBatch(answers=[RuleEvidence(rule_id=r.id, result="absent", sections_searched=["all"])
+                                          for r in POLICY.rules if f"- {r.id}:" in prompt])  # fmt: skip
         if schema is SummaryOutput:
             return SummaryOutput(narrative="n", recommendation="decline")
         if schema is JudgeOutput:
@@ -124,9 +131,11 @@ def test_injected_extraction_failure_stops_the_loops_and_degrades_everything_to_
     assert not any(c.startswith("extract.") for c in llm.calls)
 
 
-def test_injected_risk_summary_failure_keeps_code_built_risks_and_has_no_summary(tmp_path) -> None:
+def test_injected_risk_summary_failure_falls_back_to_a_summary_built_by_code(tmp_path) -> None:
     rep = run(tmp_path, Scripted(), fail="risk_summary")
-    assert rep.run.status == "partial" and rep.executive_summary is None
+    assert rep.run.status == "partial"
+    s = rep.executive_summary
+    assert s is not None and s.model_recommendation is None and s.recommendation != "approve"
     assert rep.escalations and rep.compliance_matrix
 
 
@@ -172,7 +181,8 @@ def test_score_report_counts_right_rules_and_false_escalations(tmp_path) -> None
     )
     sc = score_report(rep, gold)
     assert sc.rules_total == 12 and len(sc.rules_right) + len(sc.rules_wrong) == 12
-    assert sc.recommendation_ok  # the scripted model says decline, and the gold says decline
+    # the scripted model finds nothing and still says decline: code does not let that stand
+    assert sc.recommendation == "insufficient_information" and not sc.recommendation_ok
     assert sc.status == "complete" and sc.evidence_replies > 0
 
 
@@ -181,3 +191,18 @@ def test_the_first_extraction_ends_with_one_recovery_call_for_needed_terms_left_
     run(tmp_path, llm)
     assert llm.calls.count("extract.recover") == 1  # one call, not one per term or per group
     assert llm.calls.index("extract.recover") > llm.calls.index("extract.G6")  # after the full pass
+
+
+def test_a_resumed_run_keeps_the_rule_set_it_started_with(tmp_path, monkeypatch) -> None:
+    import backend.orchestration.service as service
+    from backend.config import Settings
+
+    text = DEFAULT_POLICY.read_text("utf-8").replace('version: "1.0"', 'version: "7.7"')
+    mine = tmp_path / "mine.yaml"
+    mine.write_text(text, encoding="utf-8")
+    llm = Scripted(crash_on="extract.evidence")
+    monkeypatch.setattr(service, "make_llm", lambda settings, meter: llm)
+    with pytest.raises(Crash):
+        service.review_file(HP, tmp_path / "run", "r1", Settings(_env_file=None), mine)
+    report = service.review_file(None, tmp_path / "run", "r1", Settings(_env_file=None))  # no rules named
+    assert report.run.rule_set["version"] == "7.7" and report.run.status == "complete"

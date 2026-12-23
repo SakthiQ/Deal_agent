@@ -1,5 +1,5 @@
 <!-- prompt: extraction.recover | version: v1 | P2. Extraction, recovery mode (A2, a second look at terms it first called missing) -->
-<!-- {{...}} marks values the code fills in. Temperature 0; output shape comes from the Pydantic schema. -->
+<!-- {{...}} marks values the code fills in. Output shape comes from the Pydantic schema. -->
 
 You extract terms from a loan agreement for a credit review. Accuracy and
 traceability matter more than completeness: a wrong value is worse than

@@ -6,16 +6,19 @@ needs a key. Retries on transient errors live here, never in the graph.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
+from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel, SecretStr
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import RetryCallState, retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from backend.config import Settings
 from backend.domain.models import Usage
+from backend.infrastructure.pacing import Pacer, is_retryable, shared_pacer, suggested_wait
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -68,51 +71,95 @@ def _recover[M: BaseModel](raw: Any, schema: type[M]) -> M | None:
         return None
 
 
+def ordered_schema(schema: type[BaseModel]) -> dict[str, Any]:
+    """The JSON Schema with every field required and the field order spelled out.
+
+    The Gemini client keeps object properties in an unordered map, so without `propertyOrdering` the model
+    may have to write a term's evidence before it has written which term it is answering. And a field that
+    is optional in the schema (evidence) is one the model may leave out without breaking it.
+    """
+
+    def walk(node: Any) -> Any:
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        if not isinstance(node, dict):
+            return node
+        out = {k: walk(v) for k, v in node.items() if k not in ("title", "default", "properties")}
+        if isinstance(node.get("properties"), dict):
+            out["properties"] = {k: walk(v) for k, v in node["properties"].items()}
+            out["required"] = out["propertyOrdering"] = list(node["properties"])
+        return out
+
+    result: dict[str, Any] = walk(schema.model_json_schema())
+    return result
+
+
+_backoff = wait_exponential(multiplier=3, min=6, max=45)
+
+
+def _retry_wait(state: RetryCallState) -> float:
+    asked = suggested_wait(state.outcome.exception() if state.outcome else None)
+    return asked if asked is not None else _backoff(state)
+
+
 class _ChatLLM:
     """Shared call logic: structured output, usage metering, retries. Subclasses build the client."""
 
     model: str
     meter: UsageMeter
     structured_method: str | None = None  # passed to with_structured_output when set
-    min_interval_s: float = 0.0  # spacing between calls, for providers with a requests-per-minute cap
-    _last_call: float = 0.0
-
-    def _throttle(self) -> None:
-        wait = self._last_call + self.min_interval_s - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-        self._last_call = time.monotonic()
+    settings: Settings
+    pacer: Pacer = Pacer()  # no limits unless a subclass sets them
 
     def _client(self) -> Any:
         raise NotImplementedError
 
+    def _structured(self, prompt: str, schema: type[T]) -> tuple[Any, T | None, object]:
+        """(raw message, parsed answer or None, why it did not parse)."""
+        kw: dict[str, Any] = {"method": self.structured_method} if self.structured_method else {}
+        out = self._client().with_structured_output(schema, include_raw=True, **kw).invoke(prompt)
+        return out["raw"], out.get("parsed"), out.get("parsing_error")
+
+    def _cache_file(self, prompt: str, schema: type[BaseModel], purpose: str) -> Path | None:
+        if not self.settings.cache_enabled:
+            return None
+        # purpose is part of the key: a second read must be a second answer, not the first one again
+        parts = [self.model, purpose, json.dumps(schema.model_json_schema(), sort_keys=True), prompt]
+        digest = hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()
+        return self.settings.runs_dir / "_cache" / f"{digest}.json"
+
     def invoke(self, prompt: str, schema: type[T], *, purpose: str) -> T:
+        cached = self._cache_file(prompt, schema, purpose)
+        if cached and cached.exists():
+            return schema.model_validate_json(cached.read_text("utf-8"))
+
         @retry(
-            retry=retry_if_exception_type(Exception),
-            stop=stop_after_attempt(self.settings.max_llm_retries),  # type: ignore[attr-defined]
-            wait=wait_exponential(multiplier=3, min=6, max=45),
+            retry=retry_if_exception(is_retryable),
+            stop=stop_after_attempt(self.settings.max_llm_retries),
+            wait=_retry_wait,
             reraise=True,
         )
         def _call() -> T:
-            self._throttle()
+            slot = self.pacer.acquire(prompt)
             start = time.perf_counter()
-            kw: dict[str, Any] = {"method": self.structured_method} if self.structured_method else {}
-            out = self._client().with_structured_output(schema, include_raw=True, **kw).invoke(prompt)
-            seconds = time.perf_counter() - start
-            usage = getattr(out["raw"], "usage_metadata", None) or {}
-            self.meter.add(purpose, usage.get("input_tokens", 0), usage.get("output_tokens", 0), seconds)
-            if out.get("parsed") is None:
-                recovered = _recover(out["raw"], schema)
-                if recovered is not None:
-                    return recovered
-                raw = getattr(out["raw"], "content", "")
+            raw, parsed, why = self._structured(prompt, schema)
+            usage = getattr(raw, "usage_metadata", None) or {}
+            tokens_in = usage.get("input_tokens", 0)
+            self.pacer.settle(slot, tokens_in)
+            self.meter.add(purpose, tokens_in, usage.get("output_tokens", 0), time.perf_counter() - start)
+            answer = parsed if parsed is not None else _recover(raw, schema)
+            if answer is None:
                 raise LLMError(
-                    f"[{purpose}] model output did not match the schema: {out.get('parsing_error')}; "
-                    f"raw output began: {str(raw)[:200]!r}"
+                    f"[{purpose}] model output did not match the schema: {why}; "
+                    f"raw output began: {_text_of(raw)[:200]!r}"
                 )
-            return out["parsed"]  # type: ignore[no-any-return]
+            return answer
 
-        return _call()
+        result = _call()
+        if cached:
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            cached.write_text(result.model_dump_json(), encoding="utf-8")
+        return result
 
 
 class AnthropicLLM(_ChatLLM):
@@ -146,7 +193,9 @@ class GeminiLLM(_ChatLLM):
             raise LLMError("GOOGLE_API_KEY is not set. Add your Google AI Studio key to .env.")
         self.settings = settings
         self.model = model or settings.gemini_model
-        self.min_interval_s = settings.min_call_interval_s  # the free tier allows 15 requests a minute
+        self.pacer = shared_pacer(
+            f"gemini:{self.model}", settings.min_call_interval_s, settings.max_input_tokens_per_min
+        )
         self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
 
     def _client(self) -> Any:
@@ -159,6 +208,14 @@ class GeminiLLM(_ChatLLM):
             max_retries=0,
             max_output_tokens=16384,
         )
+
+    def _structured(self, prompt: str, schema: type[T]) -> tuple[Any, T | None, object]:
+        raw = (
+            self._client()
+            .bind(response_mime_type="application/json", response_json_schema=ordered_schema(schema))
+            .invoke(prompt)
+        )
+        return raw, None, "not valid JSON for this schema"  # invoke() parses the text, strictly
 
 
 class OpenAICompatLLM(_ChatLLM):
@@ -177,7 +234,7 @@ class OpenAICompatLLM(_ChatLLM):
         if key is None:
             raise LLMError(f"{key_name} is not set. Add your {name} key to .env.")
         self.settings, self.model, self.base_url, self.key = settings, model, base_url, key
-        self.min_interval_s = settings.min_call_interval_s
+        self.pacer = shared_pacer(f"{name}:{model}", settings.min_call_interval_s, 0)
         self.meter = meter or UsageMeter(settings.price_in_per_mtok, settings.price_out_per_mtok)
 
     def _client(self) -> Any:

@@ -1,5 +1,5 @@
 <!-- prompt: risk_summary | version: v1 | P5. Risk and summary (A5) -->
-<!-- {{...}} marks values the code fills in. Temperature 0; output shape comes from the Pydantic schema. -->
+<!-- {{...}} marks values the code fills in. Output shape comes from the Pydantic schema. -->
 
 You write the risk register and executive summary of a credit review.
 Everything you state must come from the inputs below; each risk you add

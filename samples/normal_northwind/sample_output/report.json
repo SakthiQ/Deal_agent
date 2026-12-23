@@ -1,6 +1,6 @@
 {
   "run": {
-    "run_id": "20261220-065514-5466ed",
+    "run_id": "20261223-064830-5466ed",
     "status": "complete",
     "document": {
       "file": "deal.pdf",
@@ -17,11 +17,11 @@
       "main": "gemini-3.5-flash-lite"
     },
     "usage": {
-      "llm_calls": 18,
-      "input_tokens": 131935,
-      "output_tokens": 11679,
+      "llm_calls": 16,
+      "input_tokens": 77022,
+      "output_tokens": 9730,
       "cost_usd": 0.0,
-      "seconds": 68.891
+      "seconds": 74.012
     }
   },
   "deal_snapshot": {
@@ -29,29 +29,35 @@
     "borrower_type": "operating company",
     "lender": "MERIDIAN COMMERCIAL BANK, N.A.",
     "agent": "no agent has been appointed",
-    "facility_type": "term loan",
+    "facility_type": "Senior Secured Term Loan",
     "loan_amount": "$5,000,000",
     "currency": "United States dollars",
     "signing_date": "March 15, 2026",
     "effective_date": "April 1, 2026",
     "maturity_date": "April 1, 2031",
     "tenor_months": "five (5) years",
-    "availability_period": "one drawing on the Effective Date",
+    "availability_period": "The Loan shall be advanced in one drawing on the Effective Date. The Commitment terminates at 5:00 p.m. on April 15, 2026 if the Loan has not been made by that time.",
     "benchmark": "Term SOFR",
     "margin": "two hundred seventy-five basis points (2.75%)",
     "default_rate": "two percent (2.00%)",
-    "max_leverage_ratio": "3.50:1.00; provided that for each fiscal quarter ending after December 31, 2028, the Leverage Ratio shall not exceed 3.25:1.00",
+    "fees": "one percent (1.00%)",
+    "interest_period": "one (1) month",
+    "max_leverage_ratio": "3.50:1.00",
     "min_dscr": "1.30:1.00",
     "min_liquidity": "Seven Hundred Fifty Thousand Dollars ($750,000)",
     "reporting_days_quarterly": "sixty (60) days",
+    "negative_covenants": "Section 7.3 Negative Covenants. Until the Loan and all other amounts owing under the Closing Documents have been paid in full, the Borrower shall not, without the prior written consent of the Lender",
     "collateral_description": "all Equipment and all Receivables of the Borrower, together with all proceeds of them",
     "collateral_perfection": "filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware",
     "collateral_value": "Eight Million Dollars ($8,000,000)",
-    "conditions_precedent": "The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date",
-    "kyc_aml_condition": "The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
-    "cross_default": "The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
-    "change_of_control": "Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
-    "governing_law": "the laws of the State of New York"
+    "conditions_precedent": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
+    "kyc_aml_condition": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-your-customer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
+    "events_of_default": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":",
+    "cross_default": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
+    "change_of_control": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
+    "governing_law": "laws of the State of New York",
+    "jurisdiction": "state and federal courts located in New York County, New York",
+    "exclusions": "The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and leasehold interests (together, the \"Excluded Assets\")."
   },
   "extracted_terms": [
     {
@@ -74,7 +80,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p05-s2.2-p01",
@@ -85,18 +92,20 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Northwind Logistics LLC",
+          "located_by_code": false
         },
         {
           "chunk_id": "p18-s10.11-p03",
           "page": 18,
           "section": "10.11 Indemnification",
           "clause": null,
-          "quote": "NORTHWIND LOGISTICS LLC, as Borrower. By: Dana Whitfield, Chief Executive Officer. Address: 1200 Freight Yard Road, Dunmore Falls, Ohio 43999.",
+          "quote": "NORTHWIND LOGISTICS LLC, as Borrower.",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -120,7 +129,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -144,7 +154,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p05-s2.2-p01",
@@ -155,18 +166,20 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Meridian Commercial Bank, N.A.",
+          "located_by_code": false
         },
         {
           "chunk_id": "p18-s10.11-p04",
           "page": 18,
           "section": "10.11 Indemnification",
           "clause": null,
-          "quote": "MERIDIAN COMMERCIAL BANK, N.A., as Lender. By: Priya Raman, Senior Vice President. Address: 88 Exchange Plaza, New York, New York 10099.",
+          "quote": "MERIDIAN COMMERCIAL BANK, N.A., as Lender.",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -190,7 +203,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -210,8 +224,8 @@
       "term_id": "G1.facility_type",
       "name": "facility_type",
       "group": "G1",
-      "value_text": "term loan",
-      "normalized_value": "term loan",
+      "value_text": "Senior Secured Term Loan",
+      "normalized_value": "Senior Secured Term Loan",
       "schedule": null,
       "unit": null,
       "status": "found",
@@ -226,29 +240,20 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
-        },
-        {
-          "chunk_id": "p03-s1.1-p19",
-          "page": 3,
-          "section": "1.1 Defined Terms",
-          "clause": null,
-          "quote": "\"Loan\" means the term loan made by the Lender to the Borrower under Section 2.1.",
-          "verified": true,
-          "value_in_quote": true,
-          "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p05-s2.1-p01",
           "page": 5,
           "section": "2.1 The Loan",
           "clause": null,
-          "quote": "Section 2.1 The Loan. Subject to the terms and conditions of this Agreement, the Lender agrees to make a single senior secured term loan to the Borrower on the Effective Date in the principal amount of Five Million Dollars ($5,000,000). The Loan is a term loan and not a revolving facility: amounts",
+          "quote": "Section 2.1 The Loan. Subject to the terms and conditions of this Agreement, the Lender agrees to make a single senior secured term loan to the Borrower on the Effective Date in the principal amount of Five Million Dollars ($5,000,000).",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "single senior secured term loan",
+          "located_by_code": false
         }
       ]
     },
@@ -275,7 +280,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p02-s1.1-p06",
@@ -286,7 +292,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Five Million Dollars ($5,000,000)",
+          "located_by_code": false
         },
         {
           "chunk_id": "p05-s2.1-p01",
@@ -297,7 +304,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Five Million Dollars ($5,000,000)",
+          "located_by_code": false
         }
       ]
     },
@@ -321,7 +329,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -345,7 +354,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -369,7 +379,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -389,11 +400,12 @@
           "page": 7,
           "section": "4.1 Maturity",
           "clause": null,
-          "quote": "Section 4.1 Maturity. The principal amount of the Loan, together with all accrued and unpaid interest and all other amounts owing under the Closing Documents, is due and payable in full on the fifth (5th) anniversary of the Effective Date, being April 1, 2031 (the \"Maturity Date\").",
+          "quote": "The principal amount of the Loan, together with all accrued and unpaid interest and all other amounts owing under the Closing Documents, is due and payable in full on the fifth (5th) anniversary of the Effective Date, being April 1, 2031 (the \"Maturity Date\").",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -417,7 +429,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -425,8 +438,8 @@
       "term_id": "G2.availability_period",
       "name": "availability_period",
       "group": "G2",
-      "value_text": "one drawing on the Effective Date",
-      "normalized_value": "one drawing on the Effective Date",
+      "value_text": "The Loan shall be advanced in one drawing on the Effective Date. The Commitment terminates at 5:00 p.m. on April 15, 2026 if the Loan has not been made by that time.",
+      "normalized_value": "The Loan shall be advanced in one drawing on the Effective Date. The Commitment terminates at 5:00 p.m. on April 15, 2026 if the Loan has not been made by that time.",
       "schedule": null,
       "unit": null,
       "status": "found",
@@ -441,7 +454,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -457,6 +471,18 @@
       "derived": false,
       "evidence": [
         {
+          "chunk_id": "p04-s1.1-p28",
+          "page": 4,
+          "section": "1.1 Defined Terms",
+          "clause": null,
+          "quote": "and \"Term SOFR\" means the forward-looking one-month term rate based on SOFR published by CME Group Benchmark Administration Limited, or any successor administrator.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        },
+        {
           "chunk_id": "p06-s3.1-c(a)",
           "page": 6,
           "section": "3.1 Interest Rate",
@@ -465,7 +491,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p19-sch1-p02",
@@ -476,7 +503,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -500,7 +528,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p06-s3.1-c(a)",
@@ -511,7 +540,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p19-sch1-p03",
@@ -522,7 +552,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -546,7 +577,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p19-sch1-p04",
@@ -557,7 +589,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -565,48 +598,113 @@
       "term_id": "G3.fees",
       "name": "fees",
       "group": "G3",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "one percent (1.00%)",
+      "normalized_value": "one percent (1.00%)",
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p06-s3.3-p01",
+          "page": 6,
+          "section": "3.3 Upfront Fee",
+          "clause": null,
+          "quote": "Section 3.3 Upfront Fee. On the Effective Date the Borrower shall pay to the Lender an upfront fee equal to one percent (1.00%) of the principal amount of the Loan, being Fifty Thousand Dollars ($50,000). The fee is earned in full on the Effective Date and is not refundable.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        },
+        {
+          "chunk_id": "p19-sch1-p05",
+          "page": 19,
+          "section": "sch1 PRICING",
+          "clause": null,
+          "quote": "Upfront fee: one percent (1.00%) of the principal amount of the Loan, as provided in Section 3.3.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G3.interest_period",
       "name": "interest_period",
       "group": "G3",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "one (1) month",
+      "normalized_value": "one (1) month",
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p03-s1.1-p16",
+          "page": 3,
+          "section": "1.1 Defined Terms",
+          "clause": null,
+          "quote": "\"Interest Period\" means each period of one (1) month, beginning on the Effective Date or on the last day of the preceding Interest Period, as applicable.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        },
+        {
+          "chunk_id": "p19-sch1-p02",
+          "page": 19,
+          "section": "sch1 PRICING",
+          "clause": null,
+          "quote": "Benchmark: Term SOFR for an Interest Period of one (1) month.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G4.max_leverage_ratio",
       "name": "max_leverage_ratio",
       "group": "G4",
-      "value_text": "3.50:1.00; provided that for each fiscal quarter ending after December 31, 2028, the Leverage Ratio shall not exceed 3.25:1.00",
+      "value_text": "3.50:1.00",
       "normalized_value": 3.5,
       "schedule": [
         {
           "value_text": "3.50:1.00",
           "normalized_value": 3.5,
-          "applies": "fiscal quarters ending on or before December 31, 2028"
+          "applies": "for each fiscal quarter up to and including December 31, 2028",
+          "verified": true
         },
         {
           "value_text": "3.25:1.00",
           "normalized_value": 3.25,
-          "applies": "each fiscal quarter ending after December 31, 2028"
+          "applies": "for each fiscal quarter ending after December 31, 2028",
+          "verified": true
         }
       ],
       "unit": null,
       "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p11-s7.1-c(a)",
+          "page": 11,
+          "section": "7.1 Financial Covenants",
+          "clause": "a",
+          "quote": "(a) Maximum Leverage Ratio. The Leverage Ratio shall not exceed 3.50:1.00; provided that for each fiscal quarter ending after December 31, 2028, the Leverage Ratio shall not exceed 3.25:1.00.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G4.min_dscr",
@@ -628,7 +726,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -655,7 +754,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -679,7 +779,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": true
         }
       ]
     },
@@ -687,13 +788,29 @@
       "term_id": "G4.negative_covenants",
       "name": "negative_covenants",
       "group": "G4",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "Section 7.3 Negative Covenants. Until the Loan and all other amounts owing under the Closing Documents have been paid in full, the Borrower shall not, without the prior written consent of the Lender",
+      "normalized_value": {
+        "present": true,
+        "summary": "Restricts the borrower from incurring additional debt, creating liens, making fundamental changes, paying certain distributions, entering into affiliate transactions, or changing its business without consent."
+      },
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p11-s7.3-p01",
+          "page": 11,
+          "section": "7.3 Negative Covenants",
+          "clause": null,
+          "quote": "Section 7.3 Negative Covenants. Until the Loan and all other amounts owing under the Closing Documents have been paid in full, the Borrower shall not, without the prior written consent of the Lender:",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G5.collateral_description",
@@ -702,24 +819,13 @@
       "value_text": "all Equipment and all Receivables of the Borrower, together with all proceeds of them",
       "normalized_value": {
         "present": true,
-        "summary": "Describes the assets of the borrower that secure the loan."
+        "summary": "Describes the assets securing the loan as all equipment and receivables plus proceeds."
       },
       "schedule": null,
       "unit": null,
       "status": "found",
       "derived": false,
       "evidence": [
-        {
-          "chunk_id": "p02-s1.1-p05",
-          "page": 2,
-          "section": "1.1 Defined Terms",
-          "clause": null,
-          "quote": "\"Collateral\" means all Equipment and all Receivables of the Borrower, together with all proceeds of them, in each case as described in Article 8.",
-          "verified": true,
-          "value_in_quote": true,
-          "found_in_chunk": null,
-          "value_text": null
-        },
         {
           "chunk_id": "p13-s8.1-p01",
           "page": 13,
@@ -729,7 +835,8 @@
           "verified": true,
           "value_in_quote": false,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -740,7 +847,7 @@
       "value_text": "filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware",
       "normalized_value": {
         "present": true,
-        "summary": "Specifies the filing and other actions required to perfect the lender's security interest in the collateral."
+        "summary": "Specifies perfection of the security interest via filing a UCC-1 financing statement in Delaware."
       },
       "schedule": null,
       "unit": null,
@@ -748,26 +855,16 @@
       "derived": false,
       "evidence": [
         {
-          "chunk_id": "p08-s5.1-c(b)",
-          "page": 8,
-          "section": "5.1 Conditions to the Loan",
-          "clause": "b",
-          "quote": "(b) Security Agreement. The Lender has received the Security Agreement, duly executed by the Borrower, together with a financing statement on Form UCC-1 naming the Borrower as debtor and the Lender as secured party, in form suitable for filing.",
-          "verified": true,
-          "value_in_quote": false,
-          "found_in_chunk": null,
-          "value_text": null
-        },
-        {
           "chunk_id": "p13-s8.2-p01",
           "page": 13,
           "section": "8.2 Perfection",
           "clause": null,
-          "quote": "The security interest of the Lender in the Collateral shall be perfected by the filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware. The Borrower shall take all other actions the Lender reasonably requests to perfect and protect its security interest,",
+          "quote": "The security interest of the Lender in the Collateral shall be perfected by the filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware.",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -794,7 +891,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -802,10 +900,10 @@
       "term_id": "G6.conditions_precedent",
       "name": "conditions_precedent",
       "group": "G6",
-      "value_text": "The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date",
+      "value_text": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
       "normalized_value": {
         "present": true,
-        "summary": "Conditions that must be satisfied or waived on or before the Effective Date before the Lender is obligated to make the Loan."
+        "summary": "Sets out the conditions that must be satisfied or waived before the lender is obligated to make the loan."
       },
       "schedule": null,
       "unit": null,
@@ -813,15 +911,16 @@
       "derived": false,
       "evidence": [
         {
-          "chunk_id": "[[p08-s5.1-p01]]",
-          "page": 0,
-          "section": null,
+          "chunk_id": "p08-s5.1-p01",
+          "page": 8,
+          "section": "5.1 Conditions to the Loan",
           "clause": null,
           "quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-p01",
-          "value_text": null
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -829,10 +928,10 @@
       "term_id": "G6.kyc_aml_condition",
       "name": "kyc_aml_condition",
       "group": "G6",
-      "value_text": "The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
+      "value_text": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-your-customer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
       "normalized_value": {
         "present": true,
-        "summary": "Condition requiring receipt and satisfaction of KYC and AML documentation and information, including the USA PATRIOT Act and beneficial ownership certification."
+        "summary": "Requires receipt and satisfaction of KYC and AML documentation as a condition precedent."
       },
       "schedule": null,
       "unit": null,
@@ -840,15 +939,16 @@
       "derived": false,
       "evidence": [
         {
-          "chunk_id": "[[p08-s5.1-c(f)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-          "verified": false,
+          "chunk_id": "p08-s5.1-c(f)",
+          "page": 8,
+          "section": "5.1 Conditions to the Loan",
+          "clause": "f",
+          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-your-customer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
+          "verified": true,
           "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-c(f)",
-          "value_text": null
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -856,22 +956,38 @@
       "term_id": "G6.events_of_default",
       "name": "events_of_default",
       "group": "G6",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":",
+      "normalized_value": {
+        "present": true,
+        "summary": "Defines the events of default that allow the lender to accelerate the debt and exercise remedies."
+      },
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p15-s9.1-p01",
+          "page": 15,
+          "section": "9.1 Events of Default",
+          "clause": null,
+          "quote": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G6.cross_default",
       "name": "cross_default",
       "group": "G6",
-      "value_text": "The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
+      "value_text": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
       "normalized_value": {
         "present": true,
-        "summary": "An event of default is triggered if the Borrower fails to pay Material Indebtedness when due or if any event or condition occurs under any agreement relating to Material Indebtedness that permits the holder to accelerate its maturity."
+        "summary": "Triggers an event of default if the borrower defaults on other material indebtedness."
       },
       "schedule": null,
       "unit": null,
@@ -887,7 +1003,8 @@
           "verified": true,
           "value_in_quote": false,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -895,10 +1012,10 @@
       "term_id": "G6.change_of_control",
       "name": "change_of_control",
       "group": "G6",
-      "value_text": "Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
+      "value_text": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
       "normalized_value": {
         "present": true,
-        "summary": "A change of ownership or control of the borrower constitutes an Event of Default under Section 9.1(h)."
+        "summary": "Triggers an event of default upon a change in ownership or control of the borrower."
       },
       "schedule": null,
       "unit": null,
@@ -906,15 +1023,16 @@
       "derived": false,
       "evidence": [
         {
-          "chunk_id": "[[p15-s9.1-c(h)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
+          "chunk_id": "p15-s9.1-c(h)",
+          "page": 15,
+          "section": "9.1 Events of Default",
+          "clause": "h",
           "quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-          "verified": false,
+          "verified": true,
           "value_in_quote": false,
-          "found_in_chunk": "p15-s9.1-c(h)",
-          "value_text": null
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -922,8 +1040,8 @@
       "term_id": "G6.governing_law",
       "name": "governing_law",
       "group": "G6",
-      "value_text": "the laws of the State of New York",
-      "normalized_value": "the laws of the State of New York",
+      "value_text": "laws of the State of New York",
+      "normalized_value": "laws of the State of New York",
       "schedule": null,
       "unit": null,
       "status": "found",
@@ -938,7 +1056,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ]
     },
@@ -946,34 +1065,64 @@
       "term_id": "G6.jurisdiction",
       "name": "jurisdiction",
       "group": "G6",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "state and federal courts located in New York County, New York",
+      "normalized_value": "state and federal courts located in New York County, New York",
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p17-s10.4-p01",
+          "page": 17,
+          "section": "10.4 Jurisdiction",
+          "clause": null,
+          "quote": "Each party irrevocably submits to the exclusive jurisdiction of the state and federal courts located in New York County, New York, for any action arising out of or relating to the Closing Documents, and waives any objection to venue in those courts.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     },
     {
       "term_id": "G6.exclusions",
       "name": "exclusions",
       "group": "G6",
-      "value_text": null,
-      "normalized_value": null,
+      "value_text": "The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and leasehold interests (together, the \"Excluded Assets\").",
+      "normalized_value": {
+        "present": true,
+        "summary": "Defines assets excluded from the collateral package."
+      },
       "schedule": null,
       "unit": null,
-      "status": "missing",
+      "status": "found",
       "derived": false,
-      "evidence": []
+      "evidence": [
+        {
+          "chunk_id": "p13-s8.4-p01",
+          "page": 13,
+          "section": "8.4 Excluded Assets",
+          "clause": null,
+          "quote": "The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ]
     }
   ],
   "compliance_matrix": [
     {
       "rule_id": "CR-01",
+      "title": "Loan-to-value at most 75%",
       "rule_type": "threshold",
       "verdict": "pass",
       "method": "deterministic",
-      "rationale": "loan_amount / collateral_value <= 0.75 with collateral_value=8e+06, loan_amount=5e+06 -> met",
+      "rationale": "collateral value is 8e+06, loan amount is 5e+06: meets the rule (loan_amount / collateral_value <= 0.75)",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -990,7 +1139,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p02-s1.1-p06",
@@ -1001,7 +1151,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Five Million Dollars ($5,000,000)",
+          "located_by_code": false
         },
         {
           "chunk_id": "p05-s2.1-p01",
@@ -1012,7 +1163,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": "Five Million Dollars ($5,000,000)",
+          "located_by_code": false
         },
         {
           "chunk_id": "p13-s8.3-p01",
@@ -1023,33 +1175,47 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-02",
+      "title": "Maximum leverage covenant no looser than 4.00x",
       "rule_type": "threshold",
-      "verdict": "needs_human_review",
+      "verdict": "pass",
       "method": "deterministic",
-      "rationale": "Evidence for ['max_leverage_ratio'] did not verify.",
-      "reason_codes": [
-        "UNVERIFIED_EVIDENCE"
-      ],
+      "rationale": "maximum leverage ratio is 3.5: meets the rule (max_leverage_ratio <= 4.0); maximum leverage ratio is 3.25: meets the rule (max_leverage_ratio <= 4.0)",
+      "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
         "max_leverage_ratio"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "chunk_id": "p11-s7.1-c(a)",
+          "page": 11,
+          "section": "7.1 Financial Covenants",
+          "clause": "a",
+          "quote": "(a) Maximum Leverage Ratio. The Leverage Ratio shall not exceed 3.50:1.00; provided that for each fiscal quarter ending after December 31, 2028, the Leverage Ratio shall not exceed 3.25:1.00.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ],
       "absence": null
     },
     {
       "rule_id": "CR-03",
+      "title": "Minimum DSCR covenant no looser than 1.25x",
       "rule_type": "threshold",
       "verdict": "pass",
       "method": "deterministic",
-      "rationale": "min_dscr >= 1.25 with min_dscr=1.3 -> met",
+      "rationale": "minimum DSCR is 1.3: meets the rule (min_dscr >= 1.25)",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1065,17 +1231,19 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-04",
+      "title": "Tenor at most 7 years",
       "rule_type": "threshold",
       "verdict": "pass",
       "method": "deterministic",
-      "rationale": "tenor_months <= 84 with tenor_months=60 -> met",
+      "rationale": "tenor in months is 60: meets the rule (tenor_months <= 84)",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1091,17 +1259,19 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-05",
+      "title": "Interest rate has a defined benchmark and margin",
       "rule_type": "threshold",
       "verdict": "pass",
       "method": "deterministic",
-      "rationale": "margin > 0 with margin=2.75 -> met",
+      "rationale": "margin is 2.75: meets the rule (margin > 0)",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1109,6 +1279,18 @@
         "margin"
       ],
       "evidence": [
+        {
+          "chunk_id": "p04-s1.1-p28",
+          "page": 4,
+          "section": "1.1 Defined Terms",
+          "clause": null,
+          "quote": "and \"Term SOFR\" means the forward-looking one-month term rate based on SOFR published by CME Group Benchmark Administration Limited, or any successor administrator.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        },
         {
           "chunk_id": "p06-s3.1-c(a)",
           "page": 6,
@@ -1118,7 +1300,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p19-sch1-p02",
@@ -1129,7 +1312,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p02-s1.1-p02",
@@ -1140,7 +1324,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p06-s3.1-c(a)",
@@ -1151,7 +1336,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p19-sch1-p03",
@@ -1162,17 +1348,19 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-06",
+      "title": "Collateral clearly described and perfected",
       "rule_type": "presence",
       "verdict": "pass",
       "method": "llm",
-      "rationale": "The agreement specifically identifies the collateral as all Equipment and all Receivables of the Borrower. Additionally, it explicitly states that the security interest will be perfected by filing a Form UCC-1 financing statement with the Secretary of State of the State of Delaware.",
+      "rationale": "The agreement specifically identifies the collateral as all Equipment and all Receivables. It also explicitly states that the security interest will be perfected by filing a UCC-1 financing statement in Delaware.",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1180,17 +1368,6 @@
         "collateral_perfection"
       ],
       "evidence": [
-        {
-          "chunk_id": "p02-s1.1-p05",
-          "page": 2,
-          "section": "1.1 Defined Terms",
-          "clause": null,
-          "quote": "\"Collateral\" means all Equipment and all Receivables of the Borrower, together with all proceeds of them, in each case as described in Article 8.",
-          "verified": true,
-          "value_in_quote": true,
-          "found_in_chunk": null,
-          "value_text": null
-        },
         {
           "chunk_id": "p13-s8.1-p01",
           "page": 13,
@@ -1200,39 +1377,31 @@
           "verified": true,
           "value_in_quote": false,
           "found_in_chunk": null,
-          "value_text": null
-        },
-        {
-          "chunk_id": "p08-s5.1-c(b)",
-          "page": 8,
-          "section": "5.1 Conditions to the Loan",
-          "clause": "b",
-          "quote": "(b) Security Agreement. The Lender has received the Security Agreement, duly executed by the Borrower, together with a financing statement on Form UCC-1 naming the Borrower as debtor and the Lender as secured party, in form suitable for filing.",
-          "verified": true,
-          "value_in_quote": false,
-          "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         },
         {
           "chunk_id": "p13-s8.2-p01",
           "page": 13,
           "section": "8.2 Perfection",
           "clause": null,
-          "quote": "The security interest of the Lender in the Collateral shall be perfected by the filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware. The Borrower shall take all other actions the Lender reasonably requests to perfect and protect its security interest,",
+          "quote": "The security interest of the Lender in the Collateral shall be perfected by the filing of a financing statement on Form UCC-1 with the Secretary of State of the State of Delaware.",
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-07",
+      "title": "Events of default include cross-default",
       "rule_type": "presence",
       "verdict": "pass",
       "method": "llm",
-      "rationale": "The quoted clause establishes that an event of default is triggered by the borrower's default on other indebtedness (Material Indebtedness) or the occurrence of conditions permitting acceleration. This directly satisfies the cross-default requirement under CR-07.",
+      "rationale": "The agreement includes an event of default triggered by the borrower's default on other indebtedness that permits acceleration, satisfying the cross-default rule.",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1248,17 +1417,19 @@
           "verified": true,
           "value_in_quote": false,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-08",
+      "title": "Quarterly financials delivered within 45 days",
       "rule_type": "threshold",
       "verdict": "fail",
       "method": "deterministic",
-      "rationale": "reporting_days_quarterly <= 45 with reporting_days_quarterly=60 -> not met",
+      "rationale": "days to deliver quarterly reports is 60: does not meet the rule (reporting_days_quarterly <= 45)",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1274,13 +1445,15 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": true
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-09",
+      "title": "Governing law and jurisdiction specified",
       "rule_type": "presence",
       "verdict": "pass",
       "method": "deterministic",
@@ -1288,7 +1461,8 @@
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
-        "governing_law"
+        "governing_law",
+        "jurisdiction"
       ],
       "evidence": [
         {
@@ -1300,45 +1474,59 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
+        },
+        {
+          "chunk_id": "p17-s10.4-p01",
+          "page": 17,
+          "section": "10.4 Jurisdiction",
+          "clause": null,
+          "quote": "Each party irrevocably submits to the exclusive jurisdiction of the state and federal courts located in New York County, New York, for any action arising out of or relating to the Closing Documents, and waives any objection to venue in those courts.",
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-10",
+      "title": "Change-of-control protection present",
       "rule_type": "presence",
-      "verdict": "needs_human_review",
+      "verdict": "pass",
       "method": "llm",
-      "rationale": "Evidence for ['change_of_control'] did not verify.",
-      "reason_codes": [
-        "CITATION_MISMATCH"
-      ],
+      "rationale": "The credit policy rule is met because a change of control of the borrower is explicitly designated as an Event of Default under Section 9.1.",
+      "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
         "change_of_control"
       ],
       "evidence": [
         {
-          "chunk_id": "[[p15-s9.1-c(h)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
+          "chunk_id": "p15-s9.1-c(h)",
+          "page": 15,
+          "section": "9.1 Events of Default",
+          "clause": "h",
           "quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-          "verified": false,
+          "verified": true,
           "value_in_quote": false,
-          "found_in_chunk": "p15-s9.1-c(h)",
-          "value_text": null
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
     },
     {
       "rule_id": "CR-11",
+      "title": "Guarantor named where the borrower is an SPV",
       "rule_type": "presence",
       "verdict": "pass",
       "method": "llm",
-      "rationale": "Not applicable: borrower_type == 'spv' is false for this deal.",
+      "rationale": "Not applicable to this deal: the rule covers only deals where borrower_type == 'spv'.",
       "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
@@ -1349,13 +1537,12 @@
     },
     {
       "rule_id": "CR-12",
+      "title": "Conditions precedent include KYC/AML completion",
       "rule_type": "presence",
-      "verdict": "needs_human_review",
+      "verdict": "pass",
       "method": "llm",
-      "rationale": "Evidence for ['conditions_precedent', 'kyc_aml_condition'] did not verify.",
-      "reason_codes": [
-        "CITATION_MISMATCH"
-      ],
+      "rationale": "The agreement explicitly requires the lender to receive and be satisfied with all KYC and AML documentation and information before making the loan.",
+      "reason_codes": [],
       "gates_failed": [],
       "required_terms": [
         "conditions_precedent",
@@ -1363,26 +1550,28 @@
       ],
       "evidence": [
         {
-          "chunk_id": "[[p08-s5.1-p01]]",
-          "page": 0,
-          "section": null,
+          "chunk_id": "p08-s5.1-p01",
+          "page": 8,
+          "section": "5.1 Conditions to the Loan",
           "clause": null,
           "quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-p01",
-          "value_text": null
+          "verified": true,
+          "value_in_quote": true,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         },
         {
-          "chunk_id": "[[p08-s5.1-c(f)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-          "verified": false,
+          "chunk_id": "p08-s5.1-c(f)",
+          "page": 8,
+          "section": "5.1 Conditions to the Loan",
+          "clause": "f",
+          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-your-customer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
+          "verified": true,
           "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-c(f)",
-          "value_text": null
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "absence": null
@@ -1393,7 +1582,7 @@
       "risk_id": "R-01",
       "title": "CR-08: Quarterly financials delivered within 45 days",
       "category": "operational",
-      "description": "reporting_days_quarterly <= 45 with reporting_days_quarterly=60 -> not met",
+      "description": "days to deliver quarterly reports is 60: does not meet the rule (reporting_days_quarterly <= 45)",
       "severity": 2,
       "likelihood": 4,
       "score": 8,
@@ -1412,7 +1601,8 @@
           "verified": true,
           "value_in_quote": true,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": true
         }
       ],
       "mitigation": "Renegotiate or obtain the protection.",
@@ -1420,9 +1610,9 @@
     },
     {
       "risk_id": "R-02",
-      "title": "Delayed Quarterly Financial Reporting",
+      "title": "Extended Quarterly Reporting Timeline",
       "category": "compliance",
-      "description": "Quarterly financials are required within sixty (60) days instead of the policy requirement of forty-five (45) days. Quote: 'Within sixty (60) days after the end of each of the first three fiscal quarters of each fiscal year, the unaudited balance sheet and statements of income and cash flows of the Borrower as of the end of that quarter'",
+      "description": "The reporting window for quarterly financials exceeds the credit policy maximum by allowing 60 days instead of 45 days.",
       "severity": 3,
       "likelihood": 4,
       "score": 12,
@@ -1439,688 +1629,74 @@
           "verified": true,
           "value_in_quote": false,
           "found_in_chunk": null,
-          "value_text": null
+          "value_text": null,
+          "located_by_code": false
         }
       ],
       "mitigation": "Negotiate an amendment to shorten the quarterly reporting period to 45 days.",
       "owner_role": "Credit officer"
+    },
+    {
+      "risk_id": "R-03",
+      "title": "Exclusion of Certificated Vehicles and Real Property from Collateral",
+      "category": "operational",
+      "description": "Certain asset classes such as titled vehicles and real property leasehold interests are excluded from the collateral pool, potentially reducing recovery value in a liquidation scenario.",
+      "severity": 3,
+      "likelihood": 2,
+      "score": 6,
+      "priority": "Medium",
+      "source": "model_identified",
+      "related_rules": [],
+      "evidence": [
+        {
+          "chunk_id": "p13-s8.4-p01",
+          "page": 13,
+          "section": "8.4",
+          "clause": null,
+          "quote": "The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and l",
+          "verified": true,
+          "value_in_quote": false,
+          "found_in_chunk": null,
+          "value_text": null,
+          "located_by_code": false
+        }
+      ],
+      "mitigation": "Monitor asset composition and enforce strict limits on purchase-money security interests.",
+      "owner_role": "Credit officer"
     }
   ],
-  "gaps": [
-    {
-      "gap_id": "GAP-01",
-      "kind": "missing",
-      "term_id": "G3.fees",
-      "description": "fees is missing",
-      "evidence": []
-    },
-    {
-      "gap_id": "GAP-02",
-      "kind": "missing",
-      "term_id": "G3.interest_period",
-      "description": "interest_period is missing",
-      "evidence": []
-    },
-    {
-      "gap_id": "GAP-03",
-      "kind": "missing",
-      "term_id": "G4.negative_covenants",
-      "description": "negative_covenants is missing",
-      "evidence": []
-    },
-    {
-      "gap_id": "GAP-04",
-      "kind": "missing",
-      "term_id": "G6.events_of_default",
-      "description": "events_of_default is missing",
-      "evidence": []
-    },
-    {
-      "gap_id": "GAP-05",
-      "kind": "missing",
-      "term_id": "G6.jurisdiction",
-      "description": "jurisdiction is missing",
-      "evidence": []
-    },
-    {
-      "gap_id": "GAP-06",
-      "kind": "missing",
-      "term_id": "G6.exclusions",
-      "description": "exclusions is missing",
-      "evidence": []
-    }
-  ],
+  "gaps": [],
   "executive_summary": {
     "recommendation": "approve_with_conditions",
     "model_recommendation": "approve_with_conditions",
     "recommendation_capped": false,
     "cap_reason": null,
-    "narrative": "Northwind Logistics LLC, an operating company, requests a $5,000,000 Senior Secured Term Loan from Meridian Commercial Bank, N.A., secured by all Equipment and Receivables. The deal passes most compliance checks, including LTV, DSCR, and tenor. However, rule CR-08 fails because quarterly financial reporting is set to sixty (60) days instead of the required forty-five (45) days. Additionally, rules CR-02, CR-10, and CR-12 require human review due to unverified evidence or citation mismatches regarding the leverage ratio, change of control, and conditions precedent. Information gaps also exist regarding fees, interest periods, and negative covenants. We recommend approval with conditions to address the reporting timeline and verify unverified items.",
+    "narrative": "Meridian Commercial Bank, N.A. proposes a $5,000,000 Senior Secured Term Loan to Northwind Logistics LLC, maturing on April 1, 2031, supported by equipment and receivables appraised at $8,000,000. While the transaction complies with core financial and collateral rules, it fails credit policy rule CR-08 because the quarterly reporting timeframe is set at 60 days instead of the required 45 days. A human reviewer must verify the reporting covenant and assess whether to waive or negotiate this condition. We recommend approving the deal subject to conditions.",
     "compliance_tally": {
-      "pass": 8,
+      "pass": 11,
       "fail": 1,
-      "needs_human_review": 3
+      "needs_human_review": 0
     },
     "top_risks": [
-      "R-02 Delayed Quarterly Financial Reporting (High, 12)",
-      "R-01 CR-08: Quarterly financials delivered within 45 days (Medium, 8)"
+      "R-02 Extended Quarterly Reporting Timeline (High, 12)",
+      "R-01 CR-08: Quarterly financials delivered within 45 days (Medium, 8)",
+      "R-03 Exclusion of Certificated Vehicles and Real Property from Collateral (Medium, 6)"
     ],
     "follow_ups": [
       {
         "n": 1,
-        "action": "Review and negotiate the quarterly financial reporting timeline to align with policy (45 days instead of 60 days).",
-        "owner_role": "Credit Risk Manager"
+        "action": "Negotiate a reduction in the quarterly reporting period from 60 days to 45 days to align with credit policy.",
+        "owner_role": "Loan Officer"
       },
       {
         "n": 2,
-        "action": "Verify the leverage ratio covenant evidence and terms.",
-        "owner_role": "Underwriter"
-      },
-      {
-        "n": 3,
-        "action": "Verify the change of control clause and conditions precedent documentation.",
-        "owner_role": "Legal Counsel"
+        "action": "Verify receipt and satisfactory completion of all KYC and AML documentation prior to the Effective Date.",
+        "owner_role": "Compliance Officer"
       }
-    ]
+    ],
+    "unsupported_figures": []
   },
-  "escalations": [
-    {
-      "escalation_id": "E-01",
-      "tier": 2,
-      "reason_code": "CITATION_MISMATCH",
-      "target_ref": "CR-10",
-      "summary": "Evidence for ['change_of_control'] did not verify.",
-      "evidence": [
-        {
-          "chunk_id": "[[p15-s9.1-c(h)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p15-s9.1-c(h)",
-          "value_text": null
-        }
-      ]
-    },
-    {
-      "escalation_id": "E-02",
-      "tier": 2,
-      "reason_code": "CITATION_MISMATCH",
-      "target_ref": "CR-12",
-      "summary": "Evidence for ['conditions_precedent', 'kyc_aml_condition'] did not verify.",
-      "evidence": [
-        {
-          "chunk_id": "[[p08-s5.1-p01]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-p01",
-          "value_text": null
-        },
-        {
-          "chunk_id": "[[p08-s5.1-c(f)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-c(f)",
-          "value_text": null
-        }
-      ]
-    },
-    {
-      "escalation_id": "E-03",
-      "tier": 3,
-      "reason_code": "UNVERIFIED_EVIDENCE",
-      "target_ref": "CR-02",
-      "summary": "Evidence for ['max_leverage_ratio'] did not verify.",
-      "evidence": []
-    },
-    {
-      "escalation_id": "E-04",
-      "tier": 3,
-      "reason_code": "UNVERIFIED_EVIDENCE",
-      "target_ref": "G6.change_of_control",
-      "summary": "Quote for change_of_control did not verify.",
-      "evidence": [
-        {
-          "chunk_id": "[[p15-s9.1-c(h)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p15-s9.1-c(h)",
-          "value_text": null
-        }
-      ]
-    },
-    {
-      "escalation_id": "E-05",
-      "tier": 3,
-      "reason_code": "UNVERIFIED_EVIDENCE",
-      "target_ref": "G6.conditions_precedent",
-      "summary": "Quote for conditions_precedent did not verify.",
-      "evidence": [
-        {
-          "chunk_id": "[[p08-s5.1-p01]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-p01",
-          "value_text": null
-        }
-      ]
-    },
-    {
-      "escalation_id": "E-06",
-      "tier": 3,
-      "reason_code": "UNVERIFIED_EVIDENCE",
-      "target_ref": "G6.kyc_aml_condition",
-      "summary": "Quote for kyc_aml_condition did not verify.",
-      "evidence": [
-        {
-          "chunk_id": "[[p08-s5.1-c(f)]]",
-          "page": 0,
-          "section": null,
-          "clause": null,
-          "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-          "verified": false,
-          "value_in_quote": false,
-          "found_in_chunk": "p08-s5.1-c(f)",
-          "value_text": null
-        }
-      ]
-    }
-  ],
-  "agent_messages": [
-    {
-      "msg_id": "M-01",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G3.fees",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "value_not_in_quote",
-        "previous_value_text": "one percent (1.00%) of the principal amount of the Loan, being Fifty Thousand Dollars ($50,000)",
-        "previous_quote": "Section 3.4 Other Fees. The Borrower shall pay the reasonable and documented out-of-pocket costs of the Lender in connection with the preparation, execution and enforcement of the Closing Documents, including the reasonable fees of one outside counsel. No commitment fee, agency fee or prepayment",
-        "closest_text": null
-      }
-    },
-    {
-      "msg_id": "M-02",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G3.interest_period",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "value_not_in_quote",
-        "previous_value_text": "each period of one (1) month",
-        "previous_quote": "Benchmark: Term SOFR for an Interest Period of one (1) month.",
-        "closest_text": null
-      }
-    },
-    {
-      "msg_id": "M-03",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G4.max_leverage_ratio",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "no_evidence",
-        "previous_value_text": "3.50:1.00",
-        "previous_quote": null,
-        "closest_text": null
-      }
-    },
-    {
-      "msg_id": "M-04",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G4.negative_covenants",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_not_in_chunk",
-        "previous_value_text": "Section 7.3 Negative Covenants. Until the Loan and all other amounts owing under the Closing Documents have been paid in full, the Borrower shall not, without the prior written consent of the Lender:",
-        "previous_quote": "(b) Liens. Create or permit any Lien on any of its assets, other than (i) Liens in favor of the Lender, (ii) Liens for taxes not yet due, (iii) statutory Liens of carriers, warehousemen and mechanics arising in the ordinary course of business for amounts not yet delinquent, and (iv) purchase-money",
-        "closest_text": "(b) Liens. Create or permit any Lien on any of its assets, other than (i) Liens in favor of the"
-      }
-    },
-    {
-      "msg_id": "M-05",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.conditions_precedent",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-        "previous_quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-        "closest_text": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:"
-      }
-    },
-    {
-      "msg_id": "M-06",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.kyc_aml_condition",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
-        "previous_quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-        "closest_text": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower."
-      }
-    },
-    {
-      "msg_id": "M-07",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.events_of_default",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":",
-        "previous_quote": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":",
-        "closest_text": "Section 9.1 Events of Default. Each of the following is an \"Event of Default\":"
-      }
-    },
-    {
-      "msg_id": "M-08",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.cross_default",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
-        "previous_quote": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity,",
-        "closest_text": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so."
-      }
-    },
-    {
-      "msg_id": "M-09",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.change_of_control",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
-        "previous_quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-        "closest_text": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests."
-      }
-    },
-    {
-      "msg_id": "M-10",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.governing_law",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "laws of the State of New York",
-        "previous_quote": "Section 10.3 Governing Law. This Agreement and each other Closing Document, and any claim or dispute arising out of or relating to them, shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflict of laws principles.",
-        "closest_text": "Section 10.3 Governing Law. This Agreement and each other Closing Document, and any claim or dispute arising out of or relating to them, shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflict of laws principles."
-      }
-    },
-    {
-      "msg_id": "M-11",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.jurisdiction",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "state and federal courts located in New York County, New York",
-        "previous_quote": "Section 10.4 Jurisdiction. Each party irrevocably submits to the exclusive jurisdiction of the state and federal courts located in New York County, New York, for any action arising out of or relating to the Closing Documents, and waives any objection to venue in those courts.",
-        "closest_text": "Section 10.4 Jurisdiction. Each party irrevocably submits to the exclusive jurisdiction of the state and federal courts located in New York County, New York, for any action arising out of or relating to the Closing Documents, and waives any objection to venue in those courts."
-      }
-    },
-    {
-      "msg_id": "M-12",
-      "kind": "RetryRequest",
-      "sender": "verification",
-      "recipient": "extraction",
-      "subject_ref": "G6.exclusions",
-      "in_reply_to": null,
-      "payload": {
-        "check_pass": 1,
-        "reason": "quote_in_other_chunk",
-        "previous_value_text": "(a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and leasehold interests (together, the \"Excluded Assets\").",
-        "previous_quote": "Section 8.4 Excluded Assets. The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its",
-        "closest_text": "Section 8.4 Excluded Assets. The Collateral does not include (a) vehicles that are subject to a certificate of title where a purchase-money lender has a prior lien permitted by Section 7.3(b), (b) any lease, license or contract to the extent that a grant of a security interest would violate its terms, or (c) real property and leasehold interests (together, the \"Excluded Assets\")."
-      }
-    },
-    {
-      "msg_id": "M-13",
-      "kind": "EvidenceRequest",
-      "sender": "compliance",
-      "recipient": "extraction",
-      "subject_ref": "CR-02",
-      "in_reply_to": null,
-      "payload": {
-        "rule_id": "CR-02",
-        "need": [
-          "max_leverage_ratio"
-        ]
-      }
-    },
-    {
-      "msg_id": "M-14",
-      "kind": "EvidenceRequest",
-      "sender": "compliance",
-      "recipient": "extraction",
-      "subject_ref": "CR-07",
-      "in_reply_to": null,
-      "payload": {
-        "rule_id": "CR-07",
-        "need": [
-          "cross_default"
-        ]
-      }
-    },
-    {
-      "msg_id": "M-15",
-      "kind": "EvidenceRequest",
-      "sender": "compliance",
-      "recipient": "extraction",
-      "subject_ref": "CR-09",
-      "in_reply_to": null,
-      "payload": {
-        "rule_id": "CR-09",
-        "need": [
-          "governing_law"
-        ]
-      }
-    },
-    {
-      "msg_id": "M-16",
-      "kind": "EvidenceRequest",
-      "sender": "compliance",
-      "recipient": "extraction",
-      "subject_ref": "CR-10",
-      "in_reply_to": null,
-      "payload": {
-        "rule_id": "CR-10",
-        "need": [
-          "change_of_control"
-        ]
-      }
-    },
-    {
-      "msg_id": "M-17",
-      "kind": "EvidenceRequest",
-      "sender": "compliance",
-      "recipient": "extraction",
-      "subject_ref": "CR-12",
-      "in_reply_to": null,
-      "payload": {
-        "rule_id": "CR-12",
-        "need": [
-          "conditions_precedent",
-          "kyc_aml_condition"
-        ]
-      }
-    },
-    {
-      "msg_id": "M-13-reply",
-      "kind": "EvidenceReply",
-      "sender": "extraction",
-      "recipient": "compliance",
-      "subject_ref": "CR-02",
-      "in_reply_to": "M-13",
-      "payload": {
-        "result": "found",
-        "sections_searched": [],
-        "terms": [
-          {
-            "term_id": "G4.max_leverage_ratio",
-            "name": "max_leverage_ratio",
-            "group": "G4",
-            "value_text": "3.50:1.00; provided that for each fiscal quarter ending after December 31, 2028, the Leverage Ratio shall not exceed 3.25:1.00",
-            "normalized_value": 3.5,
-            "schedule": [
-              {
-                "value_text": "3.50:1.00",
-                "normalized_value": 3.5,
-                "applies": "fiscal quarters ending on or before December 31, 2028"
-              },
-              {
-                "value_text": "3.25:1.00",
-                "normalized_value": 3.25,
-                "applies": "each fiscal quarter ending after December 31, 2028"
-              }
-            ],
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": []
-          }
-        ]
-      }
-    },
-    {
-      "msg_id": "M-14-reply",
-      "kind": "EvidenceReply",
-      "sender": "extraction",
-      "recipient": "compliance",
-      "subject_ref": "CR-07",
-      "in_reply_to": "M-14",
-      "payload": {
-        "result": "found",
-        "sections_searched": [],
-        "terms": [
-          {
-            "term_id": "G6.cross_default",
-            "name": "cross_default",
-            "group": "G6",
-            "value_text": "The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity, whether or not it has done so.",
-            "normalized_value": {
-              "present": true,
-              "summary": "An event of default is triggered if the Borrower fails to pay Material Indebtedness when due or if any event or condition occurs under any agreement relating to Material Indebtedness that permits the holder to accelerate its maturity."
-            },
-            "schedule": null,
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": [
-              {
-                "chunk_id": "p15-s9.1-c(f)",
-                "page": 15,
-                "section": "9.1 Events of Default",
-                "clause": "f",
-                "quote": "(f) Cross-Default. The Borrower fails to pay any Material Indebtedness when due (after any applicable grace period), or any other event occurs or condition exists under any agreement relating to Material Indebtedness that permits the holder of that Material Indebtedness to accelerate its maturity,",
-                "verified": false,
-                "value_in_quote": false,
-                "found_in_chunk": null,
-                "value_text": null
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "msg_id": "M-15-reply",
-      "kind": "EvidenceReply",
-      "sender": "extraction",
-      "recipient": "compliance",
-      "subject_ref": "CR-09",
-      "in_reply_to": "M-15",
-      "payload": {
-        "result": "found",
-        "sections_searched": [],
-        "terms": [
-          {
-            "term_id": "G6.governing_law",
-            "name": "governing_law",
-            "group": "G6",
-            "value_text": "the laws of the State of New York",
-            "normalized_value": "the laws of the State of New York",
-            "schedule": null,
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": [
-              {
-                "chunk_id": "p17-s10.3-p01",
-                "page": 17,
-                "section": "10.3 Governing Law",
-                "clause": null,
-                "quote": "This Agreement and each other Closing Document, and any claim or dispute arising out of or relating to them, shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflict of laws principles.",
-                "verified": false,
-                "value_in_quote": false,
-                "found_in_chunk": null,
-                "value_text": null
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "msg_id": "M-16-reply",
-      "kind": "EvidenceReply",
-      "sender": "extraction",
-      "recipient": "compliance",
-      "subject_ref": "CR-10",
-      "in_reply_to": "M-16",
-      "payload": {
-        "result": "found",
-        "sections_searched": [],
-        "terms": [
-          {
-            "term_id": "G6.change_of_control",
-            "name": "change_of_control",
-            "group": "G6",
-            "value_text": "Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement cease to own and control at least fifty-one percent (51%) of those interests.",
-            "normalized_value": {
-              "present": true,
-              "summary": "A change of ownership or control of the borrower constitutes an Event of Default under Section 9.1(h)."
-            },
-            "schedule": null,
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": [
-              {
-                "chunk_id": "[[p15-s9.1-c(h)]]",
-                "page": 0,
-                "section": null,
-                "clause": null,
-                "quote": "(h) Change of Control. Any Person or group of Persons acting together acquires, directly or indirectly, beneficial ownership of more than fifty percent (50%) of the membership interests of the Borrower, or the persons who own the membership interests of the Borrower on the date of this Agreement",
-                "verified": false,
-                "value_in_quote": false,
-                "found_in_chunk": null,
-                "value_text": null
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "msg_id": "M-17-reply",
-      "kind": "EvidenceReply",
-      "sender": "extraction",
-      "recipient": "compliance",
-      "subject_ref": "CR-12",
-      "in_reply_to": "M-17",
-      "payload": {
-        "result": "found",
-        "sections_searched": [],
-        "terms": [
-          {
-            "term_id": "G6.conditions_precedent",
-            "name": "conditions_precedent",
-            "group": "G6",
-            "value_text": "The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date",
-            "normalized_value": {
-              "present": true,
-              "summary": "Conditions that must be satisfied or waived on or before the Effective Date before the Lender is obligated to make the Loan."
-            },
-            "schedule": null,
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": [
-              {
-                "chunk_id": "[[p08-s5.1-p01]]",
-                "page": 0,
-                "section": null,
-                "clause": null,
-                "quote": "Section 5.1 Conditions to the Loan. The obligation of the Lender to make the Loan is subject to the satisfaction, or waiver by the Lender in writing, of each of the following conditions on or before the Effective Date:",
-                "verified": false,
-                "value_in_quote": false,
-                "found_in_chunk": null,
-                "value_text": null
-              }
-            ]
-          },
-          {
-            "term_id": "G6.kyc_aml_condition",
-            "name": "kyc_aml_condition",
-            "group": "G6",
-            "value_text": "The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification for the Borrower.",
-            "normalized_value": {
-              "present": true,
-              "summary": "Condition requiring receipt and satisfaction of KYC and AML documentation and information, including the USA PATRIOT Act and beneficial ownership certification."
-            },
-            "schedule": null,
-            "unit": null,
-            "status": "found",
-            "derived": false,
-            "evidence": [
-              {
-                "chunk_id": "[[p08-s5.1-c(f)]]",
-                "page": 0,
-                "section": null,
-                "clause": null,
-                "quote": "(f) KYC and AML. The Lender has received, and is satisfied with, all documentation and other information required by regulatory authorities under applicable \"know-yourcustomer\" and anti-money laundering rules and regulations, including the USA PATRIOT Act and a beneficial ownership certification",
-                "verified": false,
-                "value_in_quote": false,
-                "found_in_chunk": null,
-                "value_text": null
-              }
-            ]
-          }
-        ]
-      }
-    }
-  ],
+  "escalations": [],
+  "agent_messages": [],
   "errors": []
 }

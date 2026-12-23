@@ -33,7 +33,7 @@ export function RuleLedger({ rules, policy }: { rules: RuleResult[]; policy: Pol
             <details className={`rule rule-${r.verdict}`}>
               <summary>
                 <span className="rule-id mono">{r.rule_id}</span>
-                <span className="rule-title">{titles.get(r.rule_id) ?? r.rule_id}</span>
+                <span className="rule-title">{r.title || titles.get(r.rule_id) || r.rule_id}</span>
                 <span className={`pill pill-${r.verdict}`}>{VERDICT_LABELS[r.verdict]}</span>
               </summary>
               <div className="rule-body">

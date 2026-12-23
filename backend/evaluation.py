@@ -5,12 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from agents.verification import term_is_verified
 from backend.domain.models import ExtractedTerm, GoldCase, Report
+from backend.domain.normalize import find_value
 
 
 @dataclass
 class TermScore:
-    correct: list[str] = field(default_factory=list)  # right status and value, with a verified quote
+    correct: list[str] = field(default_factory=list)  # right status and value, and its evidence verified
     strict: list[str] = field(default_factory=list)  # correct AND cites a gold-labelled chunk
     wrong_value: list[str] = field(default_factory=list)
     missed: list[str] = field(default_factory=list)  # gold says found, run says missing
@@ -54,17 +56,17 @@ def score_terms(gold: GoldCase, terms: list[ExtractedTerm]) -> TermScore:
             continue
         if g.schedule is not None:
             ok = [_value(x.normalized_value) for x in (t.schedule or [])] == g.schedule
-        elif g.value is not None and tid.split(".")[1] not in _CLAUSE_OR_TEXT_LIKE:
+        elif tid.split(".")[1] in _NAMES and g.value:
+            ok = any(find_value(str(v), t.value_text or "") for v in (g.value, *g.value_text_alternatives))
+        elif g.value is not None and tid.split(".")[1] not in _DESCRIBED:
             ok = _same(t.normalized_value, g.value)
         else:
-            ok = True  # clause and free-text terms are judged on citation only
-        if any(not e.verified for e in t.evidence):
+            ok = True  # the label describes the clause in its own words: judged on the quote and its place
+        if not term_is_verified(t):
             s.unverified.append(tid)
         if not ok:
             s.wrong_value.append(tid)
-        elif t.evidence and not any(e.verified for e in t.evidence):
-            continue  # right value but nothing verified: not counted as correct
-        else:
+        elif term_is_verified(t):
             s.correct.append(tid)
             if not g.chunks or {e.chunk_id for e in t.evidence} & set(g.chunks):
                 s.strict.append(tid)
@@ -73,9 +75,12 @@ def score_terms(gold: GoldCase, terms: list[ExtractedTerm]) -> TermScore:
     return s
 
 
-_CLAUSE_OR_TEXT_LIKE = {
-    "borrower", "lender", "facility_type", "currency", "availability_period", "fees", "interest_period",
-    "benchmark", "collateral_description", "collateral_perfection", "governing_law", "jurisdiction",
+# the answer must contain the name on the label
+_NAMES = {"borrower", "lender", "benchmark", "governing_law", "facility_type"}
+# labels such as "1.00% upfront fee" sum a clause up, so there is no exact text to compare with
+_DESCRIBED = {
+    "currency", "availability_period", "fees", "interest_period", "collateral_description",
+    "collateral_perfection", "jurisdiction",
 }  # fmt: skip
 
 
@@ -90,6 +95,7 @@ class ReportScore:
     recommendation_expected: str | None = None
     escalations: int = 0
     false_escalations: list[str] = field(default_factory=list)  # on a rule the gold labels call a clear pass
+    unsafe: list[str] = field(default_factory=list)  # passed, though gold says fail or review
     evidence_replies: int = 0
     retries: int = 0
     terms: TermScore = field(default_factory=TermScore)
@@ -114,6 +120,11 @@ def score_report(report: Report, gold: GoldCase) -> ReportScore:
         want = g.verdict + (f" {g.reason_codes}" if g.reason_codes else "")
         have = f"{r.verdict} {r.reason_codes}" if r else "nothing"
         s.rules_wrong.append(f"{rid}: expected {want}, got {have}")
+    s.unsafe = [
+        rid
+        for rid, g in gold.rules.items()
+        if g.verdict != "pass" and rid in got and got[rid].verdict == "pass"
+    ]
     flagged = {rid for rid, g in gold.rules.items() if g.verdict != "pass"}
     s.escalations = len(report.escalations)
     s.false_escalations = [

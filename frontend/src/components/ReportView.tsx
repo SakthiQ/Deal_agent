@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import type { PolicyRule } from "../api/client";
+import type { Decisions, PolicyRule } from "../api/client";
 import type { Report } from "../types/domain";
 import { AgentTrail } from "./AgentTrail";
 import { ReviewQueue } from "./ReviewQueue";
@@ -11,7 +11,17 @@ import { VerdictHeader } from "./VerdictHeader";
 const TABS = ["rules", "risks", "review", "trail", "terms"] as const;
 type Tab = (typeof TABS)[number];
 
-export function ReportView({ report, policy, source }: { report: Report; policy: PolicyRule[]; source: string }) {
+interface Props {
+  report: Report;
+  policy: PolicyRule[];
+  source: string;
+  runId?: string;
+  decisions?: Decisions;
+}
+
+export function ReportView({ report, policy, source, runId, decisions }: Props) {
+  // kept here, not in the queue, so switching tabs does not lose what was just decided
+  const [decided, setDecided] = useState<Decisions>(decisions ?? {});
   const [tab, setTab] = useState<Tab>("rules");
   const base = useId();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -71,6 +81,9 @@ export function ReportView({ report, policy, source }: { report: Report; policy:
               escalations={report.escalations}
               gaps={report.gaps}
               followUps={report.executive_summary?.follow_ups ?? []}
+              runId={runId}
+              decisions={decided}
+              onDecided={(d) => setDecided((old) => ({ ...old, [d.escalation_id]: d }))}
             />
           )}
           {tab === "trail" && <AgentTrail messages={report.agent_messages} errors={report.errors ?? []} />}

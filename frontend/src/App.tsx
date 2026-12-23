@@ -40,7 +40,16 @@ export function App() {
             <p>{state.message}</p>
           </section>
         )}
-        {state.phase === "ready" && <ReportView report={state.report} policy={policy} source={state.source} />}
+        {state.phase === "ready" && (
+          <ReportView
+            key={state.report.run.run_id}
+            report={state.report}
+            policy={policy}
+            source={state.source}
+            runId={state.runId}
+            decisions={state.decisions}
+          />
+        )}
       </main>
     </div>
   );

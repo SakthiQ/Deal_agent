@@ -6,12 +6,13 @@ interface Props {
   busy: boolean;
   onSample: (name: string) => void;
   onRun: (runId: string) => void;
-  onUpload: (file: File, failInject: string) => void;
+  onUpload: (file: File, failInject: string, rules: File | null) => void;
 }
 
 const SAMPLE_TITLES: Record<string, string> = {
   normal_northwind: "Northwind term loan",
   edge_harborpoint: "Harbor Point bridge loan",
+  public_edgar: "Halston term loan (SEC filing)",
 };
 
 export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
@@ -20,6 +21,7 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
   const [samples, setSamples] = useState<SampleInfo[]>([]);
   const [runs, setRuns] = useState<string[]>([]);
   const [file, setFile] = useState<File | null>(null);
+  const [rules, setRules] = useState<File | null>(null);
   const [failInject, setFailInject] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -31,7 +33,7 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (file) onUpload(file, failInject);
+    if (file) onUpload(file, failInject, rules);
   };
 
   return (
@@ -74,6 +76,11 @@ export function RunPanel({ busy, onSample, onRun, onUpload }: Props) {
               accept=".pdf,.docx,.md"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
+          </label>
+          <label className="field">
+            <span>Rule set (YAML)</span>
+            <input type="file" accept=".yaml,.yml" onChange={(e) => setRules(e.target.files?.[0] ?? null)} />
+            <span className="hint">Leave empty to use the built-in 12-rule credit policy.</span>
           </label>
           <label className="field">
             <span>Break one agent on purpose</span>

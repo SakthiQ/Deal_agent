@@ -15,6 +15,14 @@ describe("api client", () => {
     expect(form.get("fail_inject")).toBe("extraction");
   });
 
+  it("sends the rule set only when one was picked", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => reply(200, { run_id: "r1" }));
+    await api.startRun(new File(["x"], "deal.pdf"), "", new File(["y"], "rules.yaml"));
+    await api.startRun(new File(["x"], "deal.pdf"), "");
+    const sent = spy.mock.calls.map(([, init]) => ((init as RequestInit).body as FormData).has("rules"));
+    expect(sent).toEqual([true, false]);
+  });
+
   it("turns an API error into the server's message", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(reply(400, { detail: "Upload a .docx, .md, .pdf file." }));
     await expect(api.startRun(new File(["x"], "a.txt"), "")).rejects.toMatchObject({

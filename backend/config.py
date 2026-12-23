@@ -29,11 +29,12 @@ class Settings(BaseSettings):
         default="meta-llama/llama-3.3-70b-instruct:free", alias="DEAL_OPENROUTER_MODEL"
     )
     main_model: str = Field(default="claude-sonnet-5-5", alias="DEAL_MAIN_MODEL")
-    repair_model: str = Field(default="claude-haiku-5-5", alias="DEAL_REPAIR_MODEL")
-    temperature: float | None = None  # the current models reject non-default values, so it is not sent
     min_call_interval_s: float = Field(
         default=4.5, alias="DEAL_MIN_CALL_INTERVAL_S"
     )  # Gemini free tier: 15/min
+    max_input_tokens_per_min: int = Field(
+        default=240_000, alias="DEAL_MAX_INPUT_TOKENS_PER_MIN"
+    )  # Gemini only; its free tier allows 250,000. 0 = no limit
     max_llm_retries: int = 4  # inside the gateway (tenacity), never in the graph
     request_timeout_s: float = 120.0
 
@@ -41,9 +42,9 @@ class Settings(BaseSettings):
     price_in_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_IN_PER_MTOK")
     price_out_per_mtok: float = Field(default=0.0, alias="DEAL_PRICE_OUT_PER_MTOK")
 
-    langsmith_enabled: bool = Field(default=False, alias="DEAL_LANGSMITH_ENABLED")
+    # Reuse a saved answer when the same model gets the same prompt for the same purpose. Off by default:
+    # a cached run measures nothing.
     cache_enabled: bool = Field(default=False, alias="DEAL_CACHE_ENABLED")
-    human_review_pause: bool = False  # interrupt() before assembly; off by default
     second_read: bool = True  # second read of model-judged rules with evidence reversed
 
     runs_dir: Path = PROJECT_DIR / "runs"

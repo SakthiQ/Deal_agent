@@ -1,6 +1,6 @@
 {
   "run": {
-    "run_id": "20261220-071313-9cd9d2",
+    "run_id": "20261223-065955-9cd9d2",
     "status": "partial",
     "document": {
       "file": "deal.pdf",
@@ -18,10 +18,10 @@
     },
     "usage": {
       "llm_calls": 1,
-      "input_tokens": 1161,
-      "output_tokens": 156,
+      "input_tokens": 889,
+      "output_tokens": 306,
       "cost_usd": 0.0,
-      "seconds": 6.822
+      "seconds": 13.201
     }
   },
   "deal_snapshot": {},
@@ -29,6 +29,7 @@
   "compliance_matrix": [
     {
       "rule_id": "CR-01",
+      "title": "Loan-to-value at most 75%",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -46,6 +47,7 @@
     },
     {
       "rule_id": "CR-02",
+      "title": "Maximum leverage covenant no looser than 4.00x",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -62,6 +64,7 @@
     },
     {
       "rule_id": "CR-03",
+      "title": "Minimum DSCR covenant no looser than 1.25x",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -78,6 +81,7 @@
     },
     {
       "rule_id": "CR-04",
+      "title": "Tenor at most 7 years",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -94,6 +98,7 @@
     },
     {
       "rule_id": "CR-05",
+      "title": "Interest rate has a defined benchmark and margin",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -111,6 +116,7 @@
     },
     {
       "rule_id": "CR-06",
+      "title": "Collateral clearly described and perfected",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "llm",
@@ -128,6 +134,7 @@
     },
     {
       "rule_id": "CR-07",
+      "title": "Events of default include cross-default",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "llm",
@@ -144,6 +151,7 @@
     },
     {
       "rule_id": "CR-08",
+      "title": "Quarterly financials delivered within 45 days",
       "rule_type": "threshold",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -160,6 +168,7 @@
     },
     {
       "rule_id": "CR-09",
+      "title": "Governing law and jurisdiction specified",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "deterministic",
@@ -169,13 +178,15 @@
       ],
       "gates_failed": [],
       "required_terms": [
-        "governing_law"
+        "governing_law",
+        "jurisdiction"
       ],
       "evidence": [],
       "absence": null
     },
     {
       "rule_id": "CR-10",
+      "title": "Change-of-control protection present",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "llm",
@@ -192,6 +203,7 @@
     },
     {
       "rule_id": "CR-11",
+      "title": "Guarantor named where the borrower is an SPV",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "llm",
@@ -208,6 +220,7 @@
     },
     {
       "rule_id": "CR-12",
+      "title": "Conditions precedent include KYC/AML completion",
       "rule_type": "presence",
       "verdict": "needs_human_review",
       "method": "llm",
@@ -228,17 +241,29 @@
   "gaps": [],
   "executive_summary": {
     "recommendation": "insufficient_information",
-    "model_recommendation": "insufficient_information",
-    "recommendation_capped": false,
-    "cap_reason": null,
-    "narrative": "The deal evaluation involves compliance rules CR-01 through CR-12, all of which returned a verdict of 'needs_human_review' because 'the compliance step failed' with the reason 'AGENT_FAILURE'. As a result, no compliance evaluation was successfully performed. Due to the complete failure of the compliance evaluation step across all rules, there is insufficient verified information regarding deal terms, covenants, or policy adherence. A human reviewer must investigate the agent failure, manually review the transaction terms, and ensure compliance verification is completed before any credit decision can be finalized. I recommend an insufficient_information decision pending manual review and resolution of the agent failures.",
+    "model_recommendation": "decline",
+    "recommendation_capped": true,
+    "cap_reason": "no Critical problem was found to decline on, and CR-01 could not be checked",
+    "narrative": "This credit review involves a deal where all compliance evaluation rules failed due to an agent failure, leaving rules CR-01 through CR-12 unevaluated and requiring human review. Due to the total failure of the automated compliance step, there is insufficient verified information to safely process the transaction. Therefore, the recommendation is to decline the deal until manual verification can be successfully completed.",
     "compliance_tally": {
       "pass": 0,
       "fail": 0,
       "needs_human_review": 12
     },
     "top_risks": [],
-    "follow_ups": []
+    "follow_ups": [
+      {
+        "n": 1,
+        "action": "Manually evaluate compliance rules CR-01 through CR-12.",
+        "owner_role": "Compliance Officer"
+      },
+      {
+        "n": 2,
+        "action": "Investigate the agent failure cause in the compliance evaluation pipeline.",
+        "owner_role": "System Administrator"
+      }
+    ],
+    "unsupported_figures": []
   },
   "escalations": [
     {

@@ -89,12 +89,14 @@ class Evidence(_Model):
     value_in_quote: bool = False  # value_text is in the quote and converts to normalized_value
     found_in_chunk: str | None = None  # set when the quote sits in a different chunk
     value_text: str | None = None  # the value as written at this place (used when places differ)
+    located_by_code: bool = False  # the model gave the value but no usable quote; code found the clause
 
 
 class ScheduleStep(_Model):
     value_text: str
     normalized_value: Any = None
     applies: str  # "until 2025-12-31", "if leverage > 3.0x"
+    verified: bool = False  # the cited clause states this step
 
 
 class ExtractedTerm(_Model):
@@ -170,6 +172,7 @@ class AbsenceEvidence(_Model):
 
 class RuleResult(_Model):
     rule_id: str
+    title: str = ""  # from the rule set, so the report can be read without it
     rule_type: Literal["threshold", "presence"]
     verdict: Verdict
     method: Literal["deterministic", "llm"]
@@ -302,6 +305,7 @@ class ExecutiveSummary(_Model):
     compliance_tally: dict[str, int] = {}
     top_risks: list[str] = []
     follow_ups: list[FollowUp] = []
+    unsupported_figures: list[str] = []  # figures in the narrative that are not in the reviewed data
 
 
 class Escalation(_Model):

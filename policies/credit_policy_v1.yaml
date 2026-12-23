@@ -105,7 +105,7 @@ rules:
     category: legal
     type: presence
     check: deterministic                # present and verified = pass
-    requires: [governing_law]
+    requires: [governing_law, jurisdiction]
     absence_keywords: ["governing law", "governed by", "laws of the state", "construed in accordance with"]
     severity_if_fail: medium
     likelihood_if_fail: 4

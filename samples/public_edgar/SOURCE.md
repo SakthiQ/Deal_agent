@@ -45,9 +45,15 @@ https://www.sec.gov/Archives/edgar/data/811641/000121390025074983/ea025289001ex1
 
 ## First run (2026-12-20, web app, `gemini-3.5-flash-lite`, free tier)
 
-Saved in `sample_output/`. Status `partial`: the evidence round hit the free tier's quota (HTTP 429). The run used 464,702 input tokens in about 3 minutes (about 26k tokens per call, because every call carries the whole agreement), so results are not a clean measure of the pipeline.
+Status `partial`: the evidence round hit the free tier's quota (HTTP 429). The run used 464,702 input tokens in about 3 minutes (about 26k tokens per call, because every call carries the whole agreement), so results are not a clean measure of the pipeline.
 
 - Rules matching gold: **4 / 12**. Recommendation `insufficient_information`: matches gold.
 - Term recall **29%** (17 of 34 terms missing, including borrower, lender, margin), no wrong values.
-- **One wrong fail, which is the worrying result:** CR-07 (cross-default) failed even though the agreement has one (Section 7.1(f)) and extraction found it correctly. Cause found afterwards: the judge was shown clauses containing the policy's keywords (such as "other indebtedness") instead of the clause extraction cited, because the cited clause is worded differently. Fixed afterwards (the cited clause now stays and the keyword clauses are added after it). Replaying CR-07 alone on the saved terms gives `pass`; the saved report in `sample_output/` is the original run, before the fix.
+- **One wrong fail, which is the worrying result:** CR-07 (cross-default) failed even though the agreement has one (Section 7.1(f)) and extraction found it correctly. Cause found afterwards: the judge was shown clauses containing the policy's keywords (such as "other indebtedness") instead of the clause extraction cited, because the cited clause is worded differently. Fixed afterwards (the cited clause now stays and the keyword clauses are added after it). Replaying CR-07 alone on the saved terms gives `pass`.
 - Everything else that missed went to a person (the safe direction).
+
+## Current version (2026-12-23, two runs)
+
+Rules matching gold: **10 / 12 and 9 / 12**. Terms found: 93% both times. Recommendation right both times. No rule wrongly passed. `sample_output/` is the first of the two. The remaining misses are listed in the main README.
+
+The fixes in between were found by studying the first run on this document, so this is no longer an unseen test. One definition was changed because of it: `min_dscr` now accepts a fixed charge coverage ratio when there is no DSCR covenant.
