@@ -198,12 +198,21 @@ def benchmark(
     runs = run_cases(cases, repeat, folder, settings)
     rows = summarise(runs)
     table = Table(
-        "case", "rules right", "term recall", "recommendation", "wrongly passed", "unstable", "calls"
+        "case",
+        "rules right",
+        "term recall",
+        "right clause",
+        "recommendation",
+        "wrongly passed",
+        "unstable",
+        "calls",
     )
     for r in rows:
         table.add_row(
             r["case"], ", ".join(f"{n}/{r['rules_total']}" for n in r["rules_right"]),
-            ", ".join(f"{x:.0%}" for x in r["recall"]), f"{r['recommendation_right']}/{r['runs']} right",
+            ", ".join(f"{x:.0%}" for x in r["recall"]),
+            ", ".join(f"{x:.0%}" for x in r["recall_right_clause"]),
+            f"{r['recommendation_right']}/{r['runs']} right",
             str(sum(len(u) for u in r["unsafe"])), ", ".join(r["unstable_rules"]) or "none",
             str(r["mean_calls"]),
         )  # fmt: skip

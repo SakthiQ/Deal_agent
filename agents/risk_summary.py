@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from agents.prompts import load_prompt
 from backend.domain.models import (
+    MIN_QUOTE_CHARS,
     SEVERITY_SCORE,
     Chunk,
     Evidence,
@@ -134,8 +135,8 @@ def cap_recommendation(
                 )
             if "AGENT_FAILURE" in res.reason_codes:
                 return "insufficient_information", f"{res.rule_id} could not be checked"
-    if any(r.priority == "High" for r in risks) or any(r.verdict == "fail" for r in results):
-        return "approve_with_conditions", "a rule failed or a High risk exists"
+    if any(r.priority in ("High", "Critical") for r in risks) or any(r.verdict == "fail" for r in results):
+        return "approve_with_conditions", "a rule failed or a High or Critical risk exists"
     waiting = [r.rule_id for r in results if r.verdict == "needs_human_review"]
     if waiting:
         return "approve_with_conditions", f"{', '.join(waiting)} still needs a person's decision"
@@ -216,7 +217,8 @@ class RiskSummaryAgent:
         )
         out = self.llm.invoke(prompt, SummaryOutput, purpose="risk_summary")
         for mr in out.risks[:5]:
-            if normalize_text_for_match(mr.quote) not in self.norm.get(mr.chunk_id, ""):
+            quote = normalize_text_for_match(mr.quote)
+            if len(quote) < MIN_QUOTE_CHARS or quote not in self.norm.get(mr.chunk_id, ""):
                 continue  # not grounded: dropped, never shown
             c = self.by_id[mr.chunk_id]
             risks.append(
@@ -230,6 +232,10 @@ class RiskSummaryAgent:
             )  # fmt: skip
         cap, why = cap_recommendation(policy, results, risks)
         capped = _RANK[out.recommendation] > _RANK[cap]
+        ground = any(r.priority == "Critical" and r.source != "information_gap" for r in risks)
+        if out.recommendation == "decline" and cap == "insufficient_information" and not ground:
+            # what is not known yet is no ground to decline; a Critical problem that was found is
+            capped, why = True, f"no Critical problem was found to decline on, and {why}"
         summary = ExecutiveSummary(
             recommendation=cap if capped else out.recommendation,
             model_recommendation=out.recommendation,

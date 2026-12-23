@@ -841,6 +841,11 @@
         "applies": {
           "title": "Applies",
           "type": "string"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
         }
       },
       "required": [

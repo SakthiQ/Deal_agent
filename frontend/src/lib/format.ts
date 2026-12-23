@@ -41,12 +41,13 @@ export const TERM_STATUS_LABELS: Record<TermStatus, string> = {
 };
 
 export const GROUP_LABELS: Record<string, string> = {
-  G1: "Facility",
-  G2: "Pricing",
-  G3: "Collateral and security",
+  // the names in backend/domain/taxonomy.py (tests/test_policy.py checks they agree)
+  G1: "Parties and deal",
+  G2: "Dates and tenor",
+  G3: "Pricing",
   G4: "Covenants",
-  G5: "Reporting",
-  G6: "Legal terms",
+  G5: "Security",
+  G6: "Legal",
 };
 
 export const TIER_LABELS: Record<number, string> = {

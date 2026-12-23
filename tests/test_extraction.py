@@ -22,7 +22,6 @@ from backend.domain.models import AgentMessage, ExtractedTerm
 from backend.domain.normalize import normalize
 from backend.domain.policy import load_policy
 from backend.domain.taxonomy import TERMS, TERMS_BY_KEY
-from backend.orchestration.extract_verify import extract_and_verify
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 
@@ -252,51 +251,12 @@ def test_missing_term_is_never_sent_back(nw) -> None:
     assert not msgs and terms[0].status == "missing"
 
 
-def test_retry_loop_fixes_a_bad_quote_with_one_targeted_retry(nw) -> None:
-    llm = ScriptedLLM(good_answer(nw, bad_margin_quote=True))
-    res = extract_and_verify(llm, nw)
-    assert res.retries_used == 1 and res.unverified == []
-    retry_calls = [p for p in llm.calls if p[0] == "extract.retry"]
-    assert len(retry_calls) == 1
-    assert "G3.margin" in retry_calls[0][1] and "default_rate" not in retry_calls[0][1].split("<document>")[0]
-    assert [m.kind for m in res.messages] == ["RetryRequest"]
-    assert res.messages[0].payload["reason"] == "quote_not_in_chunk"
-    margin = next(t for t in res.terms if t.key == "margin")
-    assert margin.evidence[0].verified
-
-
 def test_a_typo_in_the_quote_alone_is_repaired_without_a_retry(nw) -> None:
     value = "two hundred seventy-five basis points (2.75%)"
     typo = quote(nw, "p06-s3.1-c(a)", value).replace("two hundred", "two hundered")
     t = _build(nw, mt("margin", value=value, ev=[("p06-s3.1-c(a)", typo)]))
     checked, msgs = verify_terms([t], nw, 1, 1)
     assert not msgs and term_is_verified(checked[0]) and checked[0].evidence[0].located_by_code
-
-
-def test_retry_loop_stops_after_two_retries_and_flags_the_term(nw) -> None:
-    always_bad = good_answer(nw, bad_margin_quote=True)
-
-    def stubborn(purpose: str, prompt: str):
-        out = always_bad(purpose, prompt)
-        if purpose == "extract.retry":
-            out = ExtractionOutput(
-                terms=[
-                    mt(
-                        "margin",
-                        value="two hundered seventy-five basis points (2.75%)",
-                        ev=[("p06-s3.1-c(a)", "invented words that are not in the agreement")],
-                    )
-                ]
-            )
-        return out
-
-    llm = ScriptedLLM(stubborn)
-    res = extract_and_verify(llm, nw)
-    assert res.retries_used == 2
-    assert sum(1 for p, _ in llm.calls if p == "extract.retry") == 2
-    assert res.unverified == ["G3.margin"]
-    margin = next(t for t in res.terms if t.key == "margin")
-    assert not margin.evidence[0].verified  # kept, flagged, not dropped
 
 
 def test_tenor_is_derived_in_code_from_the_two_dates(nw) -> None:
@@ -324,7 +284,7 @@ def test_tenor_is_derived_in_code_from_the_two_dates(nw) -> None:
     assert not msgs  # derived terms are checked on their quotes only
 
 
-def test_evidence_mode_returns_absent_with_sections_and_never_found_without_terms(nw) -> None:
+def test_an_evidence_answer_that_contradicts_itself_is_no_answer(nw) -> None:
     req = AgentMessage(
         msg_id="M-01",
         kind="EvidenceRequest",
@@ -334,12 +294,17 @@ def test_evidence_mode_returns_absent_with_sections_and_never_found_without_term
         payload={"rule_id": "CR-11", "need": ["guarantor"]},
     )
     answer = RuleEvidence(rule_id="CR-11", result="found", terms=[mt("guarantor", status="missing")])
-    llm = ScriptedLLM(lambda p, pr: EvidenceBatch(answers=[answer]))
     rules = {r.id: r for r in load_policy(DEFAULT_POLICY).rules}
-    [reply] = ExtractionAgent(llm, nw).answer_evidence([(req, rules["CR-11"])])
+
+    def ask(said):
+        llm = ScriptedLLM(lambda p, pr: EvidenceBatch(answers=[said]))
+        return ExtractionAgent(llm, nw).answer_evidence([(req, rules["CR-11"])])
+
+    assert ask(answer) == []  # "found", but nothing was: not a sign that the clause is absent
+    [reply] = ask(answer.model_copy(update={"result": "absent"}))
     assert reply.kind == "EvidenceReply" and reply.in_reply_to == "M-01"
     p = reply.typed_payload()
-    assert p.result == "absent" and p.sections_searched  # falls back to the document's real headings
+    assert p.result == "absent" and p.sections_searched == []  # only what the model said it searched
 
 
 def test_normalizer_cases() -> None:
@@ -367,7 +332,7 @@ def test_scoring_against_gold_labels() -> None:
     )
     margin = ExtractedTerm(
         term_id="G3.margin", name="margin", group="G3", status="found", value_text="2.75%",
-        normalized_value=2.75, evidence=[{"chunk_id": "p06-s3.1-c(a)", "page": 6, "quote": "x", "verified": True}],  # noqa: E501
+        normalized_value=2.75, evidence=[{"chunk_id": "p06-s3.1-c(a)", "page": 6, "quote": "x", "verified": True, "value_in_quote": True}],  # noqa: E501
     )  # fmt: skip
     wrong = margin.model_copy(
         update={"term_id": "G3.default_rate", "name": "default_rate", "normalized_value": 3.0}
@@ -598,3 +563,43 @@ def test_recovery_only_asks_about_needed_terms_and_makes_no_call_when_none_are_m
         "reporting_days_quarterly",
         "collateral_value",
     } <= needed  # applies_if terms count
+
+
+@pytest.mark.parametrize(
+    ("key", "text", "value"),
+    [
+        ("tenor_months", "seven and a half years", None),
+        ("tenor_months", "7 1/2 years", None),
+        ("reporting_days_quarterly", "ninety (90) calendar days", 90),
+        ("reporting_days_quarterly", "one hundred and twenty days", 120),
+        ("reporting_days_quarterly", "forty-five (45) Business Days", None),
+        ("margin", "one-half of one percent (0.50%)", 0.5),
+        ("margin", "1/2 of 1%", None),
+        ("max_leverage_ratio", "3.50 to 1.00", 3.5),
+        ("loan_amount", "$19.5MM", 19_500_000),
+        ("loan_amount", "$19.5 million US Dollars", 19_500_000),
+        ("loan_amount", "$5M", None),  # thousand or million, depending on the lender
+        ("benchmark", "a rate to be agreed", None),
+        ("borrower_type", "a single-asset real estate entity", "spv"),
+        ("borrower_type", "not an operating company", None),
+    ],
+)
+def test_a_value_is_read_exactly_or_not_at_all(key, text, value) -> None:
+    got = normalize(TERMS_BY_KEY[key], text).value
+    assert (got["amount"] if isinstance(got, dict) else got) == value
+
+
+def test_scoring_does_not_credit_a_wrong_name_or_a_term_without_proof() -> None:
+    from backend.domain.models import GoldCase
+    from backend.evaluation import score_terms
+
+    gold = GoldCase.model_validate_json((SAMPLES / "normal_northwind" / "expected.json").read_text("utf-8"))
+    ev = {"chunk_id": "p05-s2.2-p01", "page": 5, "quote": "x", "verified": True, "value_in_quote": True}
+
+    def borrower(name: str, evidence: list) -> list[str]:
+        t = ExtractedTerm(term_id="G1.borrower", name="borrower", group="G1", status="found",
+                          value_text=name, normalized_value=name, evidence=evidence)  # fmt: skip
+        return score_terms(gold, [t]).correct
+
+    assert borrower("Northwind Logistics LLC", [ev]) == ["G1.borrower"]
+    assert borrower("WRONG", [ev]) == [] and borrower("Northwind Logistics LLC", []) == []

@@ -13,7 +13,7 @@ export function VerdictHeader({ report, source }: { report: Report; source: stri
       {s?.recommendation_capped && (
         <p className="note">
           The model suggested “{s.model_recommendation ? RECOMMENDATION_LABELS[s.model_recommendation] : "no change"}”. The
-          rules capped it. {s.cap_reason}
+          rules changed it. {s.cap_reason}
         </p>
       )}
       {s?.narrative && <p className="narrative">{s.narrative}</p>}

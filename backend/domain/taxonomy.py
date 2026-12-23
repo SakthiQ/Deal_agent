@@ -37,6 +37,7 @@ _CUES: dict[str, tuple[str, ...]] = {
     "maturity_date": ("matur", "final payment"),
     "tenor_months": ("term", "tenor", "matur"),
     "availability_period": ("availab", "draw"),
+    "benchmark": ("interest", "benchmark", "rate"),
     "margin": ("margin",),
     "default_rate": ("default",),
     "fees": ("fee",),
@@ -46,7 +47,8 @@ _CUES: dict[str, tuple[str, ...]] = {
     "min_liquidity": ("liquid",),
     "reporting_days_quarterly": ("quarter",),
     "collateral_value": ("collateral", "apprais"),
-    "governing_law": ("govern", "laws of"),
+    # not "laws of": a borrower is also "organized under the laws of" some state
+    "governing_law": ("governed by", "governing law", "construed"),
     "jurisdiction": ("jurisdiction", "court"),
 }
 

@@ -5,8 +5,9 @@ next door. Asking it again costs a whole-document call and often fails the same 
 copied from the document, so code can look for it. This only proposes evidence: the quote is cut from
 the document, marked `located_by_code`, and still goes through A3 like any other.
 
-It is deliberately strict for numbers and dates: "5%" can appear in several clauses, so a clause counts
-only if it also uses the term's own vocabulary, and more than MAX_HITS such clauses means "not located".
+It is deliberately strict: "5%" or "New York" can appear in clauses about something else, so a clause counts
+only if it also uses the term's own vocabulary. For numbers and dates, more than MAX_HITS such clauses means
+"not located".
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import re
 
 from agents.verification import check_evidence
 from backend.domain.models import MAX_QUOTE_CHARS, MIN_QUOTE_CHARS, Chunk, Evidence, ExtractedTerm
-from backend.domain.normalize import normalize_text_for_match
+from backend.domain.normalize import find_value, normalize_text_for_match
 from backend.domain.taxonomy import TERMS_BY_KEY, TermSpec
 
 MAX_HITS = 3
@@ -48,17 +49,19 @@ def locate(spec: TermSpec, value_text: str, chunks: list[Chunk]) -> list[Evidenc
     needle = normalize_text_for_match(value_text).lower()
     if not _MIN_VALUE_CHARS <= len(needle) <= MAX_QUOTE_CHARS:
         return []
-    word = re.compile(r"(?<!\w)" + re.escape(needle) + r"(?!\w)")
     hits: list[tuple[Chunk, str, int]] = []
     for c in chunks:
         norm = normalize_text_for_match(c.text)
-        m = word.search(norm.lower())
+        m = find_value(value_text, norm)
         if m:
             hits.append((c, norm, m.start()))
     cued = [h for h in hits if _has_cue(spec, h[1])]
-    chosen = (cued or hits)[:1]  # a name or a label is stated by any clause that uses it
-    if spec.type in _NUMERIC:
+    if spec.type == "clause":
+        chosen = (cued or hits)[:1]  # the needle is a whole sentence of the answer, so it is its own proof
+    elif spec.type in _NUMERIC:
         chosen = cued if len(cued) <= MAX_HITS else []
+    else:
+        chosen = cued[:1]
     return [
         Evidence(
             chunk_id=c.chunk_id,

@@ -24,6 +24,7 @@ export type ValueText = string | null;
 export type Schedule = ScheduleStep[] | null;
 export type ValueText1 = string;
 export type Applies = string;
+export type Verified = boolean;
 export type Unit = string | null;
 export type Status1 = "found" | "missing" | "ambiguous" | "conflicting";
 export type Derived = boolean;
@@ -32,7 +33,7 @@ export type Page = number;
 export type Section = string | null;
 export type Clause = string | null;
 export type Quote = string;
-export type Verified = boolean;
+export type Verified1 = boolean;
 export type ValueInQuote = boolean;
 export type FoundInChunk = string | null;
 export type ValueText2 = string | null;
@@ -185,6 +186,7 @@ export interface ScheduleStep {
   value_text: ValueText1;
   normalized_value?: NormalizedValue1;
   applies: Applies;
+  verified?: Verified;
 }
 export type NormalizedValue1 = unknown;
 export interface Evidence1 {
@@ -193,7 +195,7 @@ export interface Evidence1 {
   section?: Section;
   clause?: Clause;
   quote: Quote;
-  verified?: Verified;
+  verified?: Verified1;
   value_in_quote?: ValueInQuote;
   found_in_chunk?: FoundInChunk;
   value_text?: ValueText2;

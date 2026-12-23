@@ -183,7 +183,8 @@ def test_one_failed_judge_call_sends_only_that_rule_to_a_person(filing) -> None:
     law = build(filing, "governing_law", "laws of the State of New York")
     clause = next(c for c in filing if c.chunk_id == "p25-art7-p15")
     cross = build(filing, "cross_default", None, clause.text[:200], clause.chunk_id)
-    terms, _ = verify_terms([law, cross], filing, 1, 1)
+    court = build(filing, "jurisdiction", "CONSENT TO JURISDICTION")
+    terms, _ = verify_terms([law, court, cross], filing, 1, 1)
     errors = []
     by_id = {r.rule_id: r for r in evaluate_policy(POLICY, terms, filing, [], Judge(), errors)}
     assert by_id["CR-09"].verdict == "pass"

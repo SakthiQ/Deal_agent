@@ -97,3 +97,11 @@ def test_rule_shape_is_enforced() -> None:
             absence_keywords=["x"],
             severity_if_fail="low",
         )
+
+
+def test_the_web_app_names_the_term_groups_as_the_term_list_does() -> None:
+    from backend.config import PROJECT_DIR
+    from backend.domain.taxonomy import GROUP_NAMES
+
+    labels = (PROJECT_DIR / "frontend/src/lib/format.ts").read_text("utf-8")
+    assert all(f'{gid}: "{name}"' in labels for gid, name in GROUP_NAMES.items())

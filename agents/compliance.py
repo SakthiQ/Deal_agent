@@ -19,6 +19,7 @@ from agents.prompts import load_prompt
 from agents.verification import term_is_verified, verify_terms
 from backend.domain.models import (
     MAX_QUOTE_CHARS,
+    MIN_QUOTE_CHARS,
     AbsenceEvidence,
     AgentError,
     AgentMessage,
@@ -84,11 +85,15 @@ def _applies(rule: PolicyRule, by_key: dict[str, ExtractedTerm]) -> tuple[bool |
 
 def keyword_scan(rule: PolicyRule, chunks: list[Chunk]) -> list[tuple[str, str]]:
     """The code half of the absence check: (keyword, chunk_id) for every hit in the whole document."""
-    hits = []
-    for kw in rule.absence_keywords:
-        pat = re.compile(r"(?<!\w)" + re.escape(kw) + r"(?!\w)", re.I)
-        hits += [(kw, c.chunk_id) for c in chunks if pat.search(c.text)]
-    return hits
+    texts = [(c.chunk_id, normalize_text_for_match(c.text)) for c in chunks]
+    return [(kw, cid) for kw in rule.absence_keywords for cid, text in texts if _keyword(kw).search(text)]
+
+
+def _keyword(kw: str) -> re.Pattern[str]:
+    """A keyword in any form it takes: "guarantor" also finds "Guarantors", and "cross-default" finds
+    "cross default". Short ones ("KYC", "AML") must be whole words."""
+    words = r"[\s\-]+".join(re.escape(w) for w in re.split(r"[\s\-]+", normalize_text_for_match(kw)))
+    return re.compile(r"(?<!\w)" + words + (r"(?!\w)" if len(kw) < 5 else ""), re.I)
 
 
 def plan_evidence_requests(policy: Policy, terms: list[ExtractedTerm], next_msg: int) -> list[AgentMessage]:
@@ -208,9 +213,8 @@ class ClauseJudge:
         failed: list[str] = []
         if first.answer == "unclear":
             failed.append("answered_unclear")
-        if not first.cited_quotes or any(
-            normalize_text_for_match(c.quote) not in shown_text for c in first.cited_quotes
-        ):
+        cited = [normalize_text_for_match(c.quote) for c in first.cited_quotes]
+        if not cited or any(len(q) < MIN_QUOTE_CHARS or q not in shown_text for q in cited):
             failed.append("citation_unverified")
         if self.second_read and not failed:
             again = self._ask(rule, list(reversed(evidence)), "compliance.second_read")
@@ -295,7 +299,8 @@ def _evaluate_threshold(rule: PolicyRule, terms: dict[str, ExtractedTerm]) -> Ru
 
 
 def _mentions(rule: PolicyRule, text: str) -> bool:
-    return any(re.search(r"(?<!\w)" + re.escape(kw) + r"(?!\w)", text, re.I) for kw in rule.absence_keywords)
+    text = normalize_text_for_match(text)
+    return any(_keyword(kw).search(text) for kw in rule.absence_keywords)
 
 
 def _on_topic_evidence(rule: PolicyRule, evidence: list[Evidence], chunks: list[Chunk]) -> list[Evidence]:
@@ -376,14 +381,13 @@ def evaluate_rule(
     # presence rules
     if missing:
         reply = replies.get(rule.id)
-        if reply is None:
+        answer: Any = reply.typed_payload() if reply else None
+        if answer is None or answer.result != "absent":
+            why = "gave no answer" if answer is None else "found only part of what the rule needs"
             return _review(
-                rule,
-                "MISSING_REQUIRED",
-                f"Not found: {_say(missing)}. The second search gave no answer.",
-                req,
+                rule, "MISSING_REQUIRED", f"Not found: {_say(missing)}. The second search {why}.", req
             )
-        sections = reply.typed_payload().sections_searched  # type: ignore[attr-defined]
+        sections = answer.sections_searched
         hits = keyword_scan(rule, chunks)
         absence = AbsenceEvidence(
             sections_searched=sections, keywords_scanned=rule.absence_keywords, chunks_scanned=len(chunks)
@@ -406,6 +410,11 @@ def evaluate_rule(
         )  # fmt: skip
     if ambiguous:
         return _review(rule, "LOW_CONFIDENCE", f"Stated too vaguely to judge: {_say(ambiguous)}.", req)
+    if rule.check == "deterministic" and not any(
+        _mentions(rule, c.text) for c in chunks if c.chunk_id in {e.chunk_id for e in _evidence_of(req)}
+    ):
+        # the quote is real, but "New York" in a notices address says nothing about the governing law
+        return _review(rule, "LOW_CONFIDENCE", "The clause that was cited is not about this rule.", req)
     if rule.check == "deterministic" or judge is None:
         return _result(rule, "pass", "Present, with a verified quote.", evidence=_evidence_of(req))
     evidence = _on_topic_evidence(rule, _evidence_of(req), chunks)

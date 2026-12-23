@@ -181,7 +181,8 @@ def test_score_report_counts_right_rules_and_false_escalations(tmp_path) -> None
     )
     sc = score_report(rep, gold)
     assert sc.rules_total == 12 and len(sc.rules_right) + len(sc.rules_wrong) == 12
-    assert sc.recommendation_ok  # the scripted model says decline, and the gold says decline
+    # the scripted model finds nothing and still says decline: code does not let that stand
+    assert sc.recommendation == "insufficient_information" and not sc.recommendation_ok
     assert sc.status == "complete" and sc.evidence_replies > 0
 
 

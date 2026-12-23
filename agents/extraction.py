@@ -30,7 +30,7 @@ from backend.domain.models import (
     PolicyRule,
     ScheduleStep,
 )
-from backend.domain.normalize import normalize, normalize_text_for_match, with_unit
+from backend.domain.normalize import find_value, normalize, normalize_text_for_match, same_value, with_unit
 from backend.domain.taxonomy import GROUP_NAMES, TERMS, TERMS_BY_KEY, TermSpec
 from backend.infrastructure.llm import StructuredLLM
 
@@ -68,7 +68,10 @@ def build_terms(
     model_terms: list[ModelTerm], specs: list[TermSpec], chunks: dict[str, Chunk]
 ) -> list[ExtractedTerm]:
     """Model answers -> ExtractedTerm: one per spec, in spec order. Code converts and flags."""
-    answers = {t.key: t for t in model_terms if t.key in TERMS_BY_KEY}
+    said: dict[str, list[ModelTerm]] = {}
+    for t in model_terms:
+        said.setdefault(t.key, []).append(t)
+    answers = {k: _one_answer(ts) for k, ts in said.items() if k in TERMS_BY_KEY}
     out = []
     for spec in specs:
         mt = answers.get(spec.key)
@@ -77,6 +80,23 @@ def build_terms(
             continue
         out.append(ground(_build_one(mt, spec, chunks), list(chunks.values())))
     return out
+
+
+def _one_answer(entries: list[ModelTerm]) -> ModelTerm:
+    """Several entries for one term become one, with each value kept beside its own quote. Keeping only the
+    last would hide a conflict."""
+    given = [e for e in entries if e.status != "missing"]
+    if len(given) < 2:
+        return (given or entries)[0]
+    evidence = [
+        ev.model_copy(update={"value_text": ev.value_text or e.value_text})
+        for e in given
+        for ev in e.evidence
+    ]
+    differ = len({e.value_text for e in given}) > 1 or len({str(e.schedule) for e in given}) > 1
+    return given[0].model_copy(
+        update={"evidence": evidence, "status": "conflicting" if differ else given[0].status}
+    )
 
 
 def resolve_chunk_id(raw: str, chunks: dict[str, Chunk], quote: str = "") -> str:
@@ -142,13 +162,14 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
     term.normalized_value = n.value
     if n.value is None and not mt.schedule and status != "missing" and len(evidence) > 1:
         # no value for the term as a whole, but each place has its own: that is a conflict, not vagueness
-        own = [(e, normalize(spec, e.value_text).value) for e in evidence if e.value_text]
-        stated = [v for _, v in own if v is not None]
-        if stated and any(v != stated[0] for v in stated):
+        own = [(e.value_text, normalize(spec, e.value_text).value) for e in evidence if e.value_text]
+        stated = [(text, v) for text, v in own if v is not None]
+        if any(not same_value(spec, v, stated[0][1]) for _, v in stated):
             term.status, term.normalized_value = "conflicting", None
             return term
-        if stated and status == "found":
-            return _build_one(mt.model_copy(update={"value_text": own[0][0].value_text}), spec, chunks)
+        if stated and status != "ambiguous":
+            shortest = min((text for text, _ in stated), key=len)  # the part every place has in common
+            return _build_one(mt.model_copy(update={"value_text": shortest}), spec, chunks)
     if status in ("found", "conflicting") and n.value is None and not (spec.schedule_allowed and mt.schedule):
         # stated, but not as a value we can use ("to be determined"): ambiguous, never a made-up number
         term.status = "ambiguous"
@@ -162,7 +183,13 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
             )
         term.schedule = steps
         if term.status == "conflicting":
-            term.status = "found"  # a schedule is not a conflict
+            # steps set out in one clause are a schedule; a different value in another clause is a conflict
+            cited = [chunks[e.chunk_id].text for e in evidence if e.chunk_id in chunks]
+            if any(all(find_value(s.value_text, text) for s in steps) for text in cited):
+                term.status = "found"
+            else:
+                term.normalized_value = None
+                return term
         if term.normalized_value is None and steps:
             term.normalized_value = steps[0].normalized_value
         return term
@@ -171,7 +198,7 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
         values: list[object] = []
         for me in mt.evidence:
             v = normalize(spec, me.value_text or mt.value_text).value
-            if v is not None and v not in values:
+            if v is not None and not any(same_value(spec, v, seen) for seen in values):
                 values.append(v)
         two_readings = not n.consistent and len(evidence) > 1  # one text carrying two different values
         if len(values) > 1 or two_readings:
@@ -187,15 +214,15 @@ def _build_one(mt: ModelTerm, spec: TermSpec, chunks: dict[str, Chunk]) -> Extra
 def derive_tenor(terms: list[ExtractedTerm]) -> list[ExtractedTerm]:
     """If the tenor is not stated but both dates are found, work it out in code and mark it derived.
 
-    "60 months" that no quote contains is the model's own arithmetic: code's replaces it.
+    "60 months" that no quote contains is the model's own arithmetic: code's replaces it. A tenor that is
+    stated but does not fit the dates is a conflict in the document.
     """
     by_key = {t.key: t for t in terms}
     tenor, eff, mat = by_key.get("tenor_months"), by_key.get("effective_date"), by_key.get("maturity_date")
     if not tenor or not eff or not mat or tenor.derived:
         return terms
-    needle = normalize_text_for_match(tenor.value_text or "").lower()
-    stated = any(needle and needle in normalize_text_for_match(e.quote).lower() for e in tenor.evidence)
-    if tenor.status not in ("missing", "found") or (tenor.status == "found" and stated):
+    stated = any(find_value(tenor.value_text or "", e.quote) for e in tenor.evidence)
+    if tenor.status not in ("missing", "found"):
         return terms
     if eff.status != "found" or mat.status != "found" or not eff.evidence or not mat.evidence:
         return terms
@@ -206,6 +233,12 @@ def derive_tenor(terms: list[ExtractedTerm]) -> list[ExtractedTerm]:
     months = (d1.year - d0.year) * 12 + (d1.month - d0.month)
     if d1.day < min(d0.day, monthrange(d1.year, d1.month)[1]):
         months -= 1
+    if tenor.status == "found" and stated:
+        if not isinstance(tenor.normalized_value, int) or abs(tenor.normalized_value - months) <= 1:
+            return terms
+        dates = [e.model_copy(update={"value_text": None}) for e in eff.evidence + mat.evidence]
+        clash = {"status": "conflicting", "normalized_value": None, "evidence": [*tenor.evidence, *dates]}
+        return [t.model_copy(update=clash) if t.term_id == tenor.term_id else t for t in terms]
     derived = tenor.model_copy(
         update={
             "status": "found",
@@ -300,19 +333,21 @@ class ExtractionAgent:
         )
         out = self.llm.invoke(prompt, EvidenceBatch, purpose="extract.evidence")
         answers = {a.rule_id.strip().upper(): a for a in out.answers}
-        return [
+        replies = [
             self._reply(request, keys[rule.id], answers[rule.id.upper()])
             for request, rule in asked
             if rule.id.upper() in answers
         ]
+        return [r for r in replies if r]
 
-    def _reply(self, request: AgentMessage, keys: list[str], answer: RuleEvidence) -> AgentMessage:
+    def _reply(self, request: AgentMessage, keys: list[str], answer: RuleEvidence) -> AgentMessage | None:
+        """The model's answer as a message, or None if it contradicts itself ("found" but no term, "absent"
+        but with one): that is no answer, and must not count as a sign of absence."""
         terms = build_terms(answer.terms, [TERMS_BY_KEY[k] for k in keys], self.by_id)
         present = [t for t in terms if t.status != "missing"]
-        result = "found" if answer.result == "found" and present else "absent"
-        sections = answer.sections_searched or sorted(
-            {f"{c.section} {c.section_title}".strip() for c in self.chunks if c.section}
-        )
+        if (answer.result == "found") != bool(present):
+            return None
+        absent = answer.result == "absent"
         return AgentMessage(
             msg_id=f"{request.msg_id}-reply",
             kind="EvidenceReply",
@@ -321,8 +356,8 @@ class ExtractionAgent:
             subject_ref=request.subject_ref,
             in_reply_to=request.msg_id,
             payload={
-                "result": result,
-                "sections_searched": sections if result == "absent" else [],
-                "terms": [t.model_dump() for t in (present if result == "found" else [])],
+                "result": answer.result,
+                "sections_searched": answer.sections_searched if absent else [],
+                "terms": [t.model_dump() for t in present],
             },
         )

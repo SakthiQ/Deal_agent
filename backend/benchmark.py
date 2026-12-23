@@ -72,6 +72,8 @@ def summarise(runs: list[Scored]) -> list[dict[str, Any]]:
                 "rules_total": mine[0].score.rules_total,
                 "rules_right": right,
                 "recall": [round(r.score.terms.recall, 3) for r in mine],
+                "recall_right_clause": [round(r.score.terms.strict_recall, 3) for r in mine],
+                "wrong_status": [r.score.terms.wrong_status for r in mine],
                 "wrong_values": [r.score.terms.wrong_value for r in mine],
                 "unsafe": [r.score.unsafe for r in mine],
                 "recommendation_right": sum(r.score.recommendation_ok for r in mine),

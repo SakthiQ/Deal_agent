@@ -96,6 +96,7 @@ class ScheduleStep(_Model):
     value_text: str
     normalized_value: Any = None
     applies: str  # "until 2025-12-31", "if leverage > 3.0x"
+    verified: bool = False  # the cited clause states this step
 
 
 class ExtractedTerm(_Model):

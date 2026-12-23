@@ -94,8 +94,8 @@ class Context:
 
 
 def _extraction_mode(state: State) -> str:
-    if open_evidence_requests(state):
-        return "evidence"
+    if open_evidence_requests(state) and state["attempts"]["evidence"] < MAX_EVIDENCE_ROUNDS:
+        return "evidence"  # a request the one round left unanswered stays open, and its rule goes to a person
     if current_retry_requests(state) and state["attempts"]["extraction"] < MAX_EXTRACTION_RETRIES:
         return "retry"
     return "full"
