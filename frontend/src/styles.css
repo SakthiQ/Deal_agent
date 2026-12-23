@@ -66,6 +66,9 @@ button.primary {
   background: var(--ink); color: #fff; cursor: pointer;
 }
 button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+button.link { font: inherit; font-size: 0.88rem; padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; cursor: pointer; align-self: flex-start; }
+.account { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; font-size: 0.88rem; }
+.account-email { font-weight: 600; overflow-wrap: anywhere; }
 
 .main { padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem; max-width: 62rem; width: 100%; }
 .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem 1.5rem; }

@@ -49,7 +49,7 @@ Needs Python 3.14 and [uv](https://docs.astral.sh/uv/).
 uv sync
 copy .env.example .env      # then add one key, see below
 uv run deal-review validate # checks policy, term list and prompts agree
-bash scripts/check.sh       # every check at once: lint, types, 218 Python and 18 frontend tests, offline, no key needed
+bash scripts/check.sh       # every check at once: lint, types, 235 Python and 21 frontend tests, offline, no key needed
 ```
 
 **Free option (used for every result below):** a Google AI Studio key in `GOOGLE_API_KEY`, `DEAL_PROVIDER=gemini`. Default model `gemini-3.5-flash-lite`. The free tier allows 15 requests per minute, and 250,000 input tokens per minute, so calls are paced by both (`DEAL_MIN_CALL_INTERVAL_S`, `DEAL_MAX_INPUT_TOKENS_PER_MIN`), and a 429 waits as long as the provider asks. Free-tier prompts may be used by Google, which is another reason to use synthetic or public documents only.
@@ -74,18 +74,37 @@ Each run writes `runs/<run_id>/`: `report.json` (schema in `schemas/report.schem
 
 ```powershell
 cd frontend; npm install; npm run build; cd ..   # once, and after any frontend change
-uv run uvicorn backend.main:app --port 8000      # then open http://127.0.0.1:8000
+uv run uvicorn backend.main:app --port 8000      # then open http://localhost:8000
 ```
 
 For frontend work, run the API as above and `npm run dev` in `frontend/` (http://localhost:5173, proxies `/api`). Checks: `npm run typecheck`, `npm test`. After changing the report schema run `npm run types`.
 
-`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/` is a React + TypeScript app (Vite), checked end to end with live runs: upload a deal and watch the agent steps finish. Open a saved sample (no model calls) or upload a file, then read the policy rules with their quotes, risks, review queue, agent messages and extracted terms. You can send your own rule set with the deal; a bad one, including a rule written so that it could never fail, is refused with the reason. In the review queue a person records a decision on each item (confirm, clear with a reason, or ask for more). Decisions are saved in `decisions.json` with their history, and the report itself is never changed. There is no sign-in, so a decision does not say who made it. Report types are generated from `schemas/report.schema.json`, so the UI and the API share one contract. The agents live in `agents/`.
+`backend/` is a FastAPI service (upload a deal, run the review in the background, poll progress, read the report). `frontend/` is a React + TypeScript app (Vite), checked end to end with live runs: upload a deal and watch the agent steps finish. Open a saved sample (no model calls) or upload a file, then read the policy rules with their quotes, risks, review queue, agent messages and extracted terms. You can send your own rule set with the deal; a bad one, including a rule written so that it could never fail, is refused with the reason. In the review queue a person records a decision on each item (confirm, clear with a reason, or ask for more). Decisions are saved in `decisions.json` with their history, and the report itself is never changed. Without Neon (below) there is no sign-in, so a decision does not say who made it. Report types are generated from `schemas/report.schema.json`, so the UI and the API share one contract. The agents live in `agents/`.
+
+### With Neon (optional)
+
+Without it, everything above works from the `runs/` folder. With it, people sign in, each person sees only their own reviews, and reviews are kept in a database.
+
+| Service | What it does here |
+|---|---|
+| Postgres | Keeps each review, its steps, its report and the decisions on it (`backend/infrastructure/runs_schema.sql`). The uploaded document itself stays in `runs/`. |
+| Auth | Sign-in is needed to upload, open a run or record a decision. Saved samples stay open. The API checks every token (`backend/auth.py`). |
+| Realtime | Shows each step as it finishes. The browser gets a sealed query for one run, never the secret. If it is unavailable, the page asks for progress every few seconds instead. |
+
+```powershell
+npm install; npx neon@latest deploy   # turns the services on (neon.ts) and writes their settings to .env
+uv run deal-review db-setup           # creates the tables; safe to run again
+```
+
+Realtime needs Node on the machine running the API, because Neon seals queries only through its JavaScript package. Tests never use the real project. Before other people use this, turn on email verification in Neon: until then an account can be made with any address.
 
 ### On Vercel
 
 `vercel.json` deploys the API and the web page as two services of one project (Vercel Services is in beta). `/api/...` goes to FastAPI and everything else to the page. No API key is needed.
 
 The deployed site shows the saved sample reports only. A review takes over a minute in a background thread and keeps its files on disk, and a Vercel function keeps neither after it answers. To review a new deal, run the app locally.
+
+To let people sign in there and read the reviews they ran locally, add `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` to the Vercel project, and allow its address with `npx neon@latest neon-auth domain add https://<your-site>`. This has not been tried on a real deployment.
 
 Try the routing locally with `vercel dev --local`.
 

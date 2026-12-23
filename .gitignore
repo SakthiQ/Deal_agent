@@ -25,3 +25,5 @@ frontend/dist/
 
 # Vercel
 .vercel/
+.neon
+node_modules/

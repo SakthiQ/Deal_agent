@@ -92,7 +92,7 @@ def _capture(monkeypatch):
     """Stand in for the review itself, so no model is called."""
     seen = []
 
-    def fake(doc, folder, run_id, settings, policy_path, fail_inject):
+    def fake(doc, folder, run_id, settings, policy_path, fail_inject, on_step=None):
         seen.append((doc.read_bytes(), load_policy(policy_path).version))
 
     monkeypatch.setattr(be, "review_file", fake)
