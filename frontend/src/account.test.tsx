@@ -10,6 +10,8 @@ const session = {
   current: vi.fn<Session["current"]>(),
   signIn: vi.fn<Session["signIn"]>(),
   signUp: vi.fn<Session["signUp"]>(),
+  confirm: vi.fn<Session["confirm"]>(),
+  sendCode: vi.fn<Session["sendCode"]>(),
   signOut: vi.fn<Session["signOut"]>(),
   token: vi.fn<Session["token"]>(),
 };
@@ -62,7 +64,7 @@ describe("with sign-in set up", () => {
 
   it("shows why a sign-in failed, then signs in and sends the token with run calls only", async () => {
     session.current.mockResolvedValue(null);
-    session.signIn.mockRejectedValueOnce(new Error("Invalid email or password")).mockResolvedValueOnce("ann@example.com");
+    session.signIn.mockRejectedValueOnce(new Error("Invalid email or password")).mockResolvedValueOnce("in");
     const user = userEvent.setup();
     render(<App />);
     await user.type(await screen.findByLabelText("Email"), "ann@example.com");
@@ -74,6 +76,40 @@ describe("with sign-in set up", () => {
     expect(await screen.findByRole("button", { name: "Start review" })).toBeInTheDocument();
     await waitFor(() => expect(calls.find((c) => c.path === "/api/runs")?.auth).toBe("Bearer tok"));
     expect(calls.find((c) => c.path === "/api/samples")?.auth).toBeNull();
+  });
+
+  it("asks a new person for the emailed code before letting them in", async () => {
+    session.current.mockResolvedValue(null);
+    session.signUp.mockResolvedValue("verify");
+    session.sendCode.mockResolvedValue();
+    session.confirm.mockRejectedValueOnce(new Error("Invalid OTP")).mockResolvedValueOnce(true);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "I need an account" }));
+    await user.type(screen.getByLabelText("Email"), "ann@example.com");
+    await user.type(screen.getByLabelText(/Password/), "long-enough");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.type(await screen.findByLabelText("Code"), "000000");
+    expect(screen.queryByRole("button", { name: "Start review" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirm email" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid OTP");
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+    expect(await screen.findByText("A new code is on its way.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirm email" }));
+    expect(await screen.findByRole("button", { name: "Start review" })).toBeInTheDocument();
+  });
+
+  it("sends a code when someone signs in before confirming their email", async () => {
+    session.current.mockResolvedValue(null);
+    session.signIn.mockReset().mockResolvedValue("verify");
+    session.sendCode.mockReset().mockResolvedValue();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(await screen.findByLabelText("Email"), "ann@example.com");
+    await user.type(screen.getByLabelText("Password"), "long-enough");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Confirm your email")).toBeInTheDocument();
+    expect(session.sendCode).toHaveBeenCalledWith("ann@example.com");
   });
 
   it("shows steps as they arrive live, then opens the report", async () => {

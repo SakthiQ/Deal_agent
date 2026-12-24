@@ -1,27 +1,33 @@
 import { useState, type FormEvent } from "react";
+import type { Entry } from "../lib/session";
 import type { Account } from "../useAccount";
 
 interface Props {
   account: Account;
-  onSignIn: (email: string, password: string, isNew: boolean) => Promise<void>;
+  onSignIn: (email: string, password: string, isNew: boolean) => Promise<Entry>;
+  onConfirm: (email: string, code: string) => Promise<boolean>;
+  onSendCode: (email: string) => Promise<void>;
   onSignOut: () => Promise<void>;
 }
 
 const messageOf = (e: unknown) => (e instanceof Error && e.message ? e.message : "That didn't work. Try again.");
 
-export function AccountPanel({ account, onSignIn, onSignOut }: Props) {
+export function AccountPanel({ account, onSignIn, onConfirm, onSendCode, onSignOut }: Props) {
   const [isNew, setIsNew] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [code, setCode] = useState("");
+  const [note, setNote] = useState("");
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError("");
+    setNote("");
     try {
       await action();
-      setPassword("");
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -30,7 +36,20 @@ export function AccountPanel({ account, onSignIn, onSignOut }: Props) {
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void run(() => onSignIn(email, password, isNew));
+    void run(async () => {
+      setVerifying((await onSignIn(email, password, isNew)) === "verify");
+      setPassword("");
+    });
+  };
+  const submitCode = (e: FormEvent) => {
+    e.preventDefault();
+    void run(async () => {
+      const signedIn = await onConfirm(email, code.trim());
+      setCode("");
+      setVerifying(false);
+      setIsNew(false);
+      if (!signedIn) setNote("Email confirmed. Sign in to continue.");
+    });
   };
   const problem = error && (
     <p className="err" role="alert">
@@ -49,6 +68,51 @@ export function AccountPanel({ account, onSignIn, onSignOut }: Props) {
           Sign out
         </button>
         {problem}
+      </section>
+    );
+  if (verifying)
+    return (
+      <section aria-labelledby="account-h">
+        <h2 id="account-h">Confirm your email</h2>
+        <form onSubmit={submitCode} className="stack">
+          <p className="hint">
+            Enter the code sent to {email}. It can take a minute; check your spam folder too. If you already had an account,
+            go back and sign in.
+          </p>
+          <label className="field">
+            <span>Code</span>
+            <input required inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+          {problem}
+          {note && <p role="status">{note}</p>}
+          <button type="submit" className="primary" disabled={busy}>
+            Confirm email
+          </button>
+          <button
+            type="button"
+            className="link"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await onSendCode(email);
+                setNote("A new code is on its way.");
+              })
+            }
+          >
+            Send a new code
+          </button>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              setVerifying(false);
+              setIsNew(false);
+              setError("");
+            }}
+          >
+            Back to sign in
+          </button>
+        </form>
       </section>
     );
   return (
@@ -73,6 +137,7 @@ export function AccountPanel({ account, onSignIn, onSignOut }: Props) {
           {isNew && <span className="hint">At least 8 characters.</span>}
         </label>
         {problem}
+        {note && <p role="status">{note}</p>}
         <button type="submit" className="primary" disabled={busy}>
           {isNew ? "Create account" : "Sign in"}
         </button>

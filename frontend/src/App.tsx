@@ -7,7 +7,7 @@ import { useAccount } from "./useAccount";
 import { useReview } from "./useReview";
 
 export function App() {
-  const { health, offline, account, signIn, signOut } = useAccount();
+  const { health, offline, account, signIn, confirm, sendCode, signOut } = useAccount();
   const { state, openSample, openRun, startRun } = useReview(health?.realtime_url);
   const [policy, setPolicy] = useState<PolicyRule[]>([]);
 
@@ -25,6 +25,8 @@ export function App() {
         account={account}
         busy={busy}
         onSignIn={signIn}
+        onConfirm={confirm}
+        onSendCode={sendCode}
         onSignOut={signOut}
         onSample={openSample}
         onRun={openRun}
