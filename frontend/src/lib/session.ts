@@ -1,10 +1,16 @@
 import { createAuthClient } from "@neon/auth";
 
+/** "verify": the account exists, but its email must be confirmed with the code Neon sent. */
+export type Entry = "in" | "verify";
+
 /** Signing in with Neon Auth. App loads this file only when the API says sign-in is set up. */
 export interface Session {
   current: () => Promise<string | null>;
-  signIn: (email: string, password: string) => Promise<string>;
-  signUp: (email: string, password: string) => Promise<string>;
+  signIn: (email: string, password: string) => Promise<Entry>;
+  signUp: (email: string, password: string) => Promise<Entry>;
+  /** Confirms the email. True when that also signed the person in. */
+  confirm: (email: string, code: string) => Promise<boolean>;
+  sendCode: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** A short-lived token for our own API, or null when signed out. */
   token: () => Promise<string | null>;
@@ -32,12 +38,30 @@ export function openSession(url: string): Session {
     current: async () => (await auth.getSession()).data?.user?.email ?? null,
     signIn: async (email, password) => {
       kept = null;
-      return need(await auth.signIn.email({ email, password }), "That didn't work. Try again.").user.email;
+      try {
+        need(await auth.signIn.email({ email, password }), "That didn't work. Try again.");
+        return "in";
+      } catch (e) {
+        // Neon's client throws its own name for Better Auth's EMAIL_NOT_VERIFIED.
+        if ((e as { code?: string }).code === "email_not_confirmed") return "verify";
+        throw e;
+      }
     },
     signUp: async (email, password) => {
       kept = null;
       const name = email.split("@")[0] || email;
-      return need(await auth.signUp.email({ email, password, name }), "That didn't work. Try again.").user.email;
+      const made = need(await auth.signUp.email({ email, password, name }), "That didn't work. Try again.");
+      return made.token ? "in" : "verify"; // no token until the email is confirmed
+    },
+    confirm: async (email, code) => {
+      kept = null;
+      const { error } = await auth.emailOtp.verifyEmail({ email, otp: code });
+      if (error) throw new Error(error.message || "That code didn't work. Try again.");
+      return Boolean((await auth.getSession()).data?.user);
+    },
+    sendCode: async (email) => {
+      const { error } = await auth.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+      if (error) throw new Error(error.message || "The code was not sent. Try again.");
     },
     signOut: async () => {
       kept = null;

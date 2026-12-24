@@ -49,7 +49,7 @@ Needs Python 3.14 and [uv](https://docs.astral.sh/uv/).
 uv sync
 copy .env.example .env      # then add one key, see below
 uv run deal-review validate # checks policy, term list and prompts agree
-bash scripts/check.sh       # every check at once: lint, types, 235 Python and 21 frontend tests, offline, no key needed
+bash scripts/check.sh       # every check at once: lint, types, 235 Python and 27 frontend tests, offline, no key needed
 ```
 
 **Free option (used for every result below):** a Google AI Studio key in `GOOGLE_API_KEY`, `DEAL_PROVIDER=gemini`. Default model `gemini-3.5-flash-lite`. The free tier allows 15 requests per minute, and 250,000 input tokens per minute, so calls are paced by both (`DEAL_MIN_CALL_INTERVAL_S`, `DEAL_MAX_INPUT_TOKENS_PER_MIN`), and a 429 waits as long as the provider asks. Free-tier prompts may be used by Google, which is another reason to use synthetic or public documents only.
@@ -96,7 +96,7 @@ npm install; npx neon@latest deploy   # turns the services on (neon.ts) and writ
 uv run deal-review db-setup           # creates the tables; safe to run again
 ```
 
-Realtime needs Node on the machine running the API, because Neon seals queries only through its JavaScript package. Tests never use the real project. Before other people use this, turn on email verification in Neon: until then an account can be made with any address.
+Realtime needs Node on the machine running the API, because Neon seals queries only through its JavaScript package. Tests never use the real project. New accounts confirm their email with a code. A new Neon project has that off, so turn it on before other people use the app: `npx neon@latest neon-auth config email-password update --require-email-verification --send-verification-email-on-sign-up`.
 
 ### On Vercel
 

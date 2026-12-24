@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, setTokenSource, type Health } from "./api/client";
-import type { Session } from "./lib/session";
+import type { Entry, Session } from "./lib/session";
 
 export type Account =
   | { status: "loading" | "off" | "out" | "unreachable" }
@@ -44,15 +44,26 @@ export function useAccount() {
     };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string, isNew: boolean) => {
+  const signIn = useCallback(async (email: string, password: string, isNew: boolean): Promise<Entry> => {
     const s = session.current!;
-    setAccount({ status: "in", email: await (isNew ? s.signUp : s.signIn)(email, password) });
+    const entry = await (isNew ? s.signUp : s.signIn)(email, password);
+    if (entry === "in") setAccount({ status: "in", email });
+    else if (!isNew) await s.sendCode(email); // signing up already sent one
+    return entry;
   }, []);
+
+  const confirm = useCallback(async (email: string, code: string) => {
+    const signedIn = await session.current!.confirm(email, code);
+    if (signedIn) setAccount({ status: "in", email });
+    return signedIn;
+  }, []);
+
+  const sendCode = useCallback((email: string) => session.current!.sendCode(email), []);
 
   const signOut = useCallback(async () => {
     await session.current!.signOut();
     window.location.reload(); // drops every report and live connection of the person leaving
   }, []);
 
-  return { health, offline, account, signIn, signOut };
+  return { health, offline, account, signIn, confirm, sendCode, signOut };
 }

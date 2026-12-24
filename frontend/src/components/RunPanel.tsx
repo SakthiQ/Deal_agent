@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type Health, type RunInfo, type SampleInfo } from "../api/client";
 import { NODES, NODE_LABELS } from "../lib/format";
+import type { Entry } from "../lib/session";
 import type { Account } from "../useAccount";
 import { AccountPanel } from "./AccountPanel";
 
@@ -8,7 +9,9 @@ interface Props {
   health: Health | null;
   offline: boolean;
   account: Account;
-  onSignIn: (email: string, password: string, isNew: boolean) => Promise<void>;
+  onSignIn: (email: string, password: string, isNew: boolean) => Promise<Entry>;
+  onConfirm: (email: string, code: string) => Promise<boolean>;
+  onSendCode: (email: string) => Promise<void>;
   onSignOut: () => Promise<void>;
   busy: boolean;
   onSample: (name: string) => void;
@@ -22,7 +25,7 @@ const SAMPLE_TITLES: Record<string, string> = {
   public_edgar: "Halston term loan (SEC filing)",
 };
 
-export function RunPanel({ health, offline, account, busy, onSignIn, onSignOut, onSample, onRun, onUpload }: Props) {
+export function RunPanel({ health, offline, account, busy, onSignIn, onConfirm, onSendCode, onSignOut, onSample, onRun, onUpload }: Props) {
   const [samples, setSamples] = useState<SampleInfo[]>([]);
   const [runs, setRuns] = useState<RunInfo[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -59,7 +62,13 @@ export function RunPanel({ health, offline, account, busy, onSignIn, onSignOut, 
           "Connecting to the API…"
         )}
       </p>
-      <AccountPanel account={account} onSignIn={onSignIn} onSignOut={onSignOut} />
+      <AccountPanel
+        account={account}
+        onSignIn={onSignIn}
+        onConfirm={onConfirm}
+        onSendCode={onSendCode}
+        onSignOut={onSignOut}
+      />
 
       <section aria-labelledby="samples-h">
         <h2 id="samples-h">Saved samples</h2>
